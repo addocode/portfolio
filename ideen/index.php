@@ -14,6 +14,20 @@ $ideen = [
         'quelle'=> 'Stilvorschau A vom 9.12.2026 (dunkler Erstvorschlag)',
         'text'  => 'Tiefes Anthrazit, Gletscherblau als Licht, schwebender Laptop, Glaskarten für Kunden und Recruiter, drei Arbeitskacheln.',
     ],
+    [
+        'nr'    => 2,
+        'name'  => 'Schweiz-Flug und epische Ideen',
+        'datum' => '20.12.2026',
+        'quelle'=> 'Scroll-Prototyp vom 15.12.2026',
+        'text'  => 'Schematisch gezeichneter Schweiz-Flug als Hero, dazu Orchestrierung, Kompetenz-Relief, CoT-Fallstudie, Projektindex, Ask Dolinsky und Werdegang als Bahnlinie.',
+    ],
+    [
+        'nr'    => 3,
+        'name'  => 'Bento Showcase',
+        'datum' => '20.12.2026',
+        'quelle'=> 'Stilvorschau C vom 9.12.2026',
+        'text'  => 'Dunkles Graphit mit gerundeten Kacheln: Kampagne und Print gross, Ausbildung, Schwerpunkte und zwei Einstiege für Kunden und Recruiter.',
+    ],
 ];
 ?>
 <!doctype html>

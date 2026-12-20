@@ -43,6 +43,8 @@ und die besten Elemente in die Hauptvariante übernehmen können.
 - Varianten nutzen `app/bootstrap.php` (noindex, Umgebung) und dieselben Regeln: nichts erfinden,
   KI-Bilder kennzeichnen, keine privaten Inhalte.
 - Idee 1 · Cinematic Dark = dunkler Erstvorschlag (Stilvorschau A, 9.12.2026).
+- Idee 2 · Schweiz-Flug und epische Ideen = Scroll-Prototyp vom 15.12.2026 (statisches HTML, Schrift lokal).
+- Idee 3 · Bento Showcase = Stilvorschau C (9.12.2026), unbelegte Angaben ersetzt bzw. Platzhalter.
 
 ## Lokal starten
 
