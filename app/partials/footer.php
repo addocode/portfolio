@@ -18,7 +18,7 @@
 </footer>
 <?php if (!is_public_release()): ?>
 <div class="envbadge" role="note">
-  <strong><?= site_env() === 'test' ? 'TEST' : 'DEV' ?></strong> V0.1<span> · nicht öffentlich</span>
+  <strong><?= site_env() === 'test' ? 'TEST' : 'DEV' ?></strong> V0.1<span> · <?= e(DEPLOY_MARK) ?> · nicht öffentlich</span>
 </div>
 <?php endif; ?>
 <script src="<?= e(asset('assets/js/site.js')) ?>" defer></script>
