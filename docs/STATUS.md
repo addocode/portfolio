@@ -15,7 +15,7 @@ Kennzeichnung: **B** besprochen · **G** geplant · **I** implementiert · **T**
 | Kein doppelter Deploy-Mechanismus | ✓ | ✓ | ✓ | ✓ | – | nur Hostinger-Git; CI prüft nur |
 | PROD unverändert | ✓ | – | – | ✓ | – | hPanel PROD letzte Bereitstellung 13.12. 19:52; dolinsky.ch, /downloads/ (403), projects/, p1-prototype unverändert |
 | Prototyp V0.1 Startseite | ✓ | ✓ | ✓ | ✓ | **offen** | 0 JS-Fehler, 0 fehlende Assets/Links; 1920/1440/1024/768/390 px |
-| PROD-Korrekturen P-01…P-07 | ✓ | ✓ | – | – | – | `docs/PROD-BEFUNDE.md`, Freigabe Adam nötig |
+| PROD-Korrekturen P-01…P-07 | ✓ | ✓ | – | – | – | privat im Issue addocode/dolinsky-site-content#1 (nicht in diesem öffentlichen Repo), Freigabe Adam nötig |
 | Branch-Schutz `main` | ✓ | ✓ | – | – | – | Empfehlung |
 
 ## Offene Punkte aus PS-TECH-001 (dolinsky-site-content#1)
