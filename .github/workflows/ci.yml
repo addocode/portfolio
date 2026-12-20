@@ -1,0 +1,37 @@
+name: CI (Prototyp-Prüfung)
+
+# Nur Prüfungen, KEIN Deployment. Deployt wird ausschliesslich durch die
+# Hostinger-Git-Integration (Branch staging -> staging.dolinsky.ch).
+on:
+  pull_request:
+    branches: [staging]
+  push:
+    branches: [staging]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: PHP-Syntax
+        run: find . -name '*.php' -not -path './.git/*' -print0 | xargs -0 -n1 php -l
+      - name: Keine privaten oder internen Dateien im Webroot
+        run: |
+          set -e
+          ! git ls-files | grep -Ei '(^|/)(\.htpasswd|\.env|id_rsa|.*\.(zip|sql|bak|pem|key))$'
+          ! git ls-files | grep -Ei '^(projects|downloads|invest|public_html)/'
+      - name: Seiten rendern und Sperren prüfen
+        run: |
+          php -S 127.0.0.1:8000 -t . tests/router.php > /tmp/php.log 2>&1 &
+          sleep 1
+          for p in / /impressum /datenschutz /robots.txt /assets/css/site.css /assets/js/site.js /assets/fonts/InterTight-var.woff2 /assets/media/hero/schweiz-flug-720.mp4; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:8000$p"); echo "$p $code"; test "$code" = 200
+          done
+          for p in /app/bootstrap.php /content/de.php /docs/DEPLOYMENT-TEST.md /tests/router.php /README.md; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:8000$p"); echo "$p $code"; test "$code" != 200
+          done
+          curl -s http://127.0.0.1:8000/ | grep -q 'name="robots" content="noindex'

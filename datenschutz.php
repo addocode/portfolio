@@ -1,124 +1,25 @@
-<!doctype html>
-<html lang="de">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Adam Dolinsky | Datenschutzerklärung</title>
-  <meta name="description" content="Digital Content, Design & Web — klar strukturiert, visuell stark, technisch präzise." />
-
-  <!-- Fonts (nahe an den Screenshots) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
-
-  <link rel="stylesheet" href="assets/css/styles.css" />
-</head>
-
-<body>
-  <?php include 'header.php'; ?>
-
-
-<section class="section" id="leistungen" aria-label="Leistungen">
-<div class="container">
-<h1>Datenschutzerklärung</h1>
-
-  <p>
-    Der Schutz Ihrer persönlichen Daten ist mir ein wichtiges Anliegen.
-    In dieser Datenschutzerklärung informiere ich Sie darüber, welche
-    personenbezogenen Daten ich im Zusammenhang mit meiner Website
-    dolinsky.ch bearbeite.
-  </p>
-
-  <h2>1. Verantwortliche Stelle</h2>
-
-  <p>
-    Adam Dolinsky<br>
-    Bern, Schweiz<br>
-    E-Mail: adam@dolinsky.ch
-  </p>
-
-  <h2>2. Erhebung und Bearbeitung personenbezogener Daten</h2>
-
-  <p>
-    Ich bearbeite personenbezogene Daten, die Sie mir freiwillig übermitteln,
-    beispielsweise über ein Kontaktformular oder per E-Mail.
-  </p>
-
-  <p>
-    Dies können insbesondere folgende Daten sein:
-  </p>
-
-  <ul>
-    <li>Name</li>
-    <li>E-Mail-Adresse</li>
-    <li>Telefonnummer</li>
-    <li>Inhalt Ihrer Nachricht</li>
-  </ul>
-
-  <h2>3. Hosting</h2>
-
-  <p>
-    Diese Website wird bei einem Hosting-Anbieter in der EU betrieben.
-    Der Hosting-Anbieter speichert automatisch technische Zugriffsdaten
-    (z. B. IP-Adresse, Datum und Uhrzeit des Zugriffs, Browsertyp).
-  </p>
-
-  <p>
-    Diese Daten dienen ausschliesslich der technischen Bereitstellung
-    und Sicherheit der Website.
-  </p>
-
-  <h2>4. Cookies</h2>
-
-  <p>
-    Diese Website kann Cookies verwenden. Cookies sind kleine Textdateien,
-    die auf Ihrem Endgerät gespeichert werden.
-  </p>
-
-  <p>
-    Sie können die Speicherung von Cookies in Ihrem Browser deaktivieren.
-  </p>
-
-  <h2>5. Webanalyse</h2>
-
-  <p>
-    Diese Website kann Google Analytics verwenden, einen Webanalysedienst
-    der Google Ireland Limited.
-  </p>
-
-  <p>
-    Google Analytics verwendet Cookies zur Analyse der Website-Nutzung.
-    Die IP-Adresse wird in der Regel anonymisiert.
-  </p>
-
-  <p>
-    Weitere Informationen finden Sie in der Datenschutzerklärung von Google.
-  </p>
-
-  <h2>6. Ihre Rechte</h2>
-
-  <p>
-    Sie haben das Recht auf Auskunft über die von mir bearbeiteten
-    personenbezogenen Daten sowie auf Berichtigung oder Löschung,
-    sofern keine gesetzliche Aufbewahrungspflicht entgegensteht.
-  </p>
-
-  <h2>7. Änderungen</h2>
-
-  <p>
-    Ich behalte mir vor, diese Datenschutzerklärung jederzeit anzupassen.
-    Es gilt die jeweils aktuelle Version auf dieser Website.
-  </p>
-
-  <p>Stand: Februar 2026</p>
-</div>
-</section>
-  
-
-
-  
-  
-  <?php include 'footer.php'; ?>
-  <script src="/assets/js/site.js"></script>
-</body>
-</html>
+<?php
+require __DIR__ . '/app/bootstrap.php';
+partial('head', ['title' => 'Datenschutz · Adam Dolinsky', 'bodyClass' => 'page-legal']);
+partial('header', ['home' => false]);
+?>
+<main id="main" class="legal">
+  <div class="wrap">
+    <h1>Datenschutz</h1>
+    <div class="legal__body">
+      <p class="legal__draft">Entwurf für den Prototyp. Vor der Veröffentlichung auf dolinsky.ch rechtlich prüfen und an die finale Technik anpassen.</p>
+      <h2>1. Verantwortliche Stelle</h2>
+      <p>Adam Dolinsky, Bern, Schweiz, <a href="mailto:adam@dolinsky.ch">adam@dolinsky.ch</a></p>
+      <h2>2. Kontaktaufnahme</h2>
+      <p>Wenn Sie mich per E-Mail kontaktieren, bearbeite ich Ihre Angaben (Name, E-Mail-Adresse, Inhalt der Nachricht) nur zur Beantwortung Ihrer Anfrage.</p>
+      <h2>3. Hosting und Server-Protokolle</h2>
+      <p>Der Hosting-Anbieter speichert technische Zugriffsdaten (zum Beispiel IP-Adresse, Zeitpunkt, Browsertyp). Diese dienen ausschliesslich der Bereitstellung und Sicherheit der Website.</p>
+      <h2>4. Keine Cookies, keine Webanalyse, keine Drittanbieter</h2>
+      <p>Diese Version setzt keine Cookies, verwendet keine Webanalyse und lädt keine Inhalte von Drittanbietern. Schriften und Medien werden vom eigenen Server geladen.</p>
+      <h2>5. Ihre Rechte</h2>
+      <p>Sie haben das Recht auf Auskunft, Berichtigung und Löschung Ihrer personenbezogenen Daten. Wenden Sie sich dafür an die oben genannte E-Mail-Adresse.</p>
+      <p><a href="/">Zur Startseite</a></p>
+    </div>
+  </div>
+</main>
+<?php partial('footer');

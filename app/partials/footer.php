@@ -1,0 +1,26 @@
+<?php /** @var array $c */ ?>
+<footer class="site-footer">
+  <div class="site-footer__visual">
+    <picture>
+      <source type="image/webp" srcset="/assets/media/hero/bergsee.webp">
+      <img src="/assets/media/hero/bergsee.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
+    </picture>
+    <p class="site-footer__word" aria-hidden="true">dolinsky.ch</p>
+  </div>
+  <div class="wrap site-footer__bar">
+    <nav aria-label="Rechtliches">
+      <a href="/impressum">Impressum</a>
+      <a href="/datenschutz">Datenschutz</a>
+    </nav>
+    <p><?= e($c['kontakt']['place']) ?></p>
+    <p>© <?= date('Y') ?> Adam Dolinsky</p>
+  </div>
+</footer>
+<?php if (!is_public_release()): ?>
+<div class="envbadge" role="note">
+  <strong><?= site_env() === 'test' ? 'TEST' : 'DEV' ?></strong> V0.1<span> · nicht öffentlich</span>
+</div>
+<?php endif; ?>
+<script src="<?= e(asset('assets/js/site.js')) ?>" defer></script>
+</body>
+</html>
