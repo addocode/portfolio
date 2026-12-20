@@ -25,12 +25,24 @@ assets/js/site.js                           Interaktionen ohne Bibliothek
 assets/fonts/                               Inter Tight (OFL), lokal gehostet
 assets/media/hero/                          Schweiz-Flug-Film (Higgsfield), Poster
 assets/img/                                 Logo, Projektbilder (WebP + JPG)
+ideen/<Nr>/                                 Designvarianten (Idee 1, 2, …), Übersicht unter /ideen/
 docs/                                       Architektur, Deployment, Rollback, Design, Befunde
 tests/                                      Router für lokalen Server, Smoke-Test (Playwright)
 .htaccess                                   HTTPS, Sperren, noindex, Passwortschutz TEST
 ```
 
 `app/`, `content/`, `docs/`, `tests/`, versteckte Dateien und `*.md` werden per `.htaccess` gesperrt.
+
+## Ideen (Designvarianten)
+
+Die Startseite `/` ist die **Hauptvariante**. Varianten liegen fortlaufend nummeriert unter
+`/ideen/<Nr>/` (eigener Ordner mit `index.php`, `style.css`, `img/`), damit wir sie vergleichen
+und die besten Elemente in die Hauptvariante übernehmen können.
+
+- Neue Variante: Ordner `ideen/<nächste Nr>/` anlegen und in `ideen/index.php` eintragen.
+- Varianten nutzen `app/bootstrap.php` (noindex, Umgebung) und dieselben Regeln: nichts erfinden,
+  KI-Bilder kennzeichnen, keine privaten Inhalte.
+- Idee 1 · Cinematic Dark = dunkler Erstvorschlag (Stilvorschau A, 9.12.2026).
 
 ## Lokal starten
 
