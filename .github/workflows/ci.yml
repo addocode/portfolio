@@ -28,7 +28,7 @@ jobs:
         run: |
           php -S 127.0.0.1:8000 -t . tests/router.php > /tmp/php.log 2>&1 &
           sleep 1
-          for p in / /impressum /datenschutz /robots.txt /assets/css/site.css /assets/js/site.js /assets/fonts/InterTight-var.woff2 /assets/media/hero/schweiz-flug-720.mp4 /ideen/ /ideen/1/ /ideen/1/style.css /ideen/2/ /ideen/3/ /ideen/4/ /ideen/5/ /projekte/ /projekte/cot-app/ /projekte/eiermeier/ /projekte/fors/ /lebenslauf; do
+          for p in / /impressum /datenschutz /robots.txt /assets/css/site.css /assets/js/site.js /assets/fonts/InterTight-var.woff2 /assets/media/hero/schweiz-flug-720.mp4 /ideen/ /ideen/1/ /ideen/1/style.css /ideen/2/ /ideen/3/ /ideen/4/ /ideen/5/ /projekte/ /projekte/cot-app/ /projekte/eiermeier/ /projekte/fors/ /lebenslauf /diagnose; do
             code=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:8000$p"); echo "$p $code"; test "$code" = 200
           done
           for p in /app/bootstrap.php /content/de.php /docs/DEPLOYMENT-TEST.md /tests/router.php /README.md; do
