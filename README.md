@@ -55,7 +55,7 @@ V0.3 (22.12.2026): Edge-Leistung (Hero per Transform statt clip-path, H.264 zuer
 Einrasten pro Hauptpunkt (CSS scroll-snap, ab 1024 px), Relief mit Kameraflug und Belegfenster, neuer Zug,
 Unterseiten /projekte/, /projekte/<slug>/ (cot-app, eiermeier, fors) und /lebenslauf.
 Folienmodus (ab 1024 × 600 px): Hauptbereiche der Startseite sind bildschirmfüllende Folien (`data-slide`, scroll-snap mandatory),
-Inhalt wird per `--fit` eingepasst, Mausrad/Touchpad = eine Folie pro Geste. Kleinere Bildschirme scrollen frei.
+Inhalt wird per `--fit` eingepasst, frei scrollen, sanftes Einrasten nahe an Anhaltspunkten, Abläufe (data-pin) folgen dem Scrollweg. Kleinere Bildschirme scrollen frei.
 
 ## Lokal starten
 
