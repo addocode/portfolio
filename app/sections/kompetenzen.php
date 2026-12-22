@@ -23,7 +23,7 @@ $start = 1; // KI-Orchestrierung zuerst
       <p class="statement statement--sm reveal"><?= e($rel['lead']) ?></p>
     </div>
     <div class="relief reveal" data-relief>
-      <div class="relief__stage" data-relief-stage>
+      <div class="relief__stage" data-relief-stage tabindex="0" aria-label="Kompetenz-Relief, mit Pfeiltasten drehen">
        <div class="relief__tilt" data-relief-tilt>
         <div class="relief__world" data-relief-world>
       <svg class="relief__map" viewBox="0 0 1200 520" role="img" aria-labelledby="relief-t">
@@ -61,6 +61,7 @@ $start = 1; // KI-Orchestrierung zuerst
           <div class="relief__meter" aria-hidden="true"><i style="--w:<?= round($p['h'] / 9, 3) ?>"></i></div>
         </div>
 <?php endforeach; ?>
+        <span class="relief__hint" aria-hidden="true">Ziehen zum Drehen · Gipfel antippen</span>
         <button type="button" class="relief__back" data-relief-back hidden>Übersicht <span aria-hidden="true">↺</span></button>
       </div>
       <div class="relief__side">

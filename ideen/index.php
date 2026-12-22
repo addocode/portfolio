@@ -42,6 +42,13 @@ $ideen = [
         'quelle'=> 'Hauptvariante V0.2, gesichert vor Einrasten, neuem Relief und Unterseiten',
         'text'  => 'Kino-Hero, Kompetenz-Relief als Karte, CoT-Scrollytelling mit Explosionsansicht, Werdegang als Bahnlinie, Weiche und Kurz gefragt.',
     ],
+    [
+        'nr'    => 6,
+        'name'  => 'Folien V0.3',
+        'datum' => '22.12.2026',
+        'quelle'=> 'Hauptvariante V0.3, gesichert vor 3D-Relief, neuer Orchestrierung und Handy-Explosionsansicht',
+        'text'  => 'Folienmodus mit Haltepunkten, Relief als flache Karte mit Kameraflug, Excel-Morph in Ebenen, Explosionsansicht als Kartenstapel.',
+    ],
 ];
 ?>
 <!doctype html>

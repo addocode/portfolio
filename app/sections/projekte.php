@@ -25,37 +25,41 @@
       <div class="scrolly" data-scrolly>
         <div class="scrolly__stage">
           <div class="morph" data-morph data-state="0">
-            <div class="morph__stage" aria-hidden="true">
-              <div class="morph__layer morph__sheet">
-<?php $sheet = [
-  ['Datum', 'Route', 'Kategorie', 'CHF', 'Status'],
-  ['03.01.', 'BRN – ZRH', 'Bahn', '58.00', 'bezahlt'],
-  ['12.01.', 'ZRH – LIS', 'Flug', '214.50', 'bezahlt'],
-  ['12.01.', 'Lissabon', 'Hotel', '386.00', 'offen'],
-  ['18.01.', 'LIS – OPO', 'Bahn', '32.40', 'offen'],
-  ['20.01.', 'OPO – ZRH', 'Flug', '178.90', 'geplant'],
-  ['', '', 'Total', "870.80", ''],
-]; ?>
-<?php for ($r = 0; $r < 7; $r++): ?>
-                <div class="sheet-row<?= $r === 0 ? ' sheet-row--head' : '' ?>">
-<?php for ($col = 0; $col < 5; $col++): ?>
-                  <span><?= e($sheet[$r][$col]) ?></span>
-<?php endfor; ?>
-                </div>
-<?php endfor; ?>
+            <div class="morph__stage mx" aria-hidden="true">
+<?php
+  // Dieselben fünf Demo-Buchungen wandern durch alle vier Stufen: Tabelle, Wireframe, App, Alpha.
+  $rows = [
+    ['03.01.', 'BRN – ZRH', 'Bahn',  58.00,  'bezahlt'],
+    ['12.01.', 'ZRH – LIS', 'Flug',  214.50, 'bezahlt'],
+    ['12.01.', 'Lissabon',  'Hotel', 386.00, 'offen'],
+    ['18.01.', 'LIS – OPO', 'Bahn',  32.40,  'offen'],
+    ['20.01.', 'OPO – ZRH', 'Flug',  178.90, 'geplant'],
+  ];
+  $total = array_sum(array_column($rows, 3));
+  $byCat = [];
+  foreach ($rows as $rw) { $byCat[$rw[2]] = ($byCat[$rw[2]] ?? 0) + $rw[3]; }
+  arsort($byCat); $maxCat = max($byCat);
+  $chf = static fn(float $v): string => number_format($v, 2, '.', "'");
+?>
+              <div class="mx-xl"><span class="mx-xl__file">Reisen.xlsx</span><span class="mx-xl__fx">fx =SUMME(D2:D6)</span></div>
+              <div class="mx-nav"><b>CoT</b><i></i><i></i><i></i></div>
+              <div class="mx-row mx-row--head" style="--r:-1"><span>Datum</span><span>Route</span><span>Kategorie</span><span>CHF</span><span>Status</span></div>
+<?php foreach ($rows as $ri => $rw): ?>
+              <div class="mx-row" style="--r:<?= $ri ?>;--v:<?= round($rw[3] / max(array_column($rows, 3)), 3) ?>" data-cat="<?= e(strtolower($rw[2])) ?>" data-st="<?= e($rw[4]) ?>">
+                <span class="mx-d"><?= e($rw[0]) ?></span><span class="mx-rt"><?= e($rw[1]) ?></span><span class="mx-cat"><?= e($rw[2]) ?></span><span class="mx-chf"><?= e($chf($rw[3])) ?></span><span class="mx-st"><?= e($rw[4]) ?></span><i class="mx-bar"></i>
               </div>
-              <div class="morph__layer morph__wire">
-                <span class="w w--nav"></span><span class="w w--title"></span>
-                <span class="w w--card"></span><span class="w w--card"></span><span class="w w--card"></span>
-                <span class="w w--chart"></span><span class="w w--list"></span>
+<?php endforeach; ?>
+              <div class="mx-total"><small>Total Januar</small><b>CHF <?= e($chf($total)) ?></b></div>
+              <div class="mx-chart">
+<?php foreach ($byCat as $cat => $sum): ?>
+                <span style="--h:<?= round($sum / $maxCat, 3) ?>" data-cat="<?= e(strtolower($cat)) ?>"><i></i><small><?= e($cat) ?></small></span>
+<?php endforeach; ?>
               </div>
-              <div class="morph__layer morph__ui">
-                <div class="ui-nav"><b>CoT</b><i></i><i></i><i></i></div>
-                <div class="ui-kpis"><span><small>Reisen</small><b>12</b></span><span><small>Budget</small><b>84 %</b></span><span><small>Offen</small><b>3</b></span></div>
-                <div class="ui-chart"><?php foreach ([38, 52, 44, 70, 61, 82, 58, 90] as $hgt): ?><i style="--h:<?= $hgt ?>%"></i><?php endforeach; ?></div>
-                <div class="ui-list"><i></i><i></i><i></i></div>
-                <span class="ui-badge">Alpha</span>
-              </div>
+              <span class="mx-note mx-note--a">Zeile wird Karte</span>
+              <span class="mx-note mx-note--b">Status als Chip</span>
+              <span class="mx-note mx-note--c">Summe wird Kennzahl</span>
+              <span class="mx-phone"></span>
+              <span class="ui-badge">Alpha</span>
             </div>
             <ol class="scrolly__dots" aria-hidden="true"><?php foreach ($cot['steps'] as $i => $s): ?><li data-dot="<?= $i ?>"><?= e($s) ?></li><?php endforeach; ?></ol>
             <p class="note">Darstellung mit Demo-Daten</p>
@@ -99,14 +103,32 @@
           <p class="note"><?= e($x['note']) ?></p>
         </div>
         <div class="explode__stage" aria-hidden="true">
-          <div class="explode__stack">
-<?php foreach (array_reverse($x['modules'], true) as $mi => $m): ?>
-            <div class="layer" data-layer="<?= e($m['id']) ?>" style="--i:<?= $mi ?>">
-              <span class="layer__name"><?= e($m['n']) ?></span>
-              <span class="layer__ui layer__ui--<?= e($m['id']) ?>"><?php foreach ($m['demo'] as $di => $dl): if ($di > 2) break; ?><i><?= e($dl) ?></i><?php endforeach; ?></span>
+          <div class="phone3d">
+            <div class="pl pl--idee" data-layer="idee" style="--k:0">
+              <span class="pl__sheet"><?php for ($r = 0; $r < 9; $r++): ?><i></i><?php endfor; ?></span>
             </div>
+            <div class="pl pl--konzept" data-layer="konzept" style="--k:1">
+              <span class="pl__wire"><i></i><i></i><i></i><i></i><i></i></span>
+            </div>
+            <div class="pl pl--module" data-layer="module" style="--k:2">
+              <svg class="pl__links" viewBox="0 0 100 200" preserveAspectRatio="none"><path d="M30 46 L70 92 L30 138 L70 168"/></svg>
+<?php foreach ($x['modules'] as $mi => $m): ?>
+              <span class="pl__mod" data-mod-chip="<?= e($m['id']) ?>" style="--m:<?= $mi ?>"><?= e($m['n']) ?></span>
 <?php endforeach; ?>
+            </div>
+            <div class="pl pl--ui" data-layer="ui" style="--k:3">
+              <span class="pl__bar"><b>CoT</b><i></i></span>
+              <span class="pl__card"><small>Reise</small><b>Lissabon · Januar</b><em><i style="--w:.84"></i></em><small>Budget 84 % verplant</small></span>
+              <span class="pl__chart"><i style="--h:.45"></i><i style="--h:.38"></i><i style="--h:.17"></i></span>
+              <span class="pl__rows"><i>ZRH – LIS · Flug</i><i>Lissabon · Hotel</i><i>LIS – OPO · Bahn</i></span>
+            </div>
+            <div class="pl pl--geraet" data-layer="geraet" style="--k:4"><span class="pl__notch"></span><span class="pl__badge">Alpha</span></div>
           </div>
+          <ol class="explode__tags">
+<?php foreach (array_reverse($x['layers']) as $li => $L): ?>
+            <li style="--t:<?= $li ?>" data-tag="<?= e($L['id']) ?>"><b><?= e($L['tag']) ?></b><span><?= e($L['t']) ?></span></li>
+<?php endforeach; ?>
+          </ol>
         </div>
       </div>
     </div>
