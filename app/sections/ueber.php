@@ -30,6 +30,7 @@
       <div class="diorama__head">
         <h3 class="h3"><?= e($d['title']) ?></h3>
         <p><?= e($d['lead']) ?></p>
+        <a class="more-link" href="/lebenslauf">Ganzer Lebenslauf <span aria-hidden="true">→</span></a>
       </div>
       <div class="diorama__stage">
        <div class="diorama__world" data-dio-world>

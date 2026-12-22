@@ -9,6 +9,8 @@
   </div>
   <div class="wrap site-footer__bar">
     <nav aria-label="Rechtliches">
+      <a href="/projekte/">Projekte</a>
+      <a href="/lebenslauf">Lebenslauf</a>
       <a href="/impressum">Impressum</a>
       <a href="/datenschutz">Datenschutz</a>
     </nav>
@@ -18,7 +20,7 @@
 </footer>
 <?php if (!is_public_release()): ?>
 <div class="envbadge" role="note">
-  <strong><?= site_env() === 'test' ? 'TEST' : 'DEV' ?></strong> V0.2<span> · <?= e(DEPLOY_MARK) ?> · nicht öffentlich · <a href="/ideen/" style="color:inherit">Ideen</a></span>
+  <strong><?= site_env() === 'test' ? 'TEST' : 'DEV' ?></strong> V0.3<span> · <?= e(DEPLOY_MARK) ?> · nicht öffentlich · <a href="/ideen/" style="color:inherit">Ideen</a></span>
 </div>
 <?php endif; ?>
 <script src="<?= e(asset('assets/js/site.js')) ?>" defer></script>

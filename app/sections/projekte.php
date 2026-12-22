@@ -15,6 +15,7 @@
           <h3 class="case__title" id="case-cot"><?= e($cot['title']) ?></h3>
           <p class="case__claim"><?= e($cot['claim']) ?></p>
           <p><?= e($cot['text']) ?></p>
+          <a class="more-link" href="/projekte/cot-app/">Fallstudie lesen <span aria-hidden="true">→</span></a>
         </div>
       </div>
     </article>
@@ -147,6 +148,7 @@
         </li>
 <?php endforeach; ?>
       </ol>
+      <a class="more-link" href="/projekte/">Alle Projekte und Fallstudien <span aria-hidden="true">→</span></a>
     </div>
   </div>
 </section>
