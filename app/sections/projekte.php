@@ -1,11 +1,13 @@
 <?php /** @var array $c */ $pr = $c['projekte']; [$cot, $ps] = $pr['featured']; $env = site_env(); ?>
 <section class="section projekte" id="projekte" data-section="04" aria-labelledby="proj-title">
   <div class="wrap">
+   <div class="snap-panel">
     <header class="section__head">
       <span class="section__no">04</span>
       <h2 class="section__title" id="proj-title"><?= e($pr['title']) ?></h2>
     </header>
 
+    <div class="snap-body">
     <article class="case case--cot" aria-labelledby="case-cot">
       <div class="grid case__intro reveal">
         <div class="case__text">
@@ -13,8 +15,13 @@
           <h3 class="case__title" id="case-cot"><?= e($cot['title']) ?></h3>
           <p class="case__claim"><?= e($cot['claim']) ?></p>
           <p><?= e($cot['text']) ?></p>
+          <a class="more-link" href="/projekte/cot-app/">Fallstudie lesen <span aria-hidden="true">→</span></a>
         </div>
       </div>
+    </article>
+    </div>
+   </div>
+    <div class="case case--cot">
       <div class="scrolly" data-scrolly>
         <div class="scrolly__stage">
           <div class="morph" data-morph data-state="0">
@@ -66,7 +73,7 @@
       </div>
 
 <?php $x = $cot['explode']; ?>
-      <div class="explode reveal" data-explode>
+      <div class="explode reveal snap-panel snap-panel--solo" data-explode>
         <div class="explode__text">
           <h4 class="h3"><?= e($x['title']) ?></h4>
           <p><?= e($x['lead']) ?></p>
@@ -102,9 +109,9 @@
           </div>
         </div>
       </div>
-    </article>
+    </div>
 
-    <article class="grid case case--ps reveal" aria-labelledby="case-ps">
+    <article class="grid case case--ps reveal snap-panel snap-panel--solo snap-panel--grid" aria-labelledby="case-ps">
       <div class="case__text">
         <p class="kicker"><?= e($ps['kicker']) ?></p>
         <h3 class="case__title" id="case-ps"><?= e($ps['title']) ?></h3>
@@ -126,7 +133,7 @@
       </div>
     </article>
 
-    <div class="index" data-index>
+    <div class="index snap-start" data-index>
       <h3 class="index__title">Weitere Projekte</h3>
       <ol class="index__list">
 <?php foreach ($pr['index'] as $i => $p): ?>
@@ -141,6 +148,7 @@
         </li>
 <?php endforeach; ?>
       </ol>
+      <a class="more-link" href="/projekte/">Alle Projekte und Fallstudien <span aria-hidden="true">→</span></a>
     </div>
   </div>
 </section>

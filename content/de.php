@@ -79,12 +79,12 @@ return [
             'lead'  => 'Jede Kompetenz ist ein Gipfel. Je mehr belegte Arbeit dahintersteht, desto höher der Berg. Wähle einen Gipfel.',
             'note'  => 'Höhen sind eine vorläufige Schätzung des Belegstands, keine Selbsteinschätzung.',
             'peaks' => [
-                ['n' => 'Digital Business',     'x' => 190,  'y' => 330, 'h' => 6, 'komp' => 0, 'skills' => ['Prozessanalyse', 'Digitalisierung', 'Power Automate'], 'ev' => ['Prozessautomatisierung (Demo folgt)']],
-                ['n' => 'KI-Orchestrierung',    'x' => 760,  'y' => 160, 'h' => 9, 'komp' => 1, 'skills' => ['Claude', 'ChatGPT', 'Higgsfield', 'Prompting', 'Qualitätsprüfung'], 'ev' => ['Power Site', 'CoT App', 'Us But Cats']],
-                ['n' => 'Web & Produkte',       'x' => 500,  'y' => 300, 'h' => 8, 'komp' => 2, 'skills' => ['Webdesign', 'HTML/CSS/JS', 'E-Commerce', 'GitHub-Deploy'], 'ev' => ['eierMeier Webshop', 'CoT App', 'dolinsky.ch']],
-                ['n' => 'Design & Print',       'x' => 260,  'y' => 150, 'h' => 8, 'komp' => 3, 'skills' => ['Layout', 'Typografie', 'Plakat', 'Flyer', 'Visitenkarten'], 'ev' => ['eierMeier', 'FORS']],
-                ['n' => 'Live & Video',         'x' => 640,  'y' => 420, 'h' => 5, 'komp' => 4, 'skills' => ['Livestream', 'Aufzeichnung', 'Schnitt'], 'ev' => ['Anlässe (Bilder folgen)']],
-                ['n' => 'Records Management',   'x' => 1000, 'y' => 340, 'h' => 6, 'komp' => 5, 'skills' => ['GEVER', 'Ablagestrukturen', 'Inventur'], 'ev' => ['BSM (anonymisiert)']],
+                ['n' => 'Digital Business',     'x' => 190,  'y' => 330, 'h' => 6, 'komp' => 0, 'skills' => ['Prozessanalyse', 'Digitalisierung', 'Power Automate'], 'ev' => [['t' => 'Prozessautomatisierung', 'img' => null, 'href' => '/projekte/#automatisierung', 'note' => 'Demo folgt']]],
+                ['n' => 'KI-Orchestrierung',    'x' => 760,  'y' => 160, 'h' => 9, 'komp' => 1, 'skills' => ['Claude', 'ChatGPT', 'Higgsfield', 'Prompting', 'Qualitätsprüfung'], 'ev' => [['t' => 'CoT App', 'img' => null, 'href' => '/projekte/cot-app/', 'note' => 'Alpha'], ['t' => 'Power Site', 'img' => null, 'href' => '/projekte/#power-site', 'note' => 'diese Seite'], ['t' => 'Us But Cats', 'img' => null, 'href' => '/projekte/#us-but-cats', 'note' => 'Kennzahlen folgen']]],
+                ['n' => 'Web & Produkte',       'x' => 500,  'y' => 300, 'h' => 8, 'komp' => 2, 'skills' => ['Webdesign', 'HTML/CSS/JS', 'E-Commerce', 'GitHub-Deploy'], 'ev' => [['t' => 'eierMeier Webshop', 'img' => 'eiermeier-webshop', 'href' => '/projekte/eiermeier/', 'note' => null], ['t' => 'FORS Website', 'img' => 'fors-website', 'href' => '/projekte/fors/', 'note' => null], ['t' => 'CoT App', 'img' => null, 'href' => '/projekte/cot-app/', 'note' => 'Alpha']]],
+                ['n' => 'Design & Print',       'x' => 260,  'y' => 150, 'h' => 8, 'komp' => 3, 'skills' => ['Layout', 'Typografie', 'Plakat', 'Flyer', 'Visitenkarten'], 'ev' => [['t' => 'eierMeier Flyer', 'img' => 'eiermeier-flyer', 'href' => '/projekte/eiermeier/', 'note' => null], ['t' => 'FORS Plakat', 'img' => 'fors-board', 'href' => '/projekte/fors/', 'note' => null], ['t' => 'Rollups', 'img' => 'rollups', 'href' => '/projekte/', 'note' => null]]],
+                ['n' => 'Live & Video',         'x' => 640,  'y' => 420, 'h' => 5, 'komp' => 4, 'skills' => ['Livestream', 'Aufzeichnung', 'Schnitt'], 'ev' => [['t' => 'Livestreams und Aufnahmen', 'img' => null, 'href' => '/projekte/#livestreaming', 'note' => 'Bilder folgen']]],
+                ['n' => 'Records Management',   'x' => 1000, 'y' => 340, 'h' => 6, 'komp' => 5, 'skills' => ['GEVER', 'Ablagestrukturen', 'Inventur'], 'ev' => [['t' => 'Records Management', 'img' => null, 'href' => '/projekte/#records-management', 'note' => 'anonymisiert']]],
             ],
         ],
     ],
@@ -133,7 +133,7 @@ return [
             ['title' => 'FORS',                         'cat' => 'Mediamatik und Marketing',      'meta' => 'Inhouse',                'image' => 'fors-website',      'note' => null],
             ['title' => 'Records Management',           'cat' => 'Digitale Geschäftsverwaltung',  'meta' => 'Seit 2026',              'image' => null,                'note' => 'Anonymisiert'],
             ['title' => 'Prozessautomatisierung',       'cat' => 'Power Automate',                'meta' => 'Praxis',                 'image' => null,                'note' => 'Demo folgt'],
-            ['title' => 'Livestreaming und Aufnahmen',  'cat' => 'Audiovisuelle Produktion',      'meta' => 'Anlässe',                'image' => 'rollups',           'note' => 'Bilder folgen'],
+            ['title' => 'Livestreaming und Aufnahmen',  'cat' => 'Audiovisuelle Produktion',      'meta' => 'Anlässe',                'image' => null,           'note' => 'Bilder folgen'],
         ],
     ],
 
@@ -163,6 +163,51 @@ return [
             ['when' => 'seit 2026',   'what' => 'Records Management'],
             ['when' => 'laufend',     'what' => 'Weiterbildung AI Business Specialist'],
         ],
+    ],
+
+    // Erste Unterseiten (22.12.2026). Nur belegte Angaben; Offenes ist als «folgt» markiert.
+    'cases' => [
+        'cot-app' => [
+            'kicker' => 'Eigenes Produkt · Alpha', 'title' => 'CoT App', 'claim' => 'Von der Excel-Vision zur Webapplikation.',
+            'meta' => [['k' => 'Rolle', 'v' => 'Konzept, Gestaltung, Umsetzung, Qualitätssicherung'], ['k' => 'Art', 'v' => 'Eigenes Produkt'], ['k' => 'Status', 'v' => 'Alpha, Beta geplant'], ['k' => 'Zeitraum', 'v' => 'folgt', 'ph' => true]],
+            'images' => [],
+            'visual' => 'cot',
+            'chapters' => [
+                ['tag' => 'Ausgangslage', 'title' => 'Eine Vision in Excel', 'text' => 'Alles beginnt als persönliche Tabelle für Reisen und Finanzen: Spalten, Formeln, eigene Logik. Für eine Person funktioniert das, als Produkt nicht.'],
+                ['tag' => 'Vorgehen', 'title' => 'Struktur statt Zellen', 'text' => 'Aus Zeilen werden Bereiche: Reiseübersicht, Buchungen, Wallet und Statistik. Wireframes klären, was wirklich gebraucht wird. Gebaut wird mit KI-Unterstützung, Rolle und Anteil sind offen ausgewiesen.'],
+                ['tag' => 'Resultat', 'title' => 'Alpha im Test', 'text' => 'Die Webapplikation läuft als Alpha. Eine Beta ist geplant. Screenshots und Kennzahlen folgen, sobald sie freigegeben sind.'],
+            ],
+            'tools' => ['Claude', 'ChatGPT', 'GitHub', 'HTML/CSS/JS'],
+        ],
+        'eiermeier' => [
+            'kicker' => 'Kundenprojekt', 'title' => 'eierMeier', 'claim' => 'Webshop, Flyer und Visitenkarten aus einer Hand.',
+            'meta' => [['k' => 'Rolle', 'v' => 'Gestaltung und Web'], ['k' => 'Art', 'v' => 'Kundenprojekt'], ['k' => 'Umfang', 'v' => 'Webshop, Flyer, Visitenkarten'], ['k' => 'Zeitraum', 'v' => 'folgt', 'ph' => true]],
+            'images' => [['img' => 'eiermeier-webshop', 'alt' => 'eierMeier Webshop auf Laptop und Smartphone'], ['img' => 'eiermeier-flyer', 'alt' => 'eierMeier Flyer «Schon gewusst?»']],
+            'visual' => null,
+            'chapters' => [
+                ['tag' => 'Ausgangslage', 'title' => 'Online und gedruckt', 'text' => 'Ein Webshop und gedruckte Werbemittel für denselben Betrieb. Ausgangslage und Ziele ergänze ich nach Rücksprache mit dem Kunden.'],
+                ['tag' => 'Vorgehen', 'title' => 'Ein Stil für Shop und Print', 'text' => 'Webshop, Flyer und Visitenkarten wurden aus einer Hand gestaltet, damit Farben, Bildsprache und Ton zusammenpassen.'],
+                ['tag' => 'Resultat', 'title' => 'Ein wiedererkennbarer Auftritt', 'text' => 'Shop, Flyer und Visitenkarten treten als ein Auftritt auf. Kennzahlen folgen.'],
+            ],
+            'tools' => ['Webdesign', 'E-Commerce', 'Layout', 'Typografie'],
+        ],
+        'fors' => [
+            'kicker' => 'Inhouse · FORS / Kunz Kunath AG', 'title' => 'FORS', 'claim' => 'Mediamatik und Marketing im Unternehmen.',
+            'meta' => [['k' => 'Rolle', 'v' => 'Mediamatik und Marketing, inhouse'], ['k' => 'Art', 'v' => 'Anstellung'], ['k' => 'Umfang', 'v' => 'Plakate, Website, Werbemittel'], ['k' => 'Zeitraum', 'v' => 'folgt', 'ph' => true]],
+            'images' => [['img' => 'fors-website', 'alt' => 'FORS Website auf einem Bildschirm'], ['img' => 'fors-board', 'alt' => 'FORS Plakat auf digitaler Werbefläche'], ['img' => 'fors-aktion', 'alt' => 'FORS Tischaufsteller mit Aktion']],
+            'visual' => null,
+            'chapters' => [
+                ['tag' => 'Aufgabe', 'title' => 'Marketing aus dem Haus', 'text' => 'Als Mediamatiker im Unternehmen habe ich Plakate, die Website und Werbemittel gestaltet und betreut.'],
+                ['tag' => 'Arbeitsweise', 'title' => 'Klare Botschaft pro Fläche', 'text' => 'Vom Tischaufsteller bis zur digitalen Werbefläche: jede Fläche bekommt eine Botschaft und einen klaren nächsten Schritt.'],
+                ['tag' => 'Resultat', 'title' => 'Ein Auftritt über alle Kanäle', 'text' => 'Website, Plakate und Aktionen sprechen dieselbe Sprache. Weitere Details folgen nach Prüfung.'],
+            ],
+            'tools' => ['Layout', 'Plakat', 'Website', 'Werbemittel'],
+        ],
+    ],
+    'lebenslauf' => [
+        'title' => 'Lebenslauf',
+        'lead'  => 'Gestaltung, Technik und Informationsmanagement. Hier die Stationen im Überblick. Jahreszahlen, die noch geprüft werden, sind markiert.',
+        'pdf'   => 'Lebenslauf als PDF folgt',
     ],
 
     'kontakt' => [

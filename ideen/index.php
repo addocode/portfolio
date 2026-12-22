@@ -35,6 +35,13 @@ $ideen = [
         'quelle'=> 'Stilvorschau C vom 9.12.2026',
         'text'  => 'Dunkles Graphit mit gerundeten Kacheln: Kampagne und Print gross, Ausbildung, Schwerpunkte und zwei Einstiege für Kunden und Recruiter.',
     ],
+    [
+        'nr'    => 5,
+        'name'  => 'Ultimative Version V0.2',
+        'datum' => '22.12.2026',
+        'quelle'=> 'Hauptvariante V0.2, gesichert vor Einrasten, neuem Relief und Unterseiten',
+        'text'  => 'Kino-Hero, Kompetenz-Relief als Karte, CoT-Scrollytelling mit Explosionsansicht, Werdegang als Bahnlinie, Weiche und Kurz gefragt.',
+    ],
 ];
 ?>
 <!doctype html>

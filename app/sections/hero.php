@@ -25,12 +25,13 @@ $pathsBlock = function (bool $copy) use ($h): void { ?>
 <?php $textBlock(false); ?>
       <div class="hero__frame" data-frame>
         <div class="hero__film" data-film>
+         <div class="hero__inner" data-film-inner>
           <video class="hero__video" data-video autoplay muted loop playsinline preload="auto"
                  poster="/assets/media/hero/hero-poster.jpg" aria-label="Film: Flug über Schweizer Berge, ein Dorf, ein roter Zug auf einem Viadukt und ein Bergsee">
-            <source src="/assets/media/hero/schweiz-flug-720.webm" type="video/webm">
             <source src="/assets/media/hero/schweiz-flug-720.mp4" type="video/mp4">
+            <source src="/assets/media/hero/schweiz-flug-720.webm" type="video/webm">
           </video>
-          <div class="hero__shade" aria-hidden="true"></div>
+          <div class="hero__shade" data-shade aria-hidden="true"></div>
           <div class="hero__inverse" aria-hidden="true">
             <div class="wrap grid hero__grid">
 <?php $textBlock(true); ?>
@@ -38,16 +39,18 @@ $pathsBlock = function (bool $copy) use ($h): void { ?>
             </div>
 <?php $pathsBlock(true); ?>
           </div>
-          <div class="hero__filmbar">
+         </div>
+        </div>
+        <div class="hero__filmbar" data-filmbar>
             <button class="hero__toggle" type="button" data-video-toggle aria-pressed="false">
               <span class="hero__toggle-icon" aria-hidden="true"></span><span data-video-label>Film pausieren</span>
             </button>
             <span class="hero__caption"><?= e($h['film']['label']) ?> · <?= e($h['film']['caption']) ?></span>
-          </div>
         </div>
       </div>
     </div>
 <?php $pathsBlock(false); ?>
     <span class="hero__scroll" aria-hidden="true">Weiter scrollen</span>
   </div>
+  <span class="hero__snap" aria-hidden="true"></span>
 </section>

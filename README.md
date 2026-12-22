@@ -46,9 +46,14 @@ und die besten Elemente in die Hauptvariante übernehmen können.
 - Idee 2 · Schweiz-Flug und epische Ideen = Scroll-Prototyp vom 15.12.2026 (statisches HTML, Schrift lokal).
 - Idee 3 · Hauptvariante Stand 20.12.2026 (statischer Schnappschuss mit eigenem CSS/JS, gesichert vor V0.2).
 - Idee 4 · Bento Showcase = Stilvorschau C (9.12.2026), unbelegte Angaben ersetzt bzw. Platzhalter.
+- Idee 5 · Hauptvariante V0.2 «Ultimative Version» (statischer Schnappschuss, gesichert vor V0.3).
 
 Hauptvariante V0.2 «Ultimative Version» (22.12.2026): Swiss-Editorial-Look der Startseite plus Orchestrierung live,
 Kompetenz-Relief, CoT-Scrollytelling und Explosionsansicht, Werdegang als Bahnlinie-Diorama, Weiche, Zusammenarbeit und «Kurz gefragt».
+
+V0.3 (22.12.2026): Edge-Leistung (Hero per Transform statt clip-path, H.264 zuerst, keine Unschärfe-Effekte),
+Einrasten pro Hauptpunkt (CSS scroll-snap, ab 1024 px), Relief mit Kameraflug und Belegfenster, neuer Zug,
+Unterseiten /projekte/, /projekte/<slug>/ (cot-app, eiermeier, fors) und /lebenslauf.
 
 ## Lokal starten
 

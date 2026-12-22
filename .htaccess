@@ -25,6 +25,7 @@ RewriteRule \.(md|yml|yaml|lock|sh|py|log|sql|zip|bak)$ - [F,L]
 # 3 Saubere URLs: /impressum -> impressum.php, .php-Endung entfernen
 RewriteCond %{THE_REQUEST} \s/([^.?\s]+)\.php[\s?]
 RewriteRule ^ /%1 [R=301,L]
+RewriteRule ^projekte/([a-z0-9-]+)/?$ projekt.php?slug=$1 [L,QSA]
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteCond %{REQUEST_FILENAME}.php -f
 RewriteRule ^([a-z0-9-]+)/?$ $1.php [L]

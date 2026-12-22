@@ -17,58 +17,72 @@
   if (hero) {
     var stage = hero.querySelector('[data-stage]');
     var frame = hero.querySelector('[data-frame]');
+    var film = hero.querySelector('[data-film]');
+    var inner = hero.querySelector('[data-film-inner]');
+    var bar = hero.querySelector('[data-filmbar]');
+    var shade = hero.querySelector('[data-shade]');
+    var paths = hero.querySelector('[data-paths]');
+    var hint = hero.querySelector('.hero__scroll');
     var video = hero.querySelector('[data-video]');
     var toggle = hero.querySelector('[data-video-toggle]');
     var label = hero.querySelector('[data-video-label]');
-    var box = null, ticking = false, cinematic = false;
+    var box = null, ticking = false, cinematic = false, onFilm = false, heroTop = 0, heroDist = 1, heroH = 0;
 
+    // Nur Transform und Opacity ändern sich beim Scrollen: das erledigt die Grafikkarte
+    // (früher clip-path auf dem Video, das musste jedes Bild neu gezeichnet werden).
+    var reset = function () {
+      [film, inner, bar].forEach(function (el) { if (el) el.style.transform = ''; });
+      [shade, paths, hint].forEach(function (el) { if (el) el.style.opacity = ''; });
+      document.body.classList.remove('on-film'); onFilm = false;
+    };
     var measure = function () {
       if (!cinematic) return;
-      hero.style.setProperty('--t', '0px');
+      reset();
       var s = stage.getBoundingClientRect();
       var f = frame.getBoundingClientRect();
-      box = { t: f.top - s.top, l: f.left - s.left, r: s.right - f.right, b: s.bottom - f.bottom };
+      var bb = bar ? bar.getBoundingClientRect() : { height: 0 };
+      box = { W: s.width, H: s.height, t: f.top - s.top, l: f.left - s.left, r: s.right - f.right, b: s.bottom - f.bottom, bh: bb.height };
+      heroTop = hero.getBoundingClientRect().top + window.scrollY;
+      heroH = hero.offsetHeight;
+      heroDist = Math.max(1, heroH - window.innerHeight);
       render();
     };
 
     var render = function () {
       ticking = false;
       if (!cinematic || !box) return;
-      var r = hero.getBoundingClientRect();
-      var dist = hero.offsetHeight - window.innerHeight;
-      var p = clamp(-r.top / (dist || 1), 0, 1);
+      var p = clamp((window.scrollY - heroTop) / heroDist, 0, 1);
       var e = ease(clamp(p / .72, 0, 1));
       var k = 1 - e;
-      hero.style.setProperty('--t', (box.t * k).toFixed(1) + 'px');
-      hero.style.setProperty('--l', (box.l * k).toFixed(1) + 'px');
-      hero.style.setProperty('--r', (box.r * k).toFixed(1) + 'px');
-      hero.style.setProperty('--b', (box.b * k).toFixed(1) + 'px');
-      hero.style.setProperty('--rad', (2 * k).toFixed(2) + 'px');
-      hero.style.setProperty('--shade', e.toFixed(3));
-      hero.style.setProperty('--shade-text', clamp((e - .85) / .15, 0, 1).toFixed(3));
-      hero.style.setProperty('--paths', (1 - clamp(e * 2.2, 0, 1)).toFixed(3));
-      document.body.classList.toggle('on-film', e > .92 && r.bottom > 80);
+      var l = box.l * k, t = box.t * k, r = box.r * k, b = box.b * k;
+      var sx = (box.W - l - r) / box.W, sy = (box.H - t - b) / box.H;
+      film.style.transform = 'translate3d(' + l.toFixed(2) + 'px,' + t.toFixed(2) + 'px,0) scale(' + sx.toFixed(5) + ',' + sy.toFixed(5) + ')';
+      inner.style.transform = 'scale(' + (1 / sx).toFixed(5) + ',' + (1 / sy).toFixed(5) + ') translate3d(' + (-l).toFixed(2) + 'px,' + (-t).toFixed(2) + 'px,0)';
+      if (bar) bar.style.transform = 'translate3d(' + l.toFixed(2) + 'px,' + (-b).toFixed(2) + 'px,0)';
+      if (shade) shade.style.opacity = e.toFixed(3);
+      if (hint) hint.style.opacity = clamp((e - .85) / .15, 0, 1).toFixed(3);
+      if (paths) paths.style.opacity = (1 - clamp(e * 2.2, 0, 1)).toFixed(3);
+      var heroBottom = heroTop + heroH - window.scrollY;
+      var nowOn = e > .92 && heroBottom > 80;
+      if (nowOn !== onFilm) { onFilm = nowOn; document.body.classList.toggle('on-film', nowOn); }
     };
 
     var onScroll = function () { if (!ticking) { ticking = true; requestAnimationFrame(render); } };
 
-    var setMode = function () {
+    var setHeroMode = function () {
       // Das Öffnen folgt direkt dem Scrollen (vom Menschen gesteuert, keine Autoplay-Bewegung).
       // Darum auch bei «Bewegung reduzieren» aktiv: Windows meldet das oft systemweit (Edge).
       cinematic = desktop.matches;
       hero.classList.toggle('is-cinematic', cinematic);
-      if (!cinematic) {
-        ['--t', '--l', '--r', '--b', '--rad', '--shade', '--paths', '--shade-text'].forEach(function (p) { hero.style.removeProperty(p); });
-        document.body.classList.remove('on-film');
-      }
+      if (!cinematic) reset();
       measure();
     };
 
-    setMode();
+    setHeroMode();
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', function () { requestAnimationFrame(measure); });
-    desktop.addEventListener && desktop.addEventListener('change', setMode);
-    reduceMotion.addEventListener && reduceMotion.addEventListener('change', setMode);
+    desktop.addEventListener && desktop.addEventListener('change', setHeroMode);
+    reduceMotion.addEventListener && reduceMotion.addEventListener('change', setHeroMode);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
 
     // Film: bei reduzierter Bewegung nicht automatisch abspielen; Pause-Knopf (WCAG 2.2.2).
@@ -158,37 +172,117 @@
   /* 5 CoT-Scrollytelling: der Schritt in Bildschirmmitte steuert die Bühne ---- */
   var morph = document.querySelector('[data-morph]');
   var storySteps = document.querySelectorAll('[data-step]');
-  var setStory = function () {
-    if (!morph || !storySteps.length) return;
+  var storyCur = -1;
+  var readStory = function () {
+    if (!morph || !storySteps.length) return -1;
     var mid = window.innerHeight * .55, cur = 0;
     storySteps.forEach(function (el) { if (el.getBoundingClientRect().top < mid) cur = Number(el.getAttribute('data-step')); });
-    if (morph.getAttribute('data-state') !== String(cur)) morph.setAttribute('data-state', String(cur));
+    return cur;
+  };
+  var writeStory = function (cur) {
+    if (cur < 0 || cur === storyCur) return;
+    storyCur = cur;
+    morph.setAttribute('data-state', String(cur));
     storySteps.forEach(function (el) { el.classList.toggle('is-on', Number(el.getAttribute('data-step')) === cur); });
   };
 
-  /* 7 Kompetenz-Relief: Gipfel und Liste wählen dasselbe ---------------- */
+  /* 7 Kompetenz-Relief: Kamera fliegt zum Gipfel, Belegfenster dockt an --- */
   var relief = document.querySelector('[data-relief]');
   if (relief) {
-    var pick = function (i) {
+    var rStage = relief.querySelector('[data-relief-stage]');
+    var rWorld = relief.querySelector('[data-relief-world]');
+    var rTilt = relief.querySelector('[data-relief-tilt]');
+    var rPin = relief.querySelector('[data-relief-pin]');
+    var rBack = relief.querySelector('[data-relief-back]');
+    var rCur = Number((relief.querySelector('.peak.is-on') || {}).getAttribute ? relief.querySelector('.peak.is-on').getAttribute('data-peak') : 0);
+    var rZoom = false;
+    var rWide = function () { return window.matchMedia('(min-width: 820px)').matches; };
+    var place = function () {
+      var W = rStage.clientWidth, H = rStage.clientHeight;
+      var g = relief.querySelector('[data-peak="' + rCur + '"]');
+      var px = Number(g.getAttribute('data-x')) / 1200 * W, py = Number(g.getAttribute('data-y')) / 520 * H;
+      var s = 1, tx = 0, ty = 0;
+      if (rZoom && rWide()) {
+        s = 1.75;
+        var left = px > 600 / 1200 * W;
+        tx = Math.min(0, Math.max(W - W * s, (left ? W * .66 : W * .3) - px * s));
+        ty = Math.min(0, Math.max(H - H * s, H * .34 - py * s));
+      }
+      rWorld.style.transform = 'translate3d(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px,0) scale(' + s + ')';
+      var sx = px * s + tx, sy = py * s + ty;
+      rPin.style.transform = 'translate3d(' + sx.toFixed(1) + 'px,' + sy.toFixed(1) + 'px,0)';
+      var win = relief.querySelector('[data-win="' + rCur + '"]');
+      win && win.classList.toggle('is-docked', rZoom || !rWide());
+      if (win && rWide()) {
+        var ww = win.offsetWidth, wh = win.offsetHeight;
+        var wx = sx > W / 2 ? sx - ww + 40 : sx - 40;
+        var wy = sy + 26;
+        if (wy + wh > H - 12) wy = Math.max(12, sy - 74 - wh);
+        win.style.transform = 'translate3d(' + Math.max(12, Math.min(W - ww - 12, wx)).toFixed(1) + 'px,' + wy.toFixed(1) + 'px,0)';
+      } else if (win) { win.style.transform = ''; }
+      rBack.hidden = !rZoom;
+      relief.classList.toggle('is-zoomed', rZoom && rWide());
+    };
+    var pick = function (i, zoom) {
+      rCur = Number(i); rZoom = !!zoom;
       relief.querySelectorAll('[data-peak]').forEach(function (g) { g.classList.toggle('is-on', g.getAttribute('data-peak') === String(i)); });
       relief.querySelectorAll('[data-peak-btn]').forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-peak-btn') === String(i) ? 'true' : 'false'); });
       relief.querySelectorAll('[role="tabpanel"]').forEach(function (p) { p.hidden = p.id !== 'peak-panel-' + i; });
+      relief.querySelectorAll('[data-win]').forEach(function (w) {
+        var on = w.getAttribute('data-win') === String(i);
+        w.hidden = !on; w.classList.remove('is-in');
+      });
+      place();
+      var w = relief.querySelector('[data-win="' + i + '"]');
+      requestAnimationFrame(function () { requestAnimationFrame(function () { w.classList.add('is-in'); }); });
     };
     relief.addEventListener('click', function (e) {
       var t = e.target.closest('[data-peak], [data-peak-btn]');
-      if (t) pick(t.getAttribute('data-peak') || t.getAttribute('data-peak-btn'));
+      if (t) { pick(t.getAttribute('data-peak') || t.getAttribute('data-peak-btn'), true); return; }
+      if (e.target.closest('[data-relief-back]') || (e.target.closest('.relief__map') && rZoom)) pick(rCur, false);
     });
+    relief.addEventListener('keydown', function (e) { if (e.key === 'Escape' && rZoom) pick(rCur, false); });
     relief.querySelectorAll('[data-peak]').forEach(function (g) {
-      g.addEventListener('mouseenter', function () { pick(g.getAttribute('data-peak')); });
+      g.addEventListener('mouseenter', function () { g.classList.add('is-hover'); });
+      g.addEventListener('mouseleave', function () { g.classList.remove('is-hover'); });
     });
+    // Leichte 3D-Neigung zum Mauszeiger, nur Transform (läuft auf der Grafikkarte).
+    var tq = null;
+    if (!reduceMotion.matches && window.matchMedia('(hover: hover) and (min-width: 820px)').matches) {
+      rStage.addEventListener('pointermove', function (e) {
+        var r = rStage.getBoundingClientRect();
+        var nx = (e.clientX - r.left) / r.width - .5, ny = (e.clientY - r.top) / r.height - .5;
+        if (!tq) tq = requestAnimationFrame(function () { tq = null; rTilt.style.transform = 'rotateX(' + (-ny * 5).toFixed(2) + 'deg) rotateY(' + (nx * 7).toFixed(2) + 'deg)'; });
+      });
+      rStage.addEventListener('pointerleave', function () { rTilt.style.transform = ''; });
+    }
+    // Wolken nur bewegen, solange das Relief sichtbar ist.
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (en) { relief.classList.toggle('is-live', en[0].isIntersecting); }).observe(relief);
+    }
+    var rRes = null;
+    window.addEventListener('resize', function () { clearTimeout(rRes); rRes = setTimeout(place, 120); });
+    place();
+    relief.querySelector('[data-win="' + rCur + '"]').classList.add('is-in');
+    // Einmaliger Kameraflug zum höchsten Gipfel, sobald das Relief aufgebaut ist.
+    var rTouched = false;
+    relief.addEventListener('pointerdown', function () { rTouched = true; }, { once: true });
+    if (!reduceMotion.matches && 'IntersectionObserver' in window) {
+      var rio = new IntersectionObserver(function (en) {
+        if (!en[0].isIntersecting || en[0].intersectionRatio < .6) return;
+        rio.disconnect();
+        setTimeout(function () { if (!rTouched && !rZoom) pick(rCur, true); }, 2300);
+      }, { threshold: [.6] });
+      rio.observe(rStage);
+    }
   }
 
   /* 8 Explosionsansicht CoT ---------------------------------------------- */
   var ex = document.querySelector('[data-explode]');
   if (ex) {
     var range = ex.querySelector('[data-explode-range]');
-    var stage = ex.querySelector('.explode__stage');
-    var setX = function (v) { stage.style.setProperty('--x', (v / 100).toFixed(3)); };
+    var exStage = ex.querySelector('.explode__stage');
+    var setX = function (v) { exStage.style.setProperty('--x', (v / 100).toFixed(3)); };
     range.addEventListener('input', function () { setX(range.value); if (Number(range.value) < 15) markTarget(); else clearTarget(); });
     var current = null;
     var clearTarget = function () { ex.querySelectorAll('.layer.is-target').forEach(function (l) { l.classList.remove('is-target'); }); };
@@ -210,53 +304,63 @@
         if (!en[0].isIntersecting) return; once.disconnect();
         setTimeout(function () { if (range.value === '0') { range.value = 55; setX(55); } }, 500);
       }, { threshold: .5 });
-      once.observe(stage);
+      once.observe(exStage);
     }
   }
 
   /* 9 Werdegang-Diorama: Kamera fährt zur Station, Zug fährt beim Scrollen -- */
   var dio = document.querySelector('[data-diorama]');
-  var trainTick = function () {};
+  var trainRead = function () { return null; };
+  var trainWrite = function () {};
   if (dio) {
-    var svg = dio.querySelector('[data-dio-svg]');
+    var world = dio.querySelector('[data-dio-world]');
     var card = dio.querySelector('[data-dio-card]');
     var train = dio.querySelector('[data-dio-train]');
-    var full = [0, 120, 1200, 320], view = full.slice(), anim = null;
-    var xs = [];
-    dio.querySelectorAll('[data-st]').forEach(function (g) { xs.push(Number(/translate\(([\d.]+)/.exec(g.getAttribute('transform'))[1])); });
-    var setView = function (v) { view = v; svg.setAttribute('viewBox', v.map(function (n) { return n.toFixed(1); }).join(' ')); };
-    var fly = function (to) {
-      cancelAnimationFrame(anim);
-      if (reduceMotion.matches) { setView(to); return; }
-      var from = view.slice(), t0 = performance.now(), dur = 900;
-      var step = function (now) {
-        var k = ease(clamp((now - t0) / dur, 0, 1));
-        setView(from.map(function (f, i) { return f + (to[i] - f) * k; }));
-        if (k < 1) anim = requestAnimationFrame(step);
-      };
-      anim = requestAnimationFrame(step);
+    var stageEl = dio.querySelector('.diorama__stage');
+    var sts = dio.querySelectorAll('[data-st]');
+    var xs = [], zoomed = false, worldW = 0, passed = -2;
+    sts.forEach(function (g) { xs.push(Number(/translate\(([\d.]+)/.exec(g.getAttribute('transform'))[1])); });
+    var measureWorld = function () { worldW = world.offsetWidth; };
+    measureWorld();
+    window.addEventListener('resize', function () { requestAnimationFrame(measureWorld); });
+
+    // Kamerafahrt per CSS-Transform auf der ganzen Szene (Grafikkarte statt viewBox-Neuzeichnen).
+    var camera = function (vx, vy, vw) {
+      var sc = 1200 / vw;
+      world.style.transform = 'translate(' + (-sc * vx / 1200 * 100).toFixed(3) + '%,' + (-sc * (vy - 120) / 320 * 100).toFixed(3) + '%) scale(' + sc.toFixed(4) + ')';
     };
     var go = function (i) {
       i = Number(i);
       dio.querySelectorAll('[data-dio-go]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-dio-go') === String(i) ? 'true' : 'false'); });
-      dio.querySelectorAll('[data-st]').forEach(function (g) { g.classList.toggle('is-on', g.getAttribute('data-st') === String(i)); });
-      if (i < 0) { card.hidden = true; fly(full); if (train) train.style.opacity = ''; trainTick(); return; }
+      sts.forEach(function (g) { g.classList.toggle('is-on', g.getAttribute('data-st') === String(i)); });
+      if (i < 0) { zoomed = false; card.hidden = true; world.style.transform = ''; onScrollAll(); return; }
+      zoomed = true;
       card.hidden = false;
       dio.querySelectorAll('[data-dio-info]').forEach(function (d) { d.hidden = d.getAttribute('data-dio-info') !== String(i); });
-      var w = 800, h = w * 320 / 1200;
-      var cx = xs[i] + (window.innerWidth >= 1024 ? 170 : 0);
-      fly([clamp(cx - w / 2, 0, 1200 - w), 196, w, h]);
-      if (train) train.style.opacity = '0';
+      var w = 800, cx = xs[i] + (window.innerWidth >= 1024 ? 170 : 0);
+      camera(clamp(cx - w / 2, 0, 1200 - w), 196, w);
+      // Der Zug fährt zur gewählten Station und hält davor.
+      if (train) train.style.transform = 'translate3d(' + ((xs[i] - 238) * worldW / 1200).toFixed(1) + 'px,0,0)';
     };
     dio.addEventListener('click', function (e) {
       var b = e.target.closest('[data-dio-go]'); if (b) { go(b.getAttribute('data-dio-go')); return; }
       var g = e.target.closest('[data-st]'); if (g) go(g.getAttribute('data-st'));
     });
-    trainTick = function () {
-      if (!train || dio.querySelector('[data-dio-go][aria-pressed="true"]').getAttribute('data-dio-go') !== '-1') return;
-      var r = dio.getBoundingClientRect();
-      var p = clamp((window.innerHeight - r.top) / (window.innerHeight + r.height * .5), 0, 1);
-      train.setAttribute('transform', 'translate(' + (40 + p * 1000).toFixed(1) + ' 296)');
+    // Zug: startet, sobald die Szene grösstenteils sichtbar ist, und erreicht die letzte Station,
+    // bevor sie oben aus dem Bild läuft.
+    trainRead = function () {
+      if (!train || zoomed) return null;
+      var r = stageEl.getBoundingClientRect(), vh = window.innerHeight;
+      if (r.bottom < -200 || r.top > vh + 200) return null;
+      return clamp((vh * .72 - r.top) / (vh * .58), 0, 1);
+    };
+    trainWrite = function (p) {
+      if (p === null || p === undefined) return;
+      var x = -240 + p * 1290; // Zugspitze von links ausserhalb bis zur letzten Station
+      train.style.transform = 'translate3d(' + (x * worldW / 1200).toFixed(1) + 'px,0,0)';
+      var head = x + 228, n = -1;
+      xs.forEach(function (sx, k) { if (head >= sx - 6) n = k; });
+      if (n !== passed) { passed = n; sts.forEach(function (g, k) { g.classList.toggle('is-passed', k <= n); }); }
     };
   }
 
@@ -282,7 +386,14 @@
 
   /* Gemeinsamer Scroll-Takt für Scrollytelling und Zug */
   var tick = false;
-  var onScrollAll = function () { if (tick) return; tick = true; requestAnimationFrame(function () { tick = false; setStory(); trainTick(); }); };
+  var onScrollAll = function () {
+    if (tick) return; tick = true;
+    requestAnimationFrame(function () {
+      tick = false;
+      var cur = readStory(), tr = trainRead();   // zuerst lesen …
+      writeStory(cur); trainWrite(tr);          // … dann schreiben (kein erzwungenes Layout)
+    });
+  };
   window.addEventListener('scroll', onScrollAll, { passive: true });
   window.addEventListener('resize', onScrollAll);
   onScrollAll();
