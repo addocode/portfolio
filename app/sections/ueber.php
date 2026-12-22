@@ -26,7 +26,7 @@
     </div>
    </div>
 <?php $d = $u['diorama']; $xs = [130, 320, 510, 700, 890, 1080]; $railY = 318; ?>
-    <div class="diorama reveal snap-panel snap-panel--solo" data-slide data-diorama>
+    <div class="diorama reveal snap-panel snap-panel--solo" data-slide data-pin="110" data-pin-name="diorama" data-diorama>
       <div class="diorama__head">
         <h3 class="h3"><?= e($d['title']) ?></h3>
         <p><?= e($d['lead']) ?></p>

@@ -73,7 +73,7 @@
       </div>
 
 <?php $x = $cot['explode']; ?>
-      <div class="explode reveal snap-panel snap-panel--solo" data-slide data-explode>
+      <div class="explode reveal snap-panel snap-panel--solo" data-slide data-pin="90" data-pin-name="explode" data-explode>
         <div class="explode__text">
           <h4 class="h3"><?= e($x['title']) ?></h4>
           <p><?= e($x['lead']) ?></p>

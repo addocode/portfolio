@@ -53,7 +53,18 @@
       if (on && !box.classList.contains('slide')) {
         var wrap = document.createElement('div'); wrap.className = 'slide';
         box.insertBefore(wrap, el); wrap.appendChild(el);
+        var run = el.getAttribute('data-pin');
+        if (run) {
+          var pin = document.createElement('div'); pin.className = 'pin';
+          pin.setAttribute('data-pin-name', el.getAttribute('data-pin-name') || '');
+          pin.style.setProperty('--run', run + 'vh');
+          wrap.parentNode.insertBefore(pin, wrap); pin.appendChild(wrap);
+          var endMark = document.createElement('span'); endMark.className = 'pin__end'; endMark.setAttribute('aria-hidden', 'true');
+          pin.appendChild(endMark);
+        }
       } else if (!on && box.classList.contains('slide')) {
+        var outer = box.parentNode;
+        if (outer.classList.contains('pin')) { outer.parentNode.insertBefore(box, outer); outer.parentNode.removeChild(outer); }
         box.parentNode.insertBefore(el, box); box.parentNode.removeChild(box);
         el.style.removeProperty('--fit'); el.style.removeProperty('--slide-avail');
       }
@@ -61,6 +72,7 @@
     doc.classList.toggle('slides', on);
     if (on) {
       fitAll();
+      requestAnimationFrame(function () { if (pinUpdate) pinUpdate(); });
       if (!slideRO && 'ResizeObserver' in window) {
         var pend = null;
         slideRO = new ResizeObserver(function () { if (!pend) pend = requestAnimationFrame(function () { pend = null; fitAll(); }); });
@@ -71,48 +83,54 @@
   setSlides();
   slideMQ.addEventListener && slideMQ.addEventListener('change', setSlides);
 
-  // Mausrad und Touchpad: eine Geste = eine Folie (wie PowerPoint). Nachlaufende Trägheit wird
-  // geschluckt, damit keine Folie übersprungen wird. Tastatur nutzt das native Einrasten.
-  var snapStops = function () {
-    var hh = parseFloat(getComputedStyle(doc).scrollPaddingTop) || 0, ys = [0], y0 = window.scrollY;
-    document.querySelectorAll('.slide, .hero__snap, .scrolly__step').forEach(function (el) {
-      if (el.offsetParent === null && getComputedStyle(el).position !== 'fixed') return;
-      ys.push(Math.round(el.getBoundingClientRect().top + y0 - hh));
+  // Gescrollt wird immer frei (Mausrad, Touchpad, Tastatur). Folien rasten nur sanft ein (proximity).
+  // Bereiche mit Ablauf (data-pin) bleiben stehen, während der Scrollweg den Ablauf steuert.
+  var pinHandlers = {};
+  var pinTick = false;
+  var pinUpdate = function () {
+    pinTick = false;
+    if (!doc.classList.contains('slides')) return;
+    var hh = parseFloat(getComputedStyle(doc).scrollPaddingTop) || 0, vals = [];
+    document.querySelectorAll('.pin').forEach(function (pin) {
+      var r = pin.getBoundingClientRect(), run = pin.offsetHeight - pin.firstElementChild.offsetHeight;
+      vals.push([pin.getAttribute('data-pin-name'), clamp((hh - r.top) / Math.max(1, run), 0, 1), r.bottom > 0 && r.top < window.innerHeight]);
     });
-    ys.push(doc.scrollHeight - window.innerHeight);
-    ys = ys.map(function (v) { return clamp(v, 0, doc.scrollHeight - window.innerHeight); }).sort(function (a, b) { return a - b; });
-    return ys.filter(function (v, i) { return i === 0 || v - ys[i - 1] > 4; });
+    vals.forEach(function (v) { if (v[2] && pinHandlers[v[0]]) pinHandlers[v[0]](v[1]); });
   };
-  var tallAt = function (y, dir) {
-    var hh = parseFloat(getComputedStyle(doc).scrollPaddingTop) || 0, hit = false;
-    document.querySelectorAll('.slide.is-tall').forEach(function (el) {
-      var top = el.getBoundingClientRect().top + window.scrollY - hh, end = top + el.offsetHeight - (window.innerHeight - hh);
-      if (dir > 0 ? (y >= top - 2 && y < end - 2) : (y > top + 2 && y <= end + 2)) hit = true;
+  // Sanftes Einrasten per JS: Erst wenn das Scrollen ruht und ein Anhaltspunkt nahe ist (< 22 % der
+  // Fensterhöhe), gleitet die Seite dorthin. Sonst bleibt sie, wo man aufgehört hat. Nie gegen die Richtung.
+  var anchors = function () {
+    var hh = parseFloat(getComputedStyle(doc).scrollPaddingTop) || 0, y0 = window.scrollY, ys = [];
+    var maxY = doc.scrollHeight - window.innerHeight;
+    document.querySelectorAll('.slide, .pin, .pin__end, .hero__snap, .scrolly__step').forEach(function (el) {
+      if (el.parentNode.classList.contains('pin')) return; // Folie im Ablauf: Anfang/Ende des Ablaufs zählen
+      if (!el.offsetHeight && !el.classList.contains('hero__snap')) return;
+      if (el.classList.contains('hero__snap') && getComputedStyle(el).display === 'none') return;
+      ys.push(clamp(Math.round(el.getBoundingClientRect().top + y0 - hh), 0, maxY));
     });
-    return hit;
+    var ft = document.querySelector('.site-footer');
+    if (ft) ys.push(maxY);
+    return ys;
   };
-  var wheelLock = 0, wheelAcc = 0, wheelTimer = null;
-  window.addEventListener('wheel', function (e) {
-    if (!doc.classList.contains('slides') || e.ctrlKey || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
-    var t = e.target;
-    if (t.closest && t.closest('textarea, select, [data-no-slide]')) return;
-    var dir = e.deltaY > 0 ? 1 : -1;
-    if (tallAt(window.scrollY, dir)) return;
-    e.preventDefault();
-    var now = Date.now();
-    clearTimeout(wheelTimer); wheelTimer = setTimeout(function () { wheelAcc = 0; }, 180);
-    if (now < wheelLock) { wheelLock = Math.max(wheelLock, now + 140); return; } // Trägheit schlucken
-    wheelAcc += e.deltaY;
-    if (Math.abs(wheelAcc) < 24) return;
-    wheelAcc = 0;
-    var ys = snapStops(), y = window.scrollY, target = null;
-    if (dir > 0) { for (var i = 0; i < ys.length; i++) if (ys[i] > y + 4) { target = ys[i]; break; } }
-    else { for (var j = ys.length - 1; j >= 0; j--) if (ys[j] < y - 4) { target = ys[j]; break; } }
-    if (target === null) return;
-    var dist = Math.abs(target - y);
-    wheelLock = now + Math.min(1300, 520 + dist * .45);
-    window.scrollTo({ top: target, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
-  }, { passive: false });
+  var lastY = window.scrollY, lastDir = 0, idle = null, gliding = false;
+  var settle = function () {
+    if (!doc.classList.contains('slides') || reduceMotion.matches) return;
+    if (gliding) { gliding = false; return; }
+    var y = window.scrollY, best = null, bd = 1e9, lim = window.innerHeight * .22;
+    anchors().forEach(function (a) {
+      var d = a - y;
+      if (Math.abs(d) < 3 || Math.abs(d) > lim) return;
+      if (lastDir && d * lastDir < 0 && Math.abs(d) > lim * .35) return; // nicht weit gegen die Richtung zurückziehen
+      if (Math.abs(d) < bd) { bd = Math.abs(d); best = a; }
+    });
+    if (best !== null) { gliding = true; window.scrollTo({ top: best, behavior: 'smooth' }); }
+  };
+  window.addEventListener('scroll', function () {
+    var y = window.scrollY; if (y !== lastY) { lastDir = y > lastY ? 1 : -1; lastY = y; }
+    if (!pinTick) { pinTick = true; requestAnimationFrame(pinUpdate); }
+    clearTimeout(idle); idle = setTimeout(settle, 220);
+  }, { passive: true });
+  ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (t) { window.addEventListener(t, function () { gliding = false; }, { passive: true }); });
   window.addEventListener('resize', function () { requestAnimationFrame(fitAll); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitAll);
   window.addEventListener('load', fitAll);
@@ -373,12 +391,18 @@
     window.addEventListener('resize', function () { clearTimeout(rRes); rRes = setTimeout(place, 120); });
     place();
     relief.querySelector('[data-win="' + rCur + '"]').classList.add('is-in');
-    // Einmaliger Kameraflug zum höchsten Gipfel, sobald das Relief aufgebaut ist.
-    var rTouched = false;
-    relief.addEventListener('pointerdown', function () { rTouched = true; }, { once: true });
+    // Kameraflug zum höchsten Gipfel folgt dem Scrollweg (vorwärts hin, rückwärts zurück),
+    // solange niemand selbst einen Gipfel gewählt hat.
+    var rTouched = false, rAuto = false;
+    relief.addEventListener('pointerdown', function () { rTouched = true; });
+    pinHandlers.relief = function (p) {
+      if (rTouched) return;
+      if (p > .45 && !rZoom) { rAuto = true; pick(rCur, true); }
+      else if (p < .35 && rZoom && rAuto) { rAuto = false; pick(rCur, false); }
+    };
     if (!reduceMotion.matches && 'IntersectionObserver' in window) {
       var rio = new IntersectionObserver(function (en) {
-        if (!en[0].isIntersecting || en[0].intersectionRatio < .6) return;
+        if (doc.classList.contains('slides') || !en[0].isIntersecting || en[0].intersectionRatio < .6) return;
         rio.disconnect();
         setTimeout(function () { if (!rTouched && !rZoom) pick(rCur, true); }, 2300);
       }, { threshold: [.6] });
@@ -402,6 +426,11 @@
     var exStage = ex.querySelector('.explode__stage');
     var setX = function (v) { exStage.style.setProperty('--x', (v / 100).toFixed(3)); };
     range.addEventListener('input', function () { setX(range.value); if (Number(range.value) < 15) markTarget(); else clearTarget(); });
+    pinHandlers.explode = function (p) {
+      var v = Math.round(clamp((p - .08) / .7, 0, 1) * 100);
+      if (String(v) === range.value) return;
+      range.value = v; setX(v); if (v < 15) markTarget(); else clearTarget();
+    };
     var current = null;
     var clearTarget = function () { ex.querySelectorAll('.layer.is-target').forEach(function (l) { l.classList.remove('is-target'); }); };
     // Beim Zusammenschieben zeigt sich, wo die Wallet-Buchung in der Reiseübersicht landet.
@@ -466,26 +495,8 @@
     });
     // Zug: startet, sobald die Szene grösstenteils sichtbar ist, und erreicht die letzte Station,
     // bevor sie oben aus dem Bild läuft.
-    // Folienmodus: Sobald die Bahnlinie-Folie steht, fährt der Zug in rund 3.5 s die ganze Strecke.
-    var tripRaf = null, tripDone = false;
-    var trip = function () {
-      if (!train || tripRaf || tripDone || zoomed) return;
-      var t0 = null, dur = reduceMotion.matches ? 1 : 3600;
-      var step = function (ts) {
-        if (t0 === null) t0 = ts;
-        var k = Math.min(1, (ts - t0) / dur);
-        trainWrite(ease(k));
-        if (k < 1 && !zoomed) tripRaf = requestAnimationFrame(step); else { tripRaf = null; tripDone = true; }
-      };
-      tripRaf = requestAnimationFrame(step);
-    };
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver(function (en) {
-        if (!doc.classList.contains('slides')) return;
-        if (en[0].intersectionRatio > .75) trip();
-        else if (en[0].intersectionRatio < .05 && !zoomed) { if (tripRaf) { cancelAnimationFrame(tripRaf); tripRaf = null; } tripDone = false; trainWrite(0); }
-      }, { threshold: [0, .05, .75] }).observe(stageEl);
-    }
+    // Folienmodus: Die Bahnlinie bleibt stehen, der Scrollweg fährt den Zug (vor und zurück).
+    pinHandlers.diorama = function (p) { if (!zoomed) trainWrite(clamp((p - .05) / .85, 0, 1)); };
     trainRead = function () {
       if (!train || zoomed || doc.classList.contains('slides')) return null;
       var r = stageEl.getBoundingClientRect(), vh = window.innerHeight;
