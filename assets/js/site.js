@@ -645,7 +645,15 @@
     var train = dio.querySelector('[data-dio-train]');
     var stageEl = dio.querySelector('.diorama__stage');
     var sts = dio.querySelectorAll('[data-st]');
-    var xs = [], zoomed = false, worldW = 0, passed = -2;
+    var xs = [], zoomed = false, worldW = 0, passed = -2, curSec = -2;
+    var wheels = dio.querySelector('[data-dio-wheels]');
+    var secs = dio.querySelectorAll('[data-sector]');
+    var sectorOf = function (hx) { var best = 0; xs.forEach(function (sx, k) { if (Math.abs(hx - sx) < Math.abs(hx - xs[best])) best = k; }); return best; };
+    var markSector = function (k) {
+      if (k === curSec) return; curSec = k;
+      secs.forEach(function (r) { r.classList.toggle('is-cur', r.getAttribute('data-sector') === String(k)); });
+      sts.forEach(function (g) { g.classList.toggle('is-cur', g.getAttribute('data-st') === String(k)); });
+    };
     sts.forEach(function (g) { xs.push(Number(/translate\(([\d.]+)/.exec(g.getAttribute('transform'))[1])); });
     var measureWorld = function () { worldW = world.offsetWidth; };
     measureWorld();
@@ -667,7 +675,8 @@
       var w = 800, cx = xs[i] + (window.innerWidth >= 1024 ? 170 : 0);
       camera(clamp(cx - w / 2, 0, 1200 - w), 196, w);
       // Der Zug fährt zur gewählten Station und hält davor.
-      if (train) train.style.transform = 'translate3d(' + ((xs[i] - 238) * worldW / 1200).toFixed(1) + 'px,0,0)';
+      if (train) train.style.transform = 'translate3d(' + ((xs[i] - 340) * worldW / 1200).toFixed(1) + 'px,0,0)';
+      markSector(i);
     };
     dio.addEventListener('click', function (e) {
       var b = e.target.closest('[data-dio-go]'); if (b) { go(b.getAttribute('data-dio-go')); return; }
@@ -685,11 +694,15 @@
     };
     trainWrite = function (p) {
       if (p === null || p === undefined) return;
-      var x = -240 + p * 1290; // Zugspitze von links ausserhalb bis zur letzten Station
+      var x = -340 + p * 1180; // Lok fährt vorne: von links ausserhalb bis kurz nach der letzten Station
       train.style.transform = 'translate3d(' + (x * worldW / 1200).toFixed(1) + 'px,0,0)';
-      var head = x + 228, n = -1;
+      stageEl.style.setProperty('--tp', p.toFixed(3));
+      if (wheels) wheels.style.setProperty('--rot', ((x * 14) % 360).toFixed(0) + 'deg');
+      dio.classList.toggle('is-running', p > .01 && p < .99);
+      var head = x + 326, n = -1;
       xs.forEach(function (sx, k) { if (head >= sx - 6) n = k; });
       if (n !== passed) { passed = n; sts.forEach(function (g, k) { g.classList.toggle('is-passed', k <= n); }); }
+      markSector(head < xs[0] - 120 ? -1 : sectorOf(head));
     };
   }
 
