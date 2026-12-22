@@ -90,5 +90,6 @@ if (!headers_sent()) {
     header('Referrer-Policy: strict-origin-when-cross-origin');
     if (!is_public_release()) {
         header('X-Robots-Tag: noindex, nofollow, noarchive');
+        header('Cache-Control: no-cache, no-store, must-revalidate'); // TEST: nie veraltetes HTML ausliefern
     }
 }
