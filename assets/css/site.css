@@ -830,3 +830,8 @@ body.on-film .brand img { filter: brightness(0) invert(1); }
   .cv__bars li { grid-template-columns: 1fr 3rem; }
   .cv__bar { grid-column: 1 / -1; grid-row: 2; }
 }
+
+/* 10 Schlanker Modus ohne Grafikbeschleunigung (.is-lite, per JS erkannt) ----------- */
+.is-lite .relief__clouds, .is-lite .relief__pin::after { display: none; }
+.is-lite .orch-core-ring, .is-lite .dot { animation: none; }
+.is-lite .relief__tilt, .is-lite .relief__world, .is-lite .dio-train, .is-lite .hero__film, .is-lite .hero__inner { will-change: auto; }
