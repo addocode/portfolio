@@ -186,21 +186,95 @@
     storySteps.forEach(function (el) { el.classList.toggle('is-on', Number(el.getAttribute('data-step')) === cur); });
   };
 
-  /* 7 Kompetenz-Relief: Gipfel und Liste wählen dasselbe ---------------- */
+  /* 7 Kompetenz-Relief: Kamera fliegt zum Gipfel, Belegfenster dockt an --- */
   var relief = document.querySelector('[data-relief]');
   if (relief) {
-    var pick = function (i) {
+    var rStage = relief.querySelector('[data-relief-stage]');
+    var rWorld = relief.querySelector('[data-relief-world]');
+    var rTilt = relief.querySelector('[data-relief-tilt]');
+    var rPin = relief.querySelector('[data-relief-pin]');
+    var rBack = relief.querySelector('[data-relief-back]');
+    var rCur = Number((relief.querySelector('.peak.is-on') || {}).getAttribute ? relief.querySelector('.peak.is-on').getAttribute('data-peak') : 0);
+    var rZoom = false;
+    var rWide = function () { return window.matchMedia('(min-width: 820px)').matches; };
+    var place = function () {
+      var W = rStage.clientWidth, H = rStage.clientHeight;
+      var g = relief.querySelector('[data-peak="' + rCur + '"]');
+      var px = Number(g.getAttribute('data-x')) / 1200 * W, py = Number(g.getAttribute('data-y')) / 520 * H;
+      var s = 1, tx = 0, ty = 0;
+      if (rZoom && rWide()) {
+        s = 1.75;
+        var left = px > 600 / 1200 * W;
+        tx = Math.min(0, Math.max(W - W * s, (left ? W * .66 : W * .3) - px * s));
+        ty = Math.min(0, Math.max(H - H * s, H * .34 - py * s));
+      }
+      rWorld.style.transform = 'translate3d(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px,0) scale(' + s + ')';
+      var sx = px * s + tx, sy = py * s + ty;
+      rPin.style.transform = 'translate3d(' + sx.toFixed(1) + 'px,' + sy.toFixed(1) + 'px,0)';
+      var win = relief.querySelector('[data-win="' + rCur + '"]');
+      win && win.classList.toggle('is-docked', rZoom || !rWide());
+      if (win && rWide()) {
+        var ww = win.offsetWidth, wh = win.offsetHeight;
+        var wx = sx > W / 2 ? sx - ww + 40 : sx - 40;
+        var wy = sy + 26;
+        if (wy + wh > H - 12) wy = Math.max(12, sy - 74 - wh);
+        win.style.transform = 'translate3d(' + Math.max(12, Math.min(W - ww - 12, wx)).toFixed(1) + 'px,' + wy.toFixed(1) + 'px,0)';
+      } else if (win) { win.style.transform = ''; }
+      rBack.hidden = !rZoom;
+      relief.classList.toggle('is-zoomed', rZoom && rWide());
+    };
+    var pick = function (i, zoom) {
+      rCur = Number(i); rZoom = !!zoom;
       relief.querySelectorAll('[data-peak]').forEach(function (g) { g.classList.toggle('is-on', g.getAttribute('data-peak') === String(i)); });
       relief.querySelectorAll('[data-peak-btn]').forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-peak-btn') === String(i) ? 'true' : 'false'); });
       relief.querySelectorAll('[role="tabpanel"]').forEach(function (p) { p.hidden = p.id !== 'peak-panel-' + i; });
+      relief.querySelectorAll('[data-win]').forEach(function (w) {
+        var on = w.getAttribute('data-win') === String(i);
+        w.hidden = !on; w.classList.remove('is-in');
+      });
+      place();
+      var w = relief.querySelector('[data-win="' + i + '"]');
+      requestAnimationFrame(function () { requestAnimationFrame(function () { w.classList.add('is-in'); }); });
     };
     relief.addEventListener('click', function (e) {
       var t = e.target.closest('[data-peak], [data-peak-btn]');
-      if (t) pick(t.getAttribute('data-peak') || t.getAttribute('data-peak-btn'));
+      if (t) { pick(t.getAttribute('data-peak') || t.getAttribute('data-peak-btn'), true); return; }
+      if (e.target.closest('[data-relief-back]') || (e.target.closest('.relief__map') && rZoom)) pick(rCur, false);
     });
+    relief.addEventListener('keydown', function (e) { if (e.key === 'Escape' && rZoom) pick(rCur, false); });
     relief.querySelectorAll('[data-peak]').forEach(function (g) {
-      g.addEventListener('mouseenter', function () { pick(g.getAttribute('data-peak')); });
+      g.addEventListener('mouseenter', function () { g.classList.add('is-hover'); });
+      g.addEventListener('mouseleave', function () { g.classList.remove('is-hover'); });
     });
+    // Leichte 3D-Neigung zum Mauszeiger, nur Transform (läuft auf der Grafikkarte).
+    var tq = null;
+    if (!reduceMotion.matches && window.matchMedia('(hover: hover) and (min-width: 820px)').matches) {
+      rStage.addEventListener('pointermove', function (e) {
+        var r = rStage.getBoundingClientRect();
+        var nx = (e.clientX - r.left) / r.width - .5, ny = (e.clientY - r.top) / r.height - .5;
+        if (!tq) tq = requestAnimationFrame(function () { tq = null; rTilt.style.transform = 'rotateX(' + (-ny * 5).toFixed(2) + 'deg) rotateY(' + (nx * 7).toFixed(2) + 'deg)'; });
+      });
+      rStage.addEventListener('pointerleave', function () { rTilt.style.transform = ''; });
+    }
+    // Wolken nur bewegen, solange das Relief sichtbar ist.
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (en) { relief.classList.toggle('is-live', en[0].isIntersecting); }).observe(relief);
+    }
+    var rRes = null;
+    window.addEventListener('resize', function () { clearTimeout(rRes); rRes = setTimeout(place, 120); });
+    place();
+    relief.querySelector('[data-win="' + rCur + '"]').classList.add('is-in');
+    // Einmaliger Kameraflug zum höchsten Gipfel, sobald das Relief aufgebaut ist.
+    var rTouched = false;
+    relief.addEventListener('pointerdown', function () { rTouched = true; }, { once: true });
+    if (!reduceMotion.matches && 'IntersectionObserver' in window) {
+      var rio = new IntersectionObserver(function (en) {
+        if (!en[0].isIntersecting || en[0].intersectionRatio < .6) return;
+        rio.disconnect();
+        setTimeout(function () { if (!rTouched && !rZoom) pick(rCur, true); }, 2300);
+      }, { threshold: [.6] });
+      rio.observe(rStage);
+    }
   }
 
   /* 8 Explosionsansicht CoT ---------------------------------------------- */

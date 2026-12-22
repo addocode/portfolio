@@ -13,14 +13,19 @@ $start = 1; // KI-Orchestrierung zuerst
 ?>
 <section class="section kompetenzen" id="kompetenzen" data-section="03" aria-labelledby="komp-title">
   <div class="wrap">
+   <div class="snap-panel">
     <header class="section__head">
       <span class="section__no">03</span>
       <h2 class="section__title" id="komp-title"><?= e($k['title']) ?></h2>
     </header>
+    <div class="snap-body">
     <div class="grid relief-head">
       <p class="statement statement--sm reveal"><?= e($rel['lead']) ?></p>
     </div>
     <div class="relief reveal" data-relief>
+      <div class="relief__stage" data-relief-stage>
+       <div class="relief__tilt" data-relief-tilt>
+        <div class="relief__world" data-relief-world>
       <svg class="relief__map" viewBox="0 0 1200 520" role="img" aria-labelledby="relief-t">
         <title id="relief-t">Topografische Karte: <?= e(implode(', ', array_map(fn($p) => $p['n'] . ' Höhe ' . $p['h'], $rel['peaks']))) ?></title>
         <g class="relief__grid" aria-hidden="true">
@@ -29,7 +34,7 @@ $start = 1; // KI-Orchestrierung zuerst
 <?php endfor; ?>
         </g>
 <?php foreach ($rel['peaks'] as $pi => $p): ?>
-        <g class="peak<?= $pi === $start ? ' is-on' : '' ?>" data-peak="<?= $pi ?>" aria-hidden="true">
+        <g class="peak<?= $pi === $start ? ' is-on' : '' ?>" data-peak="<?= $pi ?>" data-x="<?= $p['x'] ?>" data-y="<?= $p['y'] ?>" style="--pd:<?= $pi * 140 ?>ms" aria-hidden="true">
 <?php for ($kk = 0; $kk < $p['h']; $kk++): $t = $kk / max(1, $p['h'] - 1); ?>
           <path d="<?= $ring($p, $kk, $pi * 1.7) ?>" style="--o:<?= round(.04 + $t * .1, 2) ?>;--so:<?= round(.3 + $t * .55, 2) ?>;--k:<?= $kk ?>"<?= $kk === $p['h'] - 1 ? ' class="top"' : '' ?>/>
 <?php endfor; ?>
@@ -38,6 +43,26 @@ $start = 1; // KI-Orchestrierung zuerst
         </g>
 <?php endforeach; ?>
       </svg>
+          <div class="relief__clouds" aria-hidden="true"><i></i><i></i></div>
+        </div>
+       </div>
+        <span class="relief__pin" data-relief-pin aria-hidden="true"></span>
+<?php foreach ($rel['peaks'] as $pi => $p): $it = $k['items'][$p['komp']]; ?>
+        <div class="relief__win" data-win="<?= $pi ?>" style="--n:<?= max(2, count($p['ev'])) ?>"<?= $pi === $start ? '' : ' hidden' ?>>
+          <div class="relief__winbar"><span class="relief__dots" aria-hidden="true"><i></i><i></i><i></i></span><span><?= e($p['n']) ?></span><span class="relief__alt">Belegstand <b><?= $p['h'] ?></b>/9</span></div>
+          <ul class="relief__ev">
+<?php foreach ($p['ev'] as $ev): ?>
+            <li><a href="<?= e($ev['href']) ?>">
+              <?php if ($ev['img']): ?><?= picture($ev['img'], $ev['t'], '180px', 'relief__thumb') ?><?php else: ?><span class="relief__thumb relief__thumb--ph" aria-hidden="true"><?= e(mb_substr($ev['t'], 0, 1)) ?></span><?php endif; ?>
+              <span class="relief__evt"><?= e($ev['t']) ?></span><?php if ($ev['note']): ?><span class="relief__evn"><?= e($ev['note']) ?></span><?php endif; ?>
+            </a></li>
+<?php endforeach; ?>
+          </ul>
+          <div class="relief__meter" aria-hidden="true"><i style="--w:<?= round($p['h'] / 9, 3) ?>"></i></div>
+        </div>
+<?php endforeach; ?>
+        <button type="button" class="relief__back" data-relief-back hidden>Übersicht <span aria-hidden="true">↺</span></button>
+      </div>
       <div class="relief__side">
         <div class="relief__list" role="tablist" aria-label="Kompetenzen">
 <?php foreach ($rel['peaks'] as $pi => $p): $it = $k['items'][$p['komp']]; ?>
@@ -50,15 +75,14 @@ $start = 1; // KI-Orchestrierung zuerst
 <?php foreach ($rel['peaks'] as $pi => $p): $it = $k['items'][$p['komp']]; ?>
         <div class="relief__panel" role="tabpanel" id="peak-panel-<?= $pi ?>" aria-labelledby="peak-tab-<?= $pi ?>"<?= $pi === $start ? '' : ' hidden' ?>>
           <p><?= e($it['text']) ?></p>
-          <p class="relief__label">Kompetenzen</p>
           <ul class="chips chips--sm"><?php foreach ($p['skills'] as $sk): ?><li><?= e($sk) ?></li><?php endforeach; ?></ul>
-          <p class="relief__label">Belegt durch</p>
-          <ul class="chips chips--sm chips--ev"><?php foreach ($p['ev'] as $ev): ?><li><?= e($ev) ?></li><?php endforeach; ?></ul>
         </div>
 <?php endforeach; ?>
         <p class="note"><?= e($rel['note']) ?></p>
       </div>
     </div>
+    </div>
+   </div>
   </div>
   <div class="band reveal">
     <div class="wrap band__inner">

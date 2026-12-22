@@ -464,9 +464,9 @@ body.on-film .brand img { filter: brightness(0) invert(1); }
 
 /* 6.2 Kompetenz-Relief */
 .relief { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--col-gap); border-top: var(--hair); padding-top: var(--space-3); }
-.relief__map { width: 100%; height: auto; background: var(--c-paper); border: var(--hair); display: block; }
+.relief__map { width: 100%; height: auto; display: block; overflow: visible; }
 .relief__grid line { stroke: var(--c-line-soft); stroke-width: 1; }
-.peak path { fill: var(--c-glacier); fill-opacity: var(--o); stroke: var(--c-glacier-strong); stroke-opacity: calc(var(--so) * .55); stroke-width: 1; transition: fill-opacity .5s, stroke-opacity .5s; }
+.peak path { fill: var(--c-glacier); fill-opacity: var(--o); stroke: var(--c-glacier-strong); stroke-opacity: calc(var(--so) * .55); stroke-width: 1; vector-effect: non-scaling-stroke; transition: fill-opacity .5s, stroke-opacity .5s; }
 .peak path.top { stroke-width: 1.6; }
 .peak.is-on path { fill-opacity: calc(var(--o) * 2.2); stroke-opacity: var(--so); }
 .peak .peak__mark { fill: var(--c-ink); fill-opacity: 1; stroke: none; }
@@ -645,3 +645,92 @@ body.on-film .brand img { filter: brightness(0) invert(1); }
 .diorama__card { max-height: calc(100% - 2.4rem); overflow: auto; }
 .dio-card__img img { max-height: 120px; }
 @media (max-width: 1023px) { .relief-head > .statement { grid-column: 1 / -1; } .diorama__card { max-height: none; } }
+
+/* 7 Einrasten: jeder Hauptpunkt füllt den Bildschirm und rastet kurz ein (22.12.2026) ---- */
+.hero__snap { display: none; }
+@media (min-width: 1024px) and (min-height: 640px) {
+  html { scroll-snap-type: y proximity; }
+  .section { padding-top: 0; }
+  .snap-panel { min-height: calc(100vh - var(--header-h)); min-height: calc(100svh - var(--header-h)); display: flex; flex-direction: column; scroll-snap-align: start; padding: clamp(1.5rem, 4vh, 3rem) 0; }
+  .snap-panel--grid { display: grid; align-content: center; }
+  .snap-panel--solo { justify-content: center; margin-top: 0; }
+  .snap-panel > .section__head { margin-bottom: 0; }
+  .snap-body { flex: 1; display: flex; flex-direction: column; justify-content: center; padding-top: clamp(1rem, 3vh, 2.5rem); }
+  .snap-body > :last-child, .snap-body .facts { margin-bottom: 0; }
+  .snap-start { scroll-snap-align: start; }
+  .scrolly__step { scroll-snap-align: center; }
+  .hero { scroll-snap-align: start; }
+  .hero.is-cinematic .hero__snap { display: block; position: absolute; left: 0; width: 1px; height: 1px; top: 115vh; scroll-snap-align: start; pointer-events: none; }
+  .band { margin-top: 0; scroll-snap-align: end; }
+  .diorama { border-top: 0; }
+  .explode { border-top: 0; margin-top: 0; padding-top: 0; }
+  .case--ps.snap-panel { border-top: 0; }
+  .case--cot .case__intro { margin-bottom: 0; }
+  .kontakt__title { margin-bottom: var(--space-4); }
+  .weiche { margin-bottom: 0; }
+}
+
+/* 8 Kompetenz-Relief mit Kamera, Belegfenster und Tiefe (22.12.2026) ------------------ */
+.relief__stage { position: relative; overflow: hidden; background: var(--c-paper); border: var(--hair); perspective: 1600px; aspect-ratio: 1200 / 520; contain: layout paint; }
+.relief__tilt { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .6s var(--ease); will-change: transform; }
+.relief__world { position: absolute; inset: 0; transform-origin: 0 0; transition: transform 1.1s var(--ease); will-change: transform; }
+.peak.is-hover path { fill-opacity: calc(var(--o) * 1.8); }
+.relief.is-zoomed .peak:not(.is-on) { opacity: .45; transition: opacity .6s; }
+.relief.is-zoomed .peak text { font-size: 16px; }
+/* Aufbau: Höhenlinien wachsen von unten nach oben, Gipfel für Gipfel */
+.relief .peak path:not(.peak__mark) { transform-box: fill-box; transform-origin: 50% 60%; }
+.relief.reveal:not(.is-visible) .peak path:not(.peak__mark) { transform: scale(.2); opacity: 0; }
+.relief.reveal .peak path:not(.peak__mark) { transition: transform 1s var(--ease) calc(var(--pd) + var(--k) * 60ms), opacity .6s calc(var(--pd) + var(--k) * 60ms), fill-opacity .5s, stroke-opacity .5s; }
+.relief.reveal:not(.is-visible) .peak text, .relief.reveal:not(.is-visible) .peak__mark { opacity: 0; }
+.relief.reveal .peak text, .relief.reveal .peak__mark { transition: opacity .6s calc(var(--pd) + 600ms); }
+/* Wolkenschatten ziehen langsam über das Relief */
+.relief__clouds { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.relief__clouds i { position: absolute; width: 46%; height: 70%; top: 8%; left: -50%; border-radius: 50%; background: radial-gradient(closest-side, rgba(24, 48, 70, .07), rgba(24, 48, 70, 0)); animation: cloud 38s linear infinite; animation-play-state: paused; will-change: transform; }
+.relief__clouds i + i { top: 38%; width: 34%; height: 56%; animation-duration: 52s; animation-delay: -24s; }
+.relief.is-live .relief__clouds i { animation-play-state: running; }
+@keyframes cloud { to { transform: translate3d(330%, 0, 0); } }
+/* Markierung am gewählten Gipfel */
+.relief__pin { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 3; pointer-events: none; transition: transform 1.1s var(--ease); }
+.relief__pin::before, .relief__pin::after { content: ""; position: absolute; left: -7px; top: -7px; width: 14px; height: 14px; border-radius: 50%; background: var(--c-glacier-strong); box-shadow: 0 0 0 3px #fff; }
+.relief__pin::after { background: none; box-shadow: none; border: 2px solid var(--c-glacier); animation: pin 2.4s var(--ease) infinite; animation-play-state: paused; }
+.relief.is-live .relief__pin::after { animation-play-state: running; }
+@keyframes pin { from { transform: scale(1); opacity: .9; } to { transform: scale(3.4); opacity: 0; } }
+/* Belegfenster: dockt am Gipfel an */
+.relief__win { position: absolute; left: 0; top: 0; z-index: 4; width: max(280px, calc(var(--n) * 96px + 1.2rem + (var(--n) - 1) * .5rem)); background: #fff; border: 1px solid var(--c-ink); box-shadow: 0 18px 40px -18px rgba(16, 30, 44, .35); transition: transform 1.1s var(--ease), opacity .45s; opacity: 0; }
+.relief__win.is-in.is-docked { opacity: 1; }
+.relief__win:not(.is-docked) { pointer-events: none; }
+.relief__winbar { white-space: nowrap; display: flex; align-items: center; gap: .6rem; padding: .45rem .7rem; border-bottom: 1px solid var(--c-ink); font-size: var(--fs-xs); font-weight: 700; }
+.relief__dots { display: flex; gap: 4px; }
+.relief__dots i { width: 7px; height: 7px; border-radius: 50%; border: 1px solid var(--c-ink); }
+.relief__alt { margin-left: auto; font-weight: 600; color: var(--c-muted); }
+.relief__alt b { color: var(--c-glacier-strong); }
+.relief__ev { list-style: none; margin: 0; padding: .6rem; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: .5rem; }
+.relief__ev a { display: grid; gap: .25rem; text-decoration: none; color: var(--c-ink); }
+.relief__thumb { display: block; aspect-ratio: 4 / 3; overflow: hidden; background: var(--c-line-soft); }
+.relief__thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s var(--ease); }
+.relief__ev a:hover img { transform: scale(1.06); }
+.relief__thumb--ph { display: grid; place-items: center; font-size: 1.6rem; font-weight: 750; color: var(--c-glacier-strong); background: repeating-linear-gradient(135deg, var(--c-paper) 0 6px, var(--c-line-soft) 6px 7px); }
+.relief__evt { font-size: var(--fs-xs); font-weight: 700; line-height: 1.2; }
+.relief__evn { font-size: 11px; color: var(--c-muted); }
+.relief__ev a:hover .relief__evt { color: var(--c-glacier-strong); }
+.relief__meter { height: 3px; background: var(--c-line-soft); }
+.relief__meter i { display: block; height: 100%; background: var(--c-glacier); transform-origin: 0 0; transform: scaleX(0); transition: transform 1.2s var(--ease) .35s; }
+.relief__win.is-in .relief__meter i { transform: scaleX(var(--w)); }
+.relief__back { position: absolute; right: .8rem; bottom: .8rem; z-index: 5; font: inherit; font-size: var(--fs-xs); font-weight: 700; background: var(--c-ink); color: #fff; border: 0; padding: .45rem .8rem; cursor: pointer; }
+.relief__back[hidden] { display: none; }
+@media (max-width: 819px) {
+  .relief__stage { aspect-ratio: auto; overflow: visible; contain: none; }
+  .relief__tilt { position: relative; }
+  .relief__world { position: relative; }
+  .relief__pin { display: none; }
+  .relief__win { position: relative; width: auto; transform: none !important; border-width: 1px 0 0; box-shadow: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .relief__world, .relief__pin, .relief__win, .relief__tilt { transition: none; }
+  .relief.reveal .peak path:not(.peak__mark) { transform: none; opacity: 1; transition: none; }
+  .relief__clouds, .relief__pin::after { display: none; }
+}
+.relief { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); }
+@media (max-width: 1023px) { .relief { grid-template-columns: 1fr; } }
+@media (max-width: 819px) { .relief__win { width: auto; } }
+.relief__winbar > span:nth-child(2) { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
