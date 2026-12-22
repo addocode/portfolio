@@ -28,6 +28,7 @@
         <p><?= e($d['lead']) ?></p>
       </div>
       <div class="diorama__stage">
+       <div class="diorama__world" data-dio-world>
         <svg class="diorama__svg" viewBox="0 120 1200 320" data-dio-svg role="img" aria-labelledby="dio-t">
           <title id="dio-t">Bahnlinie mit den Stationen <?= e(implode(', ', array_column($d['stations'], 'n'))) ?></title>
           <g class="dio-bg" aria-hidden="true">
@@ -77,12 +78,20 @@
             <text class="dio-when<?= $st['ph'] ? ' is-ph' : '' ?>" x="0" y="80" text-anchor="middle"><?= e($st['when']) ?></text>
           </g>
 <?php endforeach; ?>
-          <g class="dio-train" data-dio-train transform="translate(40 <?= $railY - 22 ?>)" aria-hidden="true">
-            <rect x="0" y="0" width="58" height="26" rx="7" class="t-body"/><rect x="62" y="2" width="62" height="24" rx="3" class="t-body"/>
-            <rect x="8" y="5" width="38" height="8" class="t-win"/><rect x="68" y="6" width="50" height="7" class="t-win"/>
-            <path d="M24 0 L30 -12 M30 -12 L44 -12" class="t-pant"/>
-          </g>
         </svg>
+        <svg class="dio-train" data-dio-train viewBox="0 0 230 44" aria-hidden="true">
+          <ellipse cx="115" cy="41" rx="112" ry="3" class="t-shadow"/>
+          <path d="M4 34 L4 14 Q4 6 14 4 L56 4 L56 34Z" class="t-body"/>
+          <rect x="60" y="4" width="80" height="30" rx="3" class="t-body"/>
+          <rect x="144" y="4" width="80" height="30" rx="3" class="t-body"/>
+          <path d="M8 16 Q9 9 16 8 L24 8 L24 18 L8 18Z" class="t-glass"/>
+          <rect x="30" y="9" width="20" height="9" class="t-win"/>
+          <rect x="66" y="9" width="68" height="9" class="t-win"/><rect x="150" y="9" width="68" height="9" class="t-win"/>
+          <rect x="4" y="24" width="220" height="3" class="t-stripe"/>
+          <path d="M30 4 L38 -6 L50 -6" class="t-pant"/>
+          <g class="t-wheels"><circle cx="16" cy="36" r="4"/><circle cx="44" cy="36" r="4"/><circle cx="72" cy="36" r="4"/><circle cx="128" cy="36" r="4"/><circle cx="156" cy="36" r="4"/><circle cx="212" cy="36" r="4"/></g>
+        </svg>
+       </div>
         <div class="diorama__card" data-dio-card aria-live="polite" hidden>
 <?php foreach ($d['stations'] as $i => $st): ?>
           <div class="dio-card" data-dio-info="<?= $i ?>" hidden>
