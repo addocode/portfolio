@@ -6,16 +6,20 @@
       <h2 class="section__title" id="proj-title"><?= e($pr['title']) ?></h2>
     </header>
 
-    <article class="grid case case--cot reveal" aria-labelledby="case-cot">
-      <div class="case__text">
-        <p class="kicker"><?= e($cot['kicker']) ?></p>
-        <h3 class="case__title" id="case-cot"><?= e($cot['title']) ?></h3>
-        <p class="case__claim"><?= e($cot['claim']) ?></p>
-        <p><?= e($cot['text']) ?></p>
+    <article class="case case--cot" aria-labelledby="case-cot">
+      <div class="grid case__intro reveal">
+        <div class="case__text">
+          <p class="kicker"><?= e($cot['kicker']) ?></p>
+          <h3 class="case__title" id="case-cot"><?= e($cot['title']) ?></h3>
+          <p class="case__claim"><?= e($cot['claim']) ?></p>
+          <p><?= e($cot['text']) ?></p>
+        </div>
       </div>
-      <div class="case__visual morph" data-morph data-state="0">
-        <div class="morph__stage" aria-hidden="true">
-          <div class="morph__layer morph__sheet">
+      <div class="scrolly" data-scrolly>
+        <div class="scrolly__stage">
+          <div class="morph" data-morph data-state="0">
+            <div class="morph__stage" aria-hidden="true">
+              <div class="morph__layer morph__sheet">
 <?php $sheet = [
   ['Datum', 'Route', 'Kategorie', 'CHF', 'Status'],
   ['03.01.', 'BRN – ZRH', 'Bahn', '58.00', 'bezahlt'],
@@ -26,32 +30,77 @@
   ['', '', 'Total', "870.80", ''],
 ]; ?>
 <?php for ($r = 0; $r < 7; $r++): ?>
-            <div class="sheet-row<?= $r === 0 ? ' sheet-row--head' : '' ?>">
+                <div class="sheet-row<?= $r === 0 ? ' sheet-row--head' : '' ?>">
 <?php for ($col = 0; $col < 5; $col++): ?>
-              <span><?= e($sheet[$r][$col]) ?></span>
+                  <span><?= e($sheet[$r][$col]) ?></span>
 <?php endfor; ?>
+                </div>
+<?php endfor; ?>
+              </div>
+              <div class="morph__layer morph__wire">
+                <span class="w w--nav"></span><span class="w w--title"></span>
+                <span class="w w--card"></span><span class="w w--card"></span><span class="w w--card"></span>
+                <span class="w w--chart"></span><span class="w w--list"></span>
+              </div>
+              <div class="morph__layer morph__ui">
+                <div class="ui-nav"><b>CoT</b><i></i><i></i><i></i></div>
+                <div class="ui-kpis"><span><small>Reisen</small><b>12</b></span><span><small>Budget</small><b>84 %</b></span><span><small>Offen</small><b>3</b></span></div>
+                <div class="ui-chart"><?php foreach ([38, 52, 44, 70, 61, 82, 58, 90] as $hgt): ?><i style="--h:<?= $hgt ?>%"></i><?php endforeach; ?></div>
+                <div class="ui-list"><i></i><i></i><i></i></div>
+                <span class="ui-badge">Alpha</span>
+              </div>
             </div>
-<?php endfor; ?>
-          </div>
-          <div class="morph__layer morph__wire">
-            <span class="w w--nav"></span><span class="w w--title"></span>
-            <span class="w w--card"></span><span class="w w--card"></span><span class="w w--card"></span>
-            <span class="w w--chart"></span><span class="w w--list"></span>
-          </div>
-          <div class="morph__layer morph__ui">
-            <div class="ui-nav"><b>CoT</b><i></i><i></i><i></i></div>
-            <div class="ui-kpis"><span><small>Reisen</small><b>12</b></span><span><small>Budget</small><b>84 %</b></span><span><small>Offen</small><b>3</b></span></div>
-            <div class="ui-chart"><?php foreach ([38, 52, 44, 70, 61, 82, 58, 90] as $hgt): ?><i style="--h:<?= $hgt ?>%"></i><?php endforeach; ?></div>
-            <div class="ui-list"><i></i><i></i><i></i></div>
-            <span class="ui-badge">Alpha</span>
+            <ol class="scrolly__dots" aria-hidden="true"><?php foreach ($cot['steps'] as $i => $s): ?><li data-dot="<?= $i ?>"><?= e($s) ?></li><?php endforeach; ?></ol>
+            <p class="note">Darstellung mit Demo-Daten</p>
           </div>
         </div>
-        <div class="morph__steps" role="tablist" aria-label="Entwicklungsschritte CoT App">
-<?php foreach ($cot['steps'] as $i => $s): ?>
-          <button type="button" role="tab" aria-selected="<?= $i === 0 ? 'true' : 'false' ?>" data-morph-step="<?= $i ?>"><span><?= sprintf('%02d', $i + 1) ?></span> <?= e($s) ?></button>
+        <ol class="scrolly__steps">
+<?php foreach ($cot['story'] as $i => $st): ?>
+          <li class="scrolly__step" data-step="<?= $i ?>">
+            <span class="kicker"><?= sprintf('%02d', $i + 1) ?> · <?= e($st['tag']) ?></span>
+            <h4 class="h3"><?= e($st['title']) ?></h4>
+            <p><?= e($st['text']) ?></p>
+          </li>
 <?php endforeach; ?>
+        </ol>
+      </div>
+
+<?php $x = $cot['explode']; ?>
+      <div class="explode reveal" data-explode>
+        <div class="explode__text">
+          <h4 class="h3"><?= e($x['title']) ?></h4>
+          <p><?= e($x['lead']) ?></p>
+          <label class="explode__range">
+            <span>Zusammen</span>
+            <input type="range" min="0" max="100" value="0" data-explode-range aria-label="App in Module zerlegen">
+            <span>Zerlegt</span>
+          </label>
+          <div class="explode__mods" role="group" aria-label="Module">
+<?php foreach ($x['modules'] as $mi => $m): ?>
+            <button type="button" data-mod-btn="<?= e($m['id']) ?>" aria-pressed="false"><?= e($m['n']) ?></button>
+<?php endforeach; ?>
+          </div>
+          <div class="explode__detail" aria-live="polite" data-mod-detail>
+<?php foreach ($x['modules'] as $m): ?>
+            <div data-mod-info="<?= e($m['id']) ?>" hidden>
+              <b><?= e($m['n']) ?></b>
+              <p><?= e($m['d']) ?></p>
+              <ul><?php foreach ($m['demo'] as $dl): ?><li><?= e($dl) ?></li><?php endforeach; ?></ul>
+            </div>
+<?php endforeach; ?>
+          </div>
+          <p class="note"><?= e($x['note']) ?></p>
         </div>
-        <p class="note">Darstellung mit Demo-Daten</p>
+        <div class="explode__stage" aria-hidden="true">
+          <div class="explode__stack">
+<?php foreach (array_reverse($x['modules'], true) as $mi => $m): ?>
+            <div class="layer" data-layer="<?= e($m['id']) ?>" style="--i:<?= $mi ?>">
+              <span class="layer__name"><?= e($m['n']) ?></span>
+              <span class="layer__ui layer__ui--<?= e($m['id']) ?>"><?php foreach ($m['demo'] as $di => $dl): if ($di > 2) break; ?><i><?= e($dl) ?></i><?php endforeach; ?></span>
+            </div>
+<?php endforeach; ?>
+          </div>
+        </div>
       </div>
     </article>
 

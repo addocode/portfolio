@@ -39,6 +39,8 @@
     $ty = $anchor === 'middle' ? ($y < $cy ? $y - 18 : $y + 30) : $y + 5;
 ?>
           <line class="orch-line" x1="<?= $cx ?>" y1="<?= $cy ?>" x2="<?= $x ?>" y2="<?= $y ?>" style="--i:<?= $i ?>"/>
+          <circle class="orch-pulse" r="4"><animateMotion dur="<?= 2.2 + ($i % 3) * .5 ?>s" begin="<?= round($i * .37, 2) ?>s" repeatCount="indefinite" path="M<?= $x ?> <?= $y ?> L<?= $cx ?> <?= $cy ?>"/></circle>
+          <circle class="orch-pulse orch-pulse--out" r="3"><animateMotion dur="<?= 2.6 + ($i % 2) * .6 ?>s" begin="<?= round(1 + $i * .29, 2) ?>s" repeatCount="indefinite" path="M<?= $cx ?> <?= $cy ?> L<?= $x ?> <?= $y ?>"/></circle>
           <circle class="orch-node" cx="<?= $x ?>" cy="<?= $y ?>" r="6" style="--i:<?= $i ?>"/>
           <text class="orch-label" x="<?= $tx ?>" y="<?= $ty ?>" text-anchor="<?= $anchor ?>"><?= e($n['label']) ?></text>
 <?php endforeach; ?>

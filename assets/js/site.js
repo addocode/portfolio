@@ -7,7 +7,8 @@
   var doc = document.documentElement;
   doc.classList.remove('no-js');
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  var desktop = window.matchMedia('(min-width: 1024px)');
+  // Kino-Hero ab 820 px Breite (wie Idee 2). Edge mit Seitenleiste/Zoom unterschritt 1024 px.
+  var desktop = window.matchMedia('(min-width: 820px) and (min-height: 520px)');
   var clamp = function (v, a, b) { return Math.min(b, Math.max(a, v)); };
   var ease = function (t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
 
@@ -52,7 +53,9 @@
     var onScroll = function () { if (!ticking) { ticking = true; requestAnimationFrame(render); } };
 
     var setMode = function () {
-      cinematic = desktop.matches && !reduceMotion.matches;
+      // Das Öffnen folgt direkt dem Scrollen (vom Menschen gesteuert, keine Autoplay-Bewegung).
+      // Darum auch bei «Bewegung reduzieren» aktiv: Windows meldet das oft systemweit (Edge).
+      cinematic = desktop.matches;
       hero.classList.toggle('is-cinematic', cinematic);
       if (!cinematic) {
         ['--t', '--l', '--r', '--b', '--rad', '--shade', '--paths', '--shade-text'].forEach(function (p) { hero.style.removeProperty(p); });
@@ -152,27 +155,137 @@
     });
   }
 
-  /* 5 CoT-Morph: Excel → Konzept → Web-App → Alpha ---------------------- */
+  /* 5 CoT-Scrollytelling: der Schritt in Bildschirmmitte steuert die Bühne ---- */
   var morph = document.querySelector('[data-morph]');
-  if (morph) {
-    var steps = morph.querySelectorAll('[data-morph-step]');
-    var state = 0, timer = null, userTook = false;
-    var show = function (n) {
-      state = n;
-      morph.setAttribute('data-state', String(n));
-      steps.forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-morph-step') === String(n) ? 'true' : 'false'); });
+  var storySteps = document.querySelectorAll('[data-step]');
+  var setStory = function () {
+    if (!morph || !storySteps.length) return;
+    var mid = window.innerHeight * .55, cur = 0;
+    storySteps.forEach(function (el) { if (el.getBoundingClientRect().top < mid) cur = Number(el.getAttribute('data-step')); });
+    if (morph.getAttribute('data-state') !== String(cur)) morph.setAttribute('data-state', String(cur));
+    storySteps.forEach(function (el) { el.classList.toggle('is-on', Number(el.getAttribute('data-step')) === cur); });
+  };
+
+  /* 7 Kompetenz-Relief: Gipfel und Liste wählen dasselbe ---------------- */
+  var relief = document.querySelector('[data-relief]');
+  if (relief) {
+    var pick = function (i) {
+      relief.querySelectorAll('[data-peak]').forEach(function (g) { g.classList.toggle('is-on', g.getAttribute('data-peak') === String(i)); });
+      relief.querySelectorAll('[data-peak-btn]').forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-peak-btn') === String(i) ? 'true' : 'false'); });
+      relief.querySelectorAll('[role="tabpanel"]').forEach(function (p) { p.hidden = p.id !== 'peak-panel-' + i; });
     };
-    var auto = function (on) {
-      clearInterval(timer);
-      if (on && !userTook && !reduceMotion.matches) timer = setInterval(function () { show((state + 1) % steps.length); }, 2600);
-    };
-    steps.forEach(function (b) {
-      b.addEventListener('click', function () { userTook = true; auto(false); show(Number(b.getAttribute('data-morph-step'))); });
+    relief.addEventListener('click', function (e) {
+      var t = e.target.closest('[data-peak], [data-peak-btn]');
+      if (t) pick(t.getAttribute('data-peak') || t.getAttribute('data-peak-btn'));
     });
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver(function (en) { auto(en[0].isIntersecting); }, { threshold: .4 }).observe(morph);
+    relief.querySelectorAll('[data-peak]').forEach(function (g) {
+      g.addEventListener('mouseenter', function () { pick(g.getAttribute('data-peak')); });
+    });
+  }
+
+  /* 8 Explosionsansicht CoT ---------------------------------------------- */
+  var ex = document.querySelector('[data-explode]');
+  if (ex) {
+    var range = ex.querySelector('[data-explode-range]');
+    var stage = ex.querySelector('.explode__stage');
+    var setX = function (v) { stage.style.setProperty('--x', (v / 100).toFixed(3)); };
+    range.addEventListener('input', function () { setX(range.value); if (Number(range.value) < 15) markTarget(); else clearTarget(); });
+    var current = null;
+    var clearTarget = function () { ex.querySelectorAll('.layer.is-target').forEach(function (l) { l.classList.remove('is-target'); }); };
+    // Beim Zusammenschieben zeigt sich, wo die Wallet-Buchung in der Reiseübersicht landet.
+    var markTarget = function () { clearTarget(); if (current === 'wallet') { var t = ex.querySelector('[data-layer="reisen"]'); if (t) t.classList.add('is-target'); } };
+    ex.querySelectorAll('[data-mod-btn]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        current = b.getAttribute('data-mod-btn');
+        ex.querySelectorAll('[data-mod-btn]').forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
+        ex.querySelectorAll('[data-mod-info]').forEach(function (d) { d.hidden = d.getAttribute('data-mod-info') !== current; });
+        ex.querySelectorAll('[data-layer]').forEach(function (l) { l.classList.toggle('is-on', l.getAttribute('data-layer') === current); });
+        if (Number(range.value) < 50) { range.value = 70; setX(70); }
+        clearTarget();
+      });
+    });
+    // Beim ersten Sichtkontakt öffnet sich die App einmal kurz (nur mit Bewegung).
+    if ('IntersectionObserver' in window && !reduceMotion.matches) {
+      var once = new IntersectionObserver(function (en) {
+        if (!en[0].isIntersecting) return; once.disconnect();
+        setTimeout(function () { if (range.value === '0') { range.value = 55; setX(55); } }, 500);
+      }, { threshold: .5 });
+      once.observe(stage);
     }
   }
+
+  /* 9 Werdegang-Diorama: Kamera fährt zur Station, Zug fährt beim Scrollen -- */
+  var dio = document.querySelector('[data-diorama]');
+  var trainTick = function () {};
+  if (dio) {
+    var svg = dio.querySelector('[data-dio-svg]');
+    var card = dio.querySelector('[data-dio-card]');
+    var train = dio.querySelector('[data-dio-train]');
+    var full = [0, 120, 1200, 320], view = full.slice(), anim = null;
+    var xs = [];
+    dio.querySelectorAll('[data-st]').forEach(function (g) { xs.push(Number(/translate\(([\d.]+)/.exec(g.getAttribute('transform'))[1])); });
+    var setView = function (v) { view = v; svg.setAttribute('viewBox', v.map(function (n) { return n.toFixed(1); }).join(' ')); };
+    var fly = function (to) {
+      cancelAnimationFrame(anim);
+      if (reduceMotion.matches) { setView(to); return; }
+      var from = view.slice(), t0 = performance.now(), dur = 900;
+      var step = function (now) {
+        var k = ease(clamp((now - t0) / dur, 0, 1));
+        setView(from.map(function (f, i) { return f + (to[i] - f) * k; }));
+        if (k < 1) anim = requestAnimationFrame(step);
+      };
+      anim = requestAnimationFrame(step);
+    };
+    var go = function (i) {
+      i = Number(i);
+      dio.querySelectorAll('[data-dio-go]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-dio-go') === String(i) ? 'true' : 'false'); });
+      dio.querySelectorAll('[data-st]').forEach(function (g) { g.classList.toggle('is-on', g.getAttribute('data-st') === String(i)); });
+      if (i < 0) { card.hidden = true; fly(full); if (train) train.style.opacity = ''; trainTick(); return; }
+      card.hidden = false;
+      dio.querySelectorAll('[data-dio-info]').forEach(function (d) { d.hidden = d.getAttribute('data-dio-info') !== String(i); });
+      var w = 800, h = w * 320 / 1200;
+      var cx = xs[i] + (window.innerWidth >= 1024 ? 170 : 0);
+      fly([clamp(cx - w / 2, 0, 1200 - w), 196, w, h]);
+      if (train) train.style.opacity = '0';
+    };
+    dio.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-dio-go]'); if (b) { go(b.getAttribute('data-dio-go')); return; }
+      var g = e.target.closest('[data-st]'); if (g) go(g.getAttribute('data-st'));
+    });
+    trainTick = function () {
+      if (!train || dio.querySelector('[data-dio-go][aria-pressed="true"]').getAttribute('data-dio-go') !== '-1') return;
+      var r = dio.getBoundingClientRect();
+      var p = clamp((window.innerHeight - r.top) / (window.innerHeight + r.height * .5), 0, 1);
+      train.setAttribute('transform', 'translate(' + (40 + p * 1000).toFixed(1) + ' 296)');
+    };
+  }
+
+  /* 10 Kurz gefragt: Modus und aufklappbare Antworten -------------------- */
+  var ask = document.querySelector('[data-ask]');
+  if (ask) {
+    ask.addEventListener('click', function (e) {
+      var m = e.target.closest('[data-ask-mode]');
+      if (m) {
+        var mode = m.getAttribute('data-ask-mode');
+        ask.querySelectorAll('[data-ask-mode]').forEach(function (b) { b.setAttribute('aria-pressed', b === m ? 'true' : 'false'); });
+        ask.querySelectorAll('[data-ask-list]').forEach(function (l) { l.hidden = l.getAttribute('data-ask-list') !== mode; });
+        return;
+      }
+      var q = e.target.closest('[data-ask-q]');
+      if (q) {
+        var open = q.getAttribute('aria-expanded') !== 'true';
+        q.setAttribute('aria-expanded', open ? 'true' : 'false');
+        document.getElementById(q.getAttribute('aria-controls')).hidden = !open;
+      }
+    });
+  }
+
+  /* Gemeinsamer Scroll-Takt für Scrollytelling und Zug */
+  var tick = false;
+  var onScrollAll = function () { if (tick) return; tick = true; requestAnimationFrame(function () { tick = false; setStory(); trainTick(); }); };
+  window.addEventListener('scroll', onScrollAll, { passive: true });
+  window.addEventListener('resize', onScrollAll);
+  onScrollAll();
 
   /* 6 Kontakt: Anliegen wählen, Formular auf TEST/DEV nie senden -------- */
   var form = document.querySelector('[data-form]');
