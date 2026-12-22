@@ -631,7 +631,7 @@ body.on-film .brand img { filter: brightness(0) invert(1); }
 .o-txt { font: 700 13px var(--font); fill: var(--c-ink); }
 .o-glacier { fill: var(--c-glacier); }
 .diorama__world { position: relative; transform-origin: 0 0; transition: transform 1s var(--ease); }
-.dio-train { position: absolute; left: 0; top: calc((284 - 120) / 320 * 100%); width: calc(230 / 1200 * 100%); height: auto; overflow: visible; will-change: transform; transform: translate3d(-30%, 0, 0); transition: transform .25s linear; }
+.dio-train { position: absolute; left: 0; top: calc((284 - 120) / 320 * 100%); width: calc(330 / 1200 * 100%); height: auto; overflow: visible; will-change: transform; transform: translate3d(-30%, 0, 0); transition: transform .25s linear; }
 .diorama__world[style*="scale"] .dio-train { transition: transform 1s var(--ease); }
 .t-body { fill: #D52B1E; }
 .t-glass { fill: #1A1D21; }
@@ -1044,3 +1044,57 @@ html.slides .kontakt__grid textarea { min-height: 0; height: clamp(4.5rem, 12vh,
   .explode__tags li { opacity: 1; transform: none; }
   .explode__tags li::before { display: none; }
 }
+
+/* Bahnlinie V0.5: weich gezeichnet, Sektor des Zugs hervorgehoben, rote Lok mit drei Wagen */
+.diorama__stage { --tp: 0; }
+.dio-ground { fill: #EDF3F6; }
+.dio-sun { fill: #FFF3D6; opacity: .9; transform: translate(calc(140px + var(--tp) * 900px), calc(176px - var(--tp) * 34px)); }
+.dio-par { transition: transform .25s linear; }
+.dio-par--far { transform: translateX(calc(var(--tp) * -40px)); }
+.dio-par--mid { transform: translateX(calc(var(--tp) * -24px)); }
+.dio-par--near { transform: translateX(calc(var(--tp) * -10px)); }
+.dio-snow { fill: #fff; opacity: .9; }
+.dio-ballast { fill: #E1E9EE; }
+.dio-rail { stroke: #8795A1; stroke-width: 1.6; stroke-linecap: round; }
+.dio-sleepers { stroke: #B9C6CF; stroke-width: 14; stroke-dasharray: 3 13; opacity: 1; }
+.dio-wire path { stroke: #A9B6C0; stroke-width: 1.4; fill: none; stroke-linecap: round; }
+.dio-wire .dio-wire__line { stroke-width: 1; }
+.dio-sector { opacity: 0; transition: opacity .6s var(--ease); }
+.dio-sector.is-cur { opacity: 1; }
+.o-wall { stroke: #5B6772; stroke-width: 1.5; }
+.o-roof, .o-stripe { stroke: #5B6772; stroke-width: 2; stroke-linecap: round; }
+.o-dark { fill: #3A444E; }
+.o-win, .o-flag, .o-egg, .o-box, .o-awning { stroke: #5B6772; stroke-width: 1.2; }
+.o-screen { stroke: #3A444E; stroke-width: 1.5; }
+.dio-dot { fill: #fff; stroke: #8795A1; stroke-width: 2.5; transition: fill .4s, stroke .4s, r .4s; }
+.dio-st.is-passed .dio-dot { fill: #8795A1; }
+.dio-st.is-cur .dio-dot { fill: var(--c-glacier-strong); stroke: #fff; stroke-width: 3; r: 11; }
+.dio-st.is-now .dio-dot { stroke: #D52B1E; }
+.dio-name { fill: #4A5560; transition: fill .4s; }
+.dio-st.is-cur .dio-name { fill: var(--c-ink); }
+.dio-st .dio-obj { opacity: .8; transform: translateY(-36px) scale(.9); transition: transform .5s var(--ease), opacity .5s; }
+.dio-st.is-cur .dio-obj, .dio-st:hover .dio-obj, .dio-st.is-on .dio-obj { opacity: 1; transform: translateY(-44px) scale(.94); }
+.dio-plat { fill: #DCE5EB; }
+/* Zug */
+.t-red { fill: #D52B1E; }
+.t-coach { fill: #F3F5F6; stroke: #9AA6B0; stroke-width: .8; }
+.t-band { fill: #2E3740; }
+.t-win { fill: #CFE4F0; }
+.t-win--loco { fill: #2E3740; }
+.t-door { fill: #DDE3E7; }
+.t-redline { fill: #D52B1E; }
+.t-coupler { fill: #6B7681; }
+.t-glass { fill: #1E262D; }
+.t-grille { fill: #B3241A; }
+.t-white { fill: #fff; opacity: .95; }
+.t-roof { fill: #9AA6B0; }
+.t-lamp { fill: #FFF6D8; }
+.t-pant { stroke: #4A5560; stroke-width: 1.4; fill: none; stroke-linejoin: round; }
+.t-shadow { fill: rgba(26,29,33,.14); }
+.t-wh circle { fill: #2E3740; }
+.t-wh path { stroke: #8795A1; stroke-width: 1; }
+.t-wh { transform-box: fill-box; }
+.t-wh > * { transform: rotate(var(--rot, 0deg)); }
+.t-beam { opacity: 0; transition: opacity .4s; }
+.diorama.is-running .t-beam { opacity: .8; }
+@media (prefers-reduced-motion: reduce) { .dio-par { transition: none; } }

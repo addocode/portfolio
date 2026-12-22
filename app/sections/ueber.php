@@ -50,19 +50,58 @@
        <div class="diorama__world" data-dio-world>
         <svg class="diorama__svg" viewBox="0 120 1200 320" data-dio-svg role="img" aria-labelledby="dio-t">
           <title id="dio-t">Bahnlinie mit den Stationen <?= e(implode(', ', array_column($d['stations'], 'n'))) ?></title>
+<?php
+  // Weiche Kämme: Catmull-Rom durch Stützpunkte, als Bézier-Pfad
+  $smooth = static function (array $pts, float $base): string {
+      $d = 'M' . $pts[0][0] . ' ' . $base . ' L' . $pts[0][0] . ' ' . $pts[0][1];
+      for ($i = 0; $i < count($pts) - 1; $i++) {
+          $p0 = $pts[max(0, $i - 1)]; $p1 = $pts[$i]; $p2 = $pts[$i + 1]; $p3 = $pts[min(count($pts) - 1, $i + 2)];
+          $c1 = [round($p1[0] + ($p2[0] - $p0[0]) / 6, 1), round($p1[1] + ($p2[1] - $p0[1]) / 6, 1)];
+          $c2 = [round($p2[0] - ($p3[0] - $p1[0]) / 6, 1), round($p2[1] - ($p3[1] - $p1[1]) / 6, 1)];
+          $d .= ' C' . $c1[0] . ' ' . $c1[1] . ' ' . $c2[0] . ' ' . $c2[1] . ' ' . $p2[0] . ' ' . $p2[1];
+      }
+      return $d . ' L' . end($pts)[0] . ' ' . $base . 'Z';
+  };
+  $far  = [[-40,236],[90,168],[170,200],[250,128],[340,190],[420,150],[520,198],[610,116],[700,178],[790,136],[880,192],[980,122],[1070,170],[1240,140]];
+  $mid  = [[-40,262],[120,214],[240,250],[360,206],[480,246],[600,220],[730,252],[850,210],[980,246],[1100,218],[1240,240]];
+  $near = [[-40,300],[140,272],[300,292],[460,268],[640,294],[800,270],[960,292],[1120,274],[1240,288]];
+  $mids = []; for ($i = 0; $i < count($xs); $i++) { $l = $i ? ($xs[$i - 1] + $xs[$i]) / 2 : 0; $r = $i < count($xs) - 1 ? ($xs[$i] + $xs[$i + 1]) / 2 : 1200; $mids[] = [$l, $r]; }
+  $poles = [35]; for ($i = 0; $i < count($xs) - 1; $i++) $poles[] = ($xs[$i] + $xs[$i + 1]) / 2; $poles[] = 1165;
+?>
+          <defs>
+            <linearGradient id="dio-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7FAFC"/><stop offset="1" stop-color="#EAF2F7"/></linearGradient>
+            <linearGradient id="dio-g-far" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E3ECF2"/><stop offset="1" stop-color="#EEF3F7"/></linearGradient>
+            <linearGradient id="dio-g-mid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D3E2EC"/><stop offset="1" stop-color="#E6EEF3"/></linearGradient>
+            <linearGradient id="dio-g-near" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C9DCE7"/><stop offset="1" stop-color="#E2EBF1"/></linearGradient>
+            <linearGradient id="dio-g-sector" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5AA9D6" stop-opacity="0"/><stop offset=".55" stop-color="#5AA9D6" stop-opacity=".10"/><stop offset="1" stop-color="#5AA9D6" stop-opacity=".22"/></linearGradient>
+          </defs>
           <g class="dio-bg" aria-hidden="true">
-            <path class="dio-mtn dio-mtn--far" d="M0 250 L90 170 L160 205 L250 120 L330 185 L420 140 L520 200 L610 110 L700 180 L790 130 L880 195 L980 115 L1070 175 L1200 135 L1200 330 L0 330Z"/>
-            <path class="dio-snow" d="M250 120 L232 136 L250 132 L266 140Z M610 110 L590 128 L610 124 L628 132Z M980 115 L962 132 L980 128 L998 135Z"/>
-            <path class="dio-mtn dio-mtn--near" d="M0 290 L120 230 L230 268 L340 215 L470 270 L590 232 L720 276 L850 226 L980 270 L1100 236 L1200 262 L1200 330 L0 330Z"/>
-            <rect class="dio-ground" x="0" y="330" width="1200" height="110"/>
+            <rect x="-60" y="120" width="1320" height="320" fill="url(#dio-sky)"/>
+            <circle class="dio-sun" cx="0" cy="0" r="26"/>
+            <g class="dio-par dio-par--far"><path d="<?= $smooth($far, 340) ?>" fill="url(#dio-g-far)"/>
+              <path class="dio-snow" d="M250 128 C242 136 238 140 232 146 C242 142 248 143 256 146 C262 142 266 140 270 141 C262 136 256 132 250 128Z M610 116 C602 124 596 130 590 136 C600 132 606 134 614 137 C620 133 626 132 630 133 C622 126 616 120 610 116Z M980 122 C972 130 966 136 960 141 C970 138 976 139 984 142 C990 138 996 137 1000 138 C992 132 986 126 980 122Z"/></g>
+            <g class="dio-par dio-par--mid"><path d="<?= $smooth($mid, 340) ?>" fill="url(#dio-g-mid)"/></g>
+            <g class="dio-par dio-par--near"><path d="<?= $smooth($near, 340) ?>" fill="url(#dio-g-near)"/></g>
+            <rect class="dio-ground" x="-60" y="326" width="1320" height="114"/>
+          </g>
+          <g class="dio-sectors" aria-hidden="true">
+<?php foreach ($mids as $i => $m): ?>            <rect class="dio-sector" data-sector="<?= $i ?>" x="<?= $m[0] ?>" y="140" width="<?= $m[1] - $m[0] ?>" height="300" fill="url(#dio-g-sector)"/>
+<?php endforeach; ?>
+          </g>
+          <g class="dio-wire" aria-hidden="true">
+<?php foreach ($poles as $pi => $px): ?>            <path d="M<?= $px ?> <?= $railY + 14 ?> L<?= $px ?> 254 M<?= $px - 2 ?> 258 L<?= $px + 16 ?> 258"/>
+<?php if ($pi < count($poles) - 1): $nx = $poles[$pi + 1]; ?>            <path class="dio-wire__line" d="M<?= $px + 14 ?> 258 Q<?= ($px + $nx) / 2 + 7 ?> 266 <?= $nx + 14 ?> 258"/>
+<?php endif; endforeach; ?>
           </g>
           <g class="dio-track" aria-hidden="true">
-            <line x1="30" y1="<?= $railY + 10 ?>" x2="1170" y2="<?= $railY + 10 ?>" class="dio-sleepers"/>
-            <line x1="30" y1="<?= $railY + 6 ?>" x2="1170" y2="<?= $railY + 6 ?>" class="dio-rail"/>
-            <line x1="30" y1="<?= $railY + 14 ?>" x2="1170" y2="<?= $railY + 14 ?>" class="dio-rail"/>
+            <rect class="dio-ballast" x="-60" y="<?= $railY + 2 ?>" width="1320" height="18" rx="9"/>
+            <line x1="-60" y1="<?= $railY + 10 ?>" x2="1260" y2="<?= $railY + 10 ?>" class="dio-sleepers"/>
+            <line x1="-60" y1="<?= $railY + 6 ?>" x2="1260" y2="<?= $railY + 6 ?>" class="dio-rail"/>
+            <line x1="-60" y1="<?= $railY + 14 ?>" x2="1260" y2="<?= $railY + 14 ?>" class="dio-rail"/>
           </g>
 <?php foreach ($d['stations'] as $i => $st): $x = $xs[$i]; ?>
           <g class="dio-st<?= $st['id'] === 'site' ? ' is-now' : '' ?>" data-st="<?= $i ?>" transform="translate(<?= $x ?> <?= $railY ?>)">
+            <ellipse class="dio-plat" cx="0" cy="-12" rx="58" ry="5"/>
             <g class="dio-obj">
 <?php switch ($st['obj']):
   case 'schule': ?>
@@ -98,17 +137,57 @@
           </g>
 <?php endforeach; ?>
         </svg>
-        <svg class="dio-train" data-dio-train viewBox="0 0 230 44" aria-hidden="true">
-          <ellipse cx="115" cy="41" rx="112" ry="3" class="t-shadow"/>
-          <path d="M4 34 L4 14 Q4 6 14 4 L56 4 L56 34Z" class="t-body"/>
-          <rect x="60" y="4" width="80" height="30" rx="3" class="t-body"/>
-          <rect x="144" y="4" width="80" height="30" rx="3" class="t-body"/>
-          <path d="M8 16 Q9 9 16 8 L24 8 L24 18 L8 18Z" class="t-glass"/>
-          <rect x="30" y="9" width="20" height="9" class="t-win"/>
-          <rect x="66" y="9" width="68" height="9" class="t-win"/><rect x="150" y="9" width="68" height="9" class="t-win"/>
-          <rect x="4" y="24" width="220" height="3" class="t-stripe"/>
-          <path d="M30 4 L38 -6 L50 -6" class="t-pant"/>
-          <g class="t-wheels"><circle cx="16" cy="36" r="4"/><circle cx="44" cy="36" r="4"/><circle cx="72" cy="36" r="4"/><circle cx="128" cy="36" r="4"/><circle cx="156" cy="36" r="4"/><circle cx="212" cy="36" r="4"/></g>
+        <svg class="dio-train" data-dio-train viewBox="0 0 330 44" aria-hidden="true">
+          <defs><radialGradient id="t-beam" cx="0" cy=".5" r="1"><stop offset="0" stop-color="#FFF6D8" stop-opacity=".9"/><stop offset="1" stop-color="#FFF6D8" stop-opacity="0"/></radialGradient></defs>
+          <ellipse cx="166" cy="41" rx="164" ry="3" class="t-shadow"/>
+          <path class="t-beam" d="M326 26 L420 14 L420 40Z" fill="url(#t-beam)"/>
+            <g class="t-car">
+              <rect x="4" y="6" width="76" height="28" rx="4" class="t-coach"/>
+              <rect x="4" y="11" width="76" height="9" class="t-band"/>
+              <rect x="10" y="12" width="10" height="7" rx="1.5" class="t-win"/>
+              <rect x="24" y="12" width="10" height="7" rx="1.5" class="t-win"/>
+              <rect x="38" y="12" width="10" height="7" rx="1.5" class="t-win"/>
+              <rect x="52" y="12" width="10" height="7" rx="1.5" class="t-win"/>
+              <rect x="66" y="12" width="10" height="7" rx="1.5" class="t-win"/>
+              <rect x="76" y="22" width="4" height="10" class="t-door"/>
+              <rect x="4" y="27" width="76" height="2" class="t-redline"/>
+              <rect x="80" y="24" width="4" height="3" class="t-coupler"/>
+            </g>
+            <g class="t-car">
+              <rect x="84" y="6" width="76" height="28" rx="4" class="t-coach"/>
+              <rect x="84" y="11" width="76" height="9" class="t-band"/>
+              <rect x="90" y="12" width="10" height="7" rx="1.5" class="t-win"/>
+              <rect x="104" y="12" width="10" height="7" rx="1.5" class="t-win"/>
+              <rect x="118" y="12" width="10" height="7" rx="1.5" class="t-win"/>
+              <rect x="132" y="12" width="10" height="7" rx="1.5" class="t-win"/>
+              <rect x="146" y="12" width="10" height="7" rx="1.5" class="t-win"/>
+              <rect x="156" y="22" width="4" height="10" class="t-door"/>
+              <rect x="84" y="27" width="76" height="2" class="t-redline"/>
+              <rect x="160" y="24" width="4" height="3" class="t-coupler"/>
+            </g>
+            <g class="t-car">
+              <rect x="164" y="6" width="76" height="28" rx="4" class="t-coach"/>
+              <rect x="164" y="11" width="76" height="9" class="t-band"/>
+              <rect x="170" y="12" width="10" height="7" rx="1.5" class="t-win"/>
+              <rect x="184" y="12" width="10" height="7" rx="1.5" class="t-win"/>
+              <rect x="198" y="12" width="10" height="7" rx="1.5" class="t-win"/>
+              <rect x="212" y="12" width="10" height="7" rx="1.5" class="t-win"/>
+              <rect x="226" y="12" width="10" height="7" rx="1.5" class="t-win"/>
+              <rect x="236" y="22" width="4" height="10" class="t-door"/>
+              <rect x="164" y="27" width="76" height="2" class="t-redline"/>
+              <rect x="240" y="24" width="4" height="3" class="t-coupler"/>
+            </g>
+          <g class="t-loco">
+            <path d="M244 34 L244 9 Q244 5 248 5 L304 5 Q312 5 318 12 L326 24 Q328 28 326 34Z" class="t-red"/>
+            <path d="M306 9 L313 9 Q316 10 319 15 L323 22 L306 22Z" class="t-glass"/>
+            <rect x="252" y="11" width="12" height="9" rx="1.5" class="t-win t-win--loco"/>
+            <rect x="270" y="12" width="28" height="3" rx="1.5" class="t-grille"/><rect x="270" y="17" width="28" height="3" rx="1.5" class="t-grille"/>
+            <rect x="244" y="26" width="82" height="2" class="t-white"/>
+            <circle cx="323" cy="30" r="1.8" class="t-lamp"/>
+            <rect x="262" y="1" width="36" height="4" rx="1.5" class="t-roof"/>
+            <path d="M268 1 L282 -22 L294 -22 M278 1 L282 -22" class="t-pant"/>
+          </g>
+          <g class="t-wheels" data-dio-wheels><g class="t-wh" transform="translate(16 36)"><circle r="4"/><path d="M-3 0 H3 M0 -3 V3"/></g><g class="t-wh" transform="translate(26 36)"><circle r="4"/><path d="M-3 0 H3 M0 -3 V3"/></g><g class="t-wh" transform="translate(58 36)"><circle r="4"/><path d="M-3 0 H3 M0 -3 V3"/></g><g class="t-wh" transform="translate(68 36)"><circle r="4"/><path d="M-3 0 H3 M0 -3 V3"/></g><g class="t-wh" transform="translate(96 36)"><circle r="4"/><path d="M-3 0 H3 M0 -3 V3"/></g><g class="t-wh" transform="translate(106 36)"><circle r="4"/><path d="M-3 0 H3 M0 -3 V3"/></g><g class="t-wh" transform="translate(138 36)"><circle r="4"/><path d="M-3 0 H3 M0 -3 V3"/></g><g class="t-wh" transform="translate(148 36)"><circle r="4"/><path d="M-3 0 H3 M0 -3 V3"/></g><g class="t-wh" transform="translate(176 36)"><circle r="4"/><path d="M-3 0 H3 M0 -3 V3"/></g><g class="t-wh" transform="translate(186 36)"><circle r="4"/><path d="M-3 0 H3 M0 -3 V3"/></g><g class="t-wh" transform="translate(218 36)"><circle r="4"/><path d="M-3 0 H3 M0 -3 V3"/></g><g class="t-wh" transform="translate(228 36)"><circle r="4"/><path d="M-3 0 H3 M0 -3 V3"/></g><g class="t-wh" transform="translate(258 36)"><circle r="4.4"/><path d="M-3.2 0 H3.2 M0 -3.2 V3.2"/></g><g class="t-wh" transform="translate(270 36)"><circle r="4.4"/><path d="M-3.2 0 H3.2 M0 -3.2 V3.2"/></g><g class="t-wh" transform="translate(300 36)"><circle r="4.4"/><path d="M-3.2 0 H3.2 M0 -3.2 V3.2"/></g><g class="t-wh" transform="translate(312 36)"><circle r="4.4"/><path d="M-3.2 0 H3.2 M0 -3.2 V3.2"/></g></g>
         </svg>
        </div>
         <div class="diorama__card" data-dio-card aria-live="polite" hidden>

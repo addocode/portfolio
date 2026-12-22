@@ -9,8 +9,8 @@
 declare(strict_types=1);
 
 const SITE_ROOT = __DIR__ . '/..';
-const SITE_VERSION = 'PS-PROT-001 · V0.4';
-const DEPLOY_MARK = '3D-Relief, Orchestrierung, Handy · 22.12.2026';
+const SITE_VERSION = 'PS-PROT-001 · V0.5';
+const DEPLOY_MARK = 'Bahnlinie mit roter Lok · 22.12.2026';
 
 /**
  * Umgebung anhand des Hostnamens:
