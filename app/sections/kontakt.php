@@ -1,7 +1,7 @@
 <?php /** @var array $c */ $k = $c['kontakt']; $live = is_public_release(); ?>
 <section class="section kontakt" id="kontakt" data-section="06" aria-labelledby="kontakt-title">
   <div class="wrap">
-   <div class="snap-panel">
+   <div class="snap-panel" data-slide>
     <header class="section__head">
       <span class="section__no">06</span>
       <span class="section__title">Kontakt</span>
@@ -19,13 +19,14 @@
     </div>
     </div>
    </div>
-    <ol class="steps4 reveal snap-start" aria-label="So arbeiten wir zusammen">
+    <div class="kontakt__more" data-slide>
+    <ol class="steps4 reveal" aria-label="So arbeiten wir zusammen">
 <?php foreach ($k['process'] as $i => $st): ?>
       <li><span class="steps4__no"><?= sprintf('%02d', $i + 1) ?></span><b><?= e($st['n']) ?></b><p><?= e($st['t']) ?></p></li>
 <?php endforeach; ?>
     </ol>
 <?php $f = $k['faq']; ?>
-    <div class="ask reveal snap-start" data-ask>
+    <div class="ask reveal" data-ask>
       <div class="ask__head">
         <h3 class="h3"><?= e($f['title']) ?></h3>
         <div class="ask__modes" role="group" aria-label="Ich bin">
@@ -45,7 +46,8 @@
 <?php endforeach; ?>
       <p class="note"><?= e($f['note']) ?></p>
     </div>
-    <div class="grid kontakt__grid snap-start">
+    </div>
+    <div class="grid kontakt__grid" data-slide>
       <form class="form reveal" id="kontakt-form" method="post" action="#kontakt" data-form data-live="<?= $live ? '1' : '0' ?>" novalidate>
         <fieldset class="toggle">
           <legend class="visually-hidden">Anliegen</legend>

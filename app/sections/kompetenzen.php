@@ -13,7 +13,7 @@ $start = 1; // KI-Orchestrierung zuerst
 ?>
 <section class="section kompetenzen" id="kompetenzen" data-section="03" aria-labelledby="komp-title">
   <div class="wrap">
-   <div class="snap-panel">
+   <div class="snap-panel" data-slide>
     <header class="section__head">
       <span class="section__no">03</span>
       <h2 class="section__title" id="komp-title"><?= e($k['title']) ?></h2>

@@ -54,6 +54,8 @@ Kompetenz-Relief, CoT-Scrollytelling und Explosionsansicht, Werdegang als Bahnli
 V0.3 (22.12.2026): Edge-Leistung (Hero per Transform statt clip-path, H.264 zuerst, keine Unschärfe-Effekte),
 Einrasten pro Hauptpunkt (CSS scroll-snap, ab 1024 px), Relief mit Kameraflug und Belegfenster, neuer Zug,
 Unterseiten /projekte/, /projekte/<slug>/ (cot-app, eiermeier, fors) und /lebenslauf.
+Folienmodus (ab 1024 × 600 px): Hauptbereiche der Startseite sind bildschirmfüllende Folien (`data-slide`, scroll-snap mandatory),
+Inhalt wird per `--fit` eingepasst, Mausrad/Touchpad = eine Folie pro Geste. Kleinere Bildschirme scrollen frei.
 
 ## Lokal starten
 

@@ -28,6 +28,94 @@
     } catch (e) { return false; }
   })();
   if (lite) doc.classList.add('is-lite');
+
+  /* 0 Folien: Hauptbereiche als bildschirmfüllende Folien, Inhalt passt sich ein ---- */
+  var slideMQ = window.matchMedia('(min-width: 1024px) and (min-height: 600px)');
+  var slideEls = Array.prototype.slice.call(document.querySelectorAll('[data-slide]'));
+  var slideRO = null;
+  var fitSlide = function (el) {
+    var box = el.parentNode;
+    if (!box || !box.classList.contains('slide')) return;
+    var cs = getComputedStyle(box);
+    var avail = box.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    if (box.classList.contains('is-tall')) { box.classList.remove('is-tall'); avail = box.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom); }
+    el.style.setProperty('--slide-avail', avail + 'px');
+    var nat = el.offsetHeight, natW = el.scrollWidth, w = el.clientWidth;
+    var fit = Math.min(1, avail / Math.max(1, nat), w / Math.max(1, natW));
+    if (fit < .58) { box.classList.add('is-tall'); fit = 1; }
+    el.style.setProperty('--fit', fit.toFixed(4));
+  };
+  var fitAll = function () { if (doc.classList.contains('slides')) slideEls.forEach(fitSlide); };
+  var setSlides = function () {
+    var on = slideMQ.matches && slideEls.length > 0;
+    slideEls.forEach(function (el) {
+      var box = el.parentNode;
+      if (on && !box.classList.contains('slide')) {
+        var wrap = document.createElement('div'); wrap.className = 'slide';
+        box.insertBefore(wrap, el); wrap.appendChild(el);
+      } else if (!on && box.classList.contains('slide')) {
+        box.parentNode.insertBefore(el, box); box.parentNode.removeChild(box);
+        el.style.removeProperty('--fit'); el.style.removeProperty('--slide-avail');
+      }
+    });
+    doc.classList.toggle('slides', on);
+    if (on) {
+      fitAll();
+      if (!slideRO && 'ResizeObserver' in window) {
+        var pend = null;
+        slideRO = new ResizeObserver(function () { if (!pend) pend = requestAnimationFrame(function () { pend = null; fitAll(); }); });
+      }
+      if (slideRO) slideEls.forEach(function (el) { slideRO.observe(el); });
+    } else if (slideRO) { slideRO.disconnect(); }
+  };
+  setSlides();
+  slideMQ.addEventListener && slideMQ.addEventListener('change', setSlides);
+
+  // Mausrad und Touchpad: eine Geste = eine Folie (wie PowerPoint). Nachlaufende Trägheit wird
+  // geschluckt, damit keine Folie übersprungen wird. Tastatur nutzt das native Einrasten.
+  var snapStops = function () {
+    var hh = parseFloat(getComputedStyle(doc).scrollPaddingTop) || 0, ys = [0], y0 = window.scrollY;
+    document.querySelectorAll('.slide, .hero__snap, .scrolly__step').forEach(function (el) {
+      if (el.offsetParent === null && getComputedStyle(el).position !== 'fixed') return;
+      ys.push(Math.round(el.getBoundingClientRect().top + y0 - hh));
+    });
+    ys.push(doc.scrollHeight - window.innerHeight);
+    ys = ys.map(function (v) { return clamp(v, 0, doc.scrollHeight - window.innerHeight); }).sort(function (a, b) { return a - b; });
+    return ys.filter(function (v, i) { return i === 0 || v - ys[i - 1] > 4; });
+  };
+  var tallAt = function (y, dir) {
+    var hh = parseFloat(getComputedStyle(doc).scrollPaddingTop) || 0, hit = false;
+    document.querySelectorAll('.slide.is-tall').forEach(function (el) {
+      var top = el.getBoundingClientRect().top + window.scrollY - hh, end = top + el.offsetHeight - (window.innerHeight - hh);
+      if (dir > 0 ? (y >= top - 2 && y < end - 2) : (y > top + 2 && y <= end + 2)) hit = true;
+    });
+    return hit;
+  };
+  var wheelLock = 0, wheelAcc = 0, wheelTimer = null;
+  window.addEventListener('wheel', function (e) {
+    if (!doc.classList.contains('slides') || e.ctrlKey || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
+    var t = e.target;
+    if (t.closest && t.closest('textarea, select, [data-no-slide]')) return;
+    var dir = e.deltaY > 0 ? 1 : -1;
+    if (tallAt(window.scrollY, dir)) return;
+    e.preventDefault();
+    var now = Date.now();
+    clearTimeout(wheelTimer); wheelTimer = setTimeout(function () { wheelAcc = 0; }, 180);
+    if (now < wheelLock) { wheelLock = Math.max(wheelLock, now + 140); return; } // Trägheit schlucken
+    wheelAcc += e.deltaY;
+    if (Math.abs(wheelAcc) < 24) return;
+    wheelAcc = 0;
+    var ys = snapStops(), y = window.scrollY, target = null;
+    if (dir > 0) { for (var i = 0; i < ys.length; i++) if (ys[i] > y + 4) { target = ys[i]; break; } }
+    else { for (var j = ys.length - 1; j >= 0; j--) if (ys[j] < y - 4) { target = ys[j]; break; } }
+    if (target === null) return;
+    var dist = Math.abs(target - y);
+    wheelLock = now + Math.min(1300, 520 + dist * .45);
+    window.scrollTo({ top: target, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+  }, { passive: false });
+  window.addEventListener('resize', function () { requestAnimationFrame(fitAll); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitAll);
+  window.addEventListener('load', fitAll);
   // Kino-Hero ab 820 px Breite (wie Idee 2). Edge mit Seitenleiste/Zoom unterschritt 1024 px.
   var desktop = window.matchMedia('(min-width: 820px) and (min-height: 520px)');
   var clamp = function (v, a, b) { return Math.min(b, Math.max(a, v)); };
@@ -378,8 +466,28 @@
     });
     // Zug: startet, sobald die Szene grösstenteils sichtbar ist, und erreicht die letzte Station,
     // bevor sie oben aus dem Bild läuft.
+    // Folienmodus: Sobald die Bahnlinie-Folie steht, fährt der Zug in rund 3.5 s die ganze Strecke.
+    var tripRaf = null, tripDone = false;
+    var trip = function () {
+      if (!train || tripRaf || tripDone || zoomed) return;
+      var t0 = null, dur = reduceMotion.matches ? 1 : 3600;
+      var step = function (ts) {
+        if (t0 === null) t0 = ts;
+        var k = Math.min(1, (ts - t0) / dur);
+        trainWrite(ease(k));
+        if (k < 1 && !zoomed) tripRaf = requestAnimationFrame(step); else { tripRaf = null; tripDone = true; }
+      };
+      tripRaf = requestAnimationFrame(step);
+    };
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (en) {
+        if (!doc.classList.contains('slides')) return;
+        if (en[0].intersectionRatio > .75) trip();
+        else if (en[0].intersectionRatio < .05 && !zoomed) { if (tripRaf) { cancelAnimationFrame(tripRaf); tripRaf = null; } tripDone = false; trainWrite(0); }
+      }, { threshold: [0, .05, .75] }).observe(stageEl);
+    }
     trainRead = function () {
-      if (!train || zoomed) return null;
+      if (!train || zoomed || doc.classList.contains('slides')) return null;
       var r = stageEl.getBoundingClientRect(), vh = window.innerHeight;
       if (r.bottom < -200 || r.top > vh + 200) return null;
       return clamp((vh * .72 - r.top) / (vh * .58), 0, 1);

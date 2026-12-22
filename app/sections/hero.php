@@ -52,5 +52,6 @@ $pathsBlock = function (bool $copy) use ($h): void { ?>
 <?php $pathsBlock(false); ?>
     <span class="hero__scroll" aria-hidden="true">Weiter scrollen</span>
   </div>
+  <span class="hero__snap hero__snap--start" aria-hidden="true"></span>
   <span class="hero__snap" aria-hidden="true"></span>
 </section>

@@ -648,29 +648,45 @@ body.on-film .brand img { filter: brightness(0) invert(1); }
 .dio-card__img img { max-height: 120px; }
 @media (max-width: 1023px) { .relief-head > .statement { grid-column: 1 / -1; } .diorama__card { max-height: none; } }
 
-/* 7 Einrasten: jeder Hauptpunkt füllt den Bildschirm und rastet kurz ein (22.12.2026) ---- */
+/* 7 Folien: jeder Hauptbereich der Startseite füllt den Bildschirm ganz aus und rastet ein.
+   Aktiv ab 1024 × 600 px (html.slides, per JS). Inhalt wird bei Bedarf als Ganzes eingepasst
+   (--fit), damit stets alles in Breite und Höhe Platz hat. Kleinere Bildschirme scrollen frei. */
 .hero__snap { display: none; }
-@media (min-width: 1024px) and (min-height: 640px) {
-  html { scroll-snap-type: y proximity; }
-  .section { padding-top: 0; }
-  .snap-panel { min-height: calc(100vh - var(--header-h)); min-height: calc(100svh - var(--header-h)); display: flex; flex-direction: column; scroll-snap-align: start; padding: clamp(1.5rem, 4vh, 3rem) 0; }
-  .snap-panel--grid, .explode.snap-panel, .orchestra.snap-panel { display: grid; align-content: center; }
-  .snap-panel--solo { justify-content: center; margin-top: 0; }
-  .snap-panel > .section__head { margin-bottom: 0; }
-  .snap-body { flex: 1; display: flex; flex-direction: column; justify-content: center; padding-top: clamp(1rem, 3vh, 2.5rem); }
-  .snap-body > :last-child, .snap-body .facts { margin-bottom: 0; }
-  .snap-start { scroll-snap-align: start; }
-  .scrolly__step { scroll-snap-align: center; }
-  .hero { scroll-snap-align: start; }
-  .hero.is-cinematic .hero__snap { display: block; position: absolute; left: 0; width: 1px; height: 1px; top: 115vh; scroll-snap-align: start; pointer-events: none; }
-  .band { margin-top: 0; scroll-snap-align: end; }
-  .diorama { border-top: 0; }
-  .explode { border-top: 0; margin-top: 0; padding-top: 0; }
-  .case--ps.snap-panel { border-top: 0; }
-  .case--cot .case__intro { margin-bottom: 0; }
-  .kontakt__title { margin-bottom: var(--space-4); }
-  .weiche { margin-bottom: 0; }
-}
+html.slides { scroll-snap-type: y mandatory; --slide-h: calc(100svh - var(--header-h)); --slide-pad: clamp(1rem, 3.2vh, 2.4rem); }
+html.slides .section { padding-top: 0; }
+html.slides .slide { box-sizing: border-box; height: var(--slide-h); display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; scroll-snap-align: start; scroll-snap-stop: always; padding: var(--slide-pad) 0; position: relative; }
+html.slides .slide > [data-slide] { box-sizing: border-box; width: 100%; flex: none; margin: 0 !important; border-top: 0; min-height: var(--slide-avail, auto); scale: var(--fit, 1); transform-origin: 50% 50%; }
+html.slides .slide.is-tall { height: auto; min-height: var(--slide-h); overflow: visible; }
+html.slides .slide > .snap-panel { display: flex; flex-direction: column; padding: 0; }
+html.slides .slide > .snap-panel--solo, html.slides .slide > .diorama, html.slides .slide > .index, html.slides .slide > .kontakt__more { display: flex; flex-direction: column; justify-content: center; }
+html.slides .slide > .explode, html.slides .slide > .orchestra, html.slides .slide > .case--ps, html.slides .slide > .kontakt__grid { display: grid; align-content: center; }
+html.slides .snap-panel > .section__head { margin-bottom: 0; }
+html.slides .snap-body { flex: 1; display: flex; flex-direction: column; justify-content: center; padding-top: clamp(1rem, 3vh, 2.5rem); }
+html.slides .snap-body > :last-child, html.slides .snap-body .facts { margin-bottom: 0; }
+html.slides .kontakt__more .ask { margin-top: clamp(1.5rem, 5vh, 4rem); }
+html.slides .band { display: none; }
+html.slides .case--cot .case__intro { margin-bottom: 0; }
+html.slides .kontakt__title { margin-bottom: var(--space-4); }
+html.slides .weiche { margin-bottom: 0; }
+/* Hero: Anfang und geöffneter Film sind je eine Folie */
+html.slides .hero:not(.is-cinematic) { scroll-snap-align: start; scroll-snap-stop: always; }
+html.slides .hero:not(.is-cinematic) .hero__stage { min-height: 100vh; min-height: 100svh; justify-content: center; }
+html.slides .hero.is-cinematic .hero__snap { display: block; position: absolute; left: 0; width: 1px; height: 1px; top: calc(100% - 100vh + var(--header-h)); scroll-snap-align: start; scroll-snap-stop: always; pointer-events: none; }
+/* Scrollytelling: jeder Schritt ist eine Folie, die App-Ansicht bleibt stehen */
+html.slides .scrolly__step, html.slides .scrolly__step:first-child { min-height: var(--slide-h); height: var(--slide-h); justify-content: center; padding-top: 0; scroll-snap-align: start; scroll-snap-stop: always; }
+html.slides .scrolly__stage .morph { top: var(--header-h); height: var(--slide-h); display: flex; flex-direction: column; justify-content: center; }
+html.slides .scrolly__stage .morph > * { flex: none; }
+html.slides .site-footer { scroll-snap-align: end; }
+html.slides .hero.is-cinematic .hero__snap--start { top: var(--header-h); }
+/* Kompaktere Kompetenz-Folie */
+html.slides .relief-head .statement { font-size: clamp(1.3rem, 1rem + 1.2vw, 2.1rem); }
+html.slides .relief { padding-top: clamp(.8rem, 2vh, 1.5rem); }
+html.slides .relief__list button { padding: clamp(.3rem, .9vh, .7rem) 0; }
+html.slides .relief__name { font-size: clamp(1rem, .8rem + .6vw, 1.45rem); }
+html.slides .relief__panel { padding-top: .8rem; }
+html.slides .relief__panel > p:first-child { font-size: var(--fs-s); }
+html.slides .relief .note { display: none; }
+html.slides .kontakt__grid textarea { min-height: 0; height: clamp(4.5rem, 12vh, 9rem); }
 
 /* 8 Kompetenz-Relief mit Kamera, Belegfenster und Tiefe (22.12.2026) ------------------ */
 .relief__stage { position: relative; overflow: hidden; background: var(--c-paper); border: var(--hair); perspective: 1600px; aspect-ratio: 1200 / 520; contain: layout paint; }

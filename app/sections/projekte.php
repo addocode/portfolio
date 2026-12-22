@@ -1,7 +1,7 @@
 <?php /** @var array $c */ $pr = $c['projekte']; [$cot, $ps] = $pr['featured']; $env = site_env(); ?>
 <section class="section projekte" id="projekte" data-section="04" aria-labelledby="proj-title">
   <div class="wrap">
-   <div class="snap-panel">
+   <div class="snap-panel" data-slide>
     <header class="section__head">
       <span class="section__no">04</span>
       <h2 class="section__title" id="proj-title"><?= e($pr['title']) ?></h2>
@@ -73,7 +73,7 @@
       </div>
 
 <?php $x = $cot['explode']; ?>
-      <div class="explode reveal snap-panel snap-panel--solo" data-explode>
+      <div class="explode reveal snap-panel snap-panel--solo" data-slide data-explode>
         <div class="explode__text">
           <h4 class="h3"><?= e($x['title']) ?></h4>
           <p><?= e($x['lead']) ?></p>
@@ -111,7 +111,7 @@
       </div>
     </div>
 
-    <article class="grid case case--ps reveal snap-panel snap-panel--solo snap-panel--grid" aria-labelledby="case-ps">
+    <article class="grid case case--ps reveal snap-panel snap-panel--solo snap-panel--grid" data-slide aria-labelledby="case-ps">
       <div class="case__text">
         <p class="kicker"><?= e($ps['kicker']) ?></p>
         <h3 class="case__title" id="case-ps"><?= e($ps['title']) ?></h3>
@@ -133,7 +133,7 @@
       </div>
     </article>
 
-    <div class="index snap-start" data-index>
+    <div class="index" data-index data-slide>
       <h3 class="index__title">Weitere Projekte</h3>
       <ol class="index__list">
 <?php foreach ($pr['index'] as $i => $p): ?>

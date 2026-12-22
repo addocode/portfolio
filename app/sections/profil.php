@@ -1,7 +1,7 @@
 <?php /** @var array $c */ $p = $c['profil']; $o = $p['orchestra']; ?>
 <section class="section profil" id="profil" data-section="02" aria-labelledby="profil-title">
   <div class="wrap">
-   <div class="snap-panel">
+   <div class="snap-panel" data-slide>
     <header class="section__head">
       <span class="section__no">02</span>
       <h2 class="section__title" id="profil-title">Profil</h2>
@@ -19,7 +19,7 @@
     </div>
    </div>
 
-    <div class="grid orchestra snap-panel snap-panel--solo">
+    <div class="grid orchestra snap-panel snap-panel--solo" data-slide>
       <div class="orchestra__text reveal">
         <h3 class="h3"><?= e($o['title']) ?></h3>
         <p><?= e($o['text']) ?></p>
