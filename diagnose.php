@@ -42,6 +42,7 @@ row('Kino-Hero aktiv (≥ 820 × 520)',matchMedia('(min-width: 820px) and (min-h
 row('Einrasten aktiv (≥ 1024 × 640)',matchMedia('(min-width: 1024px) and (min-height: 640px)').matches?'ja':'nein');
 var gpu='unbekannt',cls='warn';try{var c=document.createElement('canvas');var gl=c.getContext('webgl')||c.getContext('experimental-webgl');if(!gl){gpu='kein WebGL: Grafikbeschleunigung aus';cls='bad';}else{var d=gl.getExtension('WEBGL_debug_renderer_info');gpu=d?gl.getParameter(d.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER);cls=/SwiftShader|llvmpipe|Basic Render|Microsoft Basic|software/i.test(gpu)?'bad':'ok';}}catch(e){gpu='Fehler '+e;}
 row('Grafikkarte',gpu,cls);
+row('Schlanker Modus auf der Startseite',cls==='bad'?'ja: Film bleibt im Rahmen, keine Dauer-Animationen':'nein: volle Kino-Version');
 var v=document.createElement('video');
 row('Video H.264 (MP4)',v.canPlayType('video/mp4; codecs="avc1.640028"')||'nein');
 row('Video VP9 (WebM)',v.canPlayType('video/webm; codecs="vp9"')||'nein');

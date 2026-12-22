@@ -7,6 +7,27 @@
   var doc = document.documentElement;
   doc.classList.remove('no-js');
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  // Schlanker Modus: Ohne Grafikbeschleunigung (z. B. Edge mit «Microsoft Basic Render Driver»)
+  // zeichnet der Browser alles per Prozessor. Dann keine bildschirmfüllenden Film-Transformationen
+  // und keine Dauer-Animationen. Testen: ?lite=1 bzw. ?lite=0 (gilt für die Sitzung).
+  var lite = (function () {
+    try {
+      var q = /[?&]lite=([01])/.exec(location.search);
+      if (q) sessionStorage.setItem('lite', q[1]);
+      var st = sessionStorage.getItem('lite');
+      if (st !== null) return st === '1';
+    } catch (e) {}
+    try {
+      var cv = document.createElement('canvas');
+      var gl = cv.getContext('webgl') || cv.getContext('experimental-webgl');
+      if (!gl) return true;
+      var dbg = gl.getExtension('WEBGL_debug_renderer_info');
+      var r = String(dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
+      var lose = gl.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext();
+      return /SwiftShader|Basic Render|llvmpipe|softpipe|Software/i.test(r);
+    } catch (e) { return false; }
+  })();
+  if (lite) doc.classList.add('is-lite');
   // Kino-Hero ab 820 px Breite (wie Idee 2). Edge mit Seitenleiste/Zoom unterschritt 1024 px.
   var desktop = window.matchMedia('(min-width: 820px) and (min-height: 520px)');
   var clamp = function (v, a, b) { return Math.min(b, Math.max(a, v)); };
@@ -72,7 +93,7 @@
     var setHeroMode = function () {
       // Das Öffnen folgt direkt dem Scrollen (vom Menschen gesteuert, keine Autoplay-Bewegung).
       // Darum auch bei «Bewegung reduzieren» aktiv: Windows meldet das oft systemweit (Edge).
-      cinematic = desktop.matches;
+      cinematic = desktop.matches && !lite;
       hero.classList.toggle('is-cinematic', cinematic);
       if (!cinematic) reset();
       measure();
@@ -248,7 +269,7 @@
     });
     // Leichte 3D-Neigung zum Mauszeiger, nur Transform (läuft auf der Grafikkarte).
     var tq = null;
-    if (!reduceMotion.matches && window.matchMedia('(hover: hover) and (min-width: 820px)').matches) {
+    if (!lite && !reduceMotion.matches && window.matchMedia('(hover: hover) and (min-width: 820px)').matches) {
       rStage.addEventListener('pointermove', function (e) {
         var r = rStage.getBoundingClientRect();
         var nx = (e.clientX - r.left) / r.width - .5, ny = (e.clientY - r.top) / r.height - .5;
@@ -275,6 +296,15 @@
       }, { threshold: [.6] });
       rio.observe(rStage);
     }
+  }
+
+  /* 7b Orchestrierung: SVG-Impulse nur laufen lassen, solange sichtbar ---- */
+  var orchSvg = document.querySelector('[data-orchestra] svg') || document.querySelector('.orchestra svg');
+  if (orchSvg && orchSvg.pauseAnimations && 'IntersectionObserver' in window) {
+    orchSvg.pauseAnimations();
+    new IntersectionObserver(function (en) {
+      if (en[0].isIntersecting && !reduceMotion.matches) orchSvg.unpauseAnimations(); else orchSvg.pauseAnimations();
+    }).observe(orchSvg);
   }
 
   /* 8 Explosionsansicht CoT ---------------------------------------------- */
