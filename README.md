@@ -44,7 +44,11 @@ und die besten Elemente in die Hauptvariante übernehmen können.
   KI-Bilder kennzeichnen, keine privaten Inhalte.
 - Idee 1 · Cinematic Dark = dunkler Erstvorschlag (Stilvorschau A, 9.12.2026).
 - Idee 2 · Schweiz-Flug und epische Ideen = Scroll-Prototyp vom 15.12.2026 (statisches HTML, Schrift lokal).
-- Idee 3 · Bento Showcase = Stilvorschau C (9.12.2026), unbelegte Angaben ersetzt bzw. Platzhalter.
+- Idee 3 · Hauptvariante Stand 20.12.2026 (statischer Schnappschuss mit eigenem CSS/JS, gesichert vor V0.2).
+- Idee 4 · Bento Showcase = Stilvorschau C (9.12.2026), unbelegte Angaben ersetzt bzw. Platzhalter.
+
+Hauptvariante V0.2 «Ultimative Version» (22.12.2026): Swiss-Editorial-Look der Startseite plus Orchestrierung live,
+Kompetenz-Relief, CoT-Scrollytelling und Explosionsansicht, Werdegang als Bahnlinie-Diorama, Weiche, Zusammenarbeit und «Kurz gefragt».
 
 ## Lokal starten
 

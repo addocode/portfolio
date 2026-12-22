@@ -1,30 +1,62 @@
-<?php /** @var array $c */ $k = $c['kompetenzen']; ?>
+<?php /** @var array $c */ $k = $c['kompetenzen']; $rel = $k['relief'];
+/* Kompetenz-Relief: Höhenlinien je Kompetenz, serverseitig gezeichnet (funktioniert ohne JS). */
+$ring = static function (array $p, int $k, float $seed): string {
+    $R = ($p['h'] - $k) * 15 + 10; $d = '';
+    for ($i = 0; $i <= 48; $i++) {
+        $a = $i / 48 * M_PI * 2;
+        $j = 1 + .13 * sin($a * 3 + $seed) + .08 * sin($a * 5 + $seed * 2) + .05 * cos($a * 2 + $k);
+        $d .= ($i ? 'L' : 'M') . round($p['x'] + $R * 1.35 * $j * cos($a), 1) . ' ' . round($p['y'] + $R * .95 * $j * sin($a), 1);
+    }
+    return $d . 'Z';
+};
+$start = 1; // KI-Orchestrierung zuerst
+?>
 <section class="section kompetenzen" id="kompetenzen" data-section="03" aria-labelledby="komp-title">
   <div class="wrap">
     <header class="section__head">
       <span class="section__no">03</span>
       <h2 class="section__title" id="komp-title"><?= e($k['title']) ?></h2>
     </header>
-    <div class="grid komp" data-komp>
-      <ol class="komp__list">
-<?php foreach ($k['items'] as $i => $it): ?>
-        <li class="komp__item reveal<?= $i === 0 ? ' is-active' : '' ?>" data-komp-item="<?= $i ?>" tabindex="0">
-          <span class="komp__no"><?= e($it['no']) ?></span>
-          <span class="komp__title"><?= e($it['title']) ?></span>
-          <span class="komp__text"><?= e($it['text']) ?></span>
-        </li>
+    <div class="grid relief-head">
+      <p class="statement statement--sm reveal"><?= e($rel['lead']) ?></p>
+    </div>
+    <div class="relief reveal" data-relief>
+      <svg class="relief__map" viewBox="0 0 1200 520" role="img" aria-labelledby="relief-t">
+        <title id="relief-t">Topografische Karte: <?= e(implode(', ', array_map(fn($p) => $p['n'] . ' Höhe ' . $p['h'], $rel['peaks']))) ?></title>
+        <g class="relief__grid" aria-hidden="true">
+<?php for ($i = 1; $i < 10; $i++): ?>          <line x1="<?= $i * 120 ?>" y1="0" x2="<?= $i * 120 ?>" y2="520"/>
+<?php endfor; ?><?php for ($i = 1; $i < 5; $i++): ?>          <line x1="0" y1="<?= $i * 104 ?>" x2="1200" y2="<?= $i * 104 ?>"/>
+<?php endfor; ?>
+        </g>
+<?php foreach ($rel['peaks'] as $pi => $p): ?>
+        <g class="peak<?= $pi === $start ? ' is-on' : '' ?>" data-peak="<?= $pi ?>" aria-hidden="true">
+<?php for ($kk = 0; $kk < $p['h']; $kk++): $t = $kk / max(1, $p['h'] - 1); ?>
+          <path d="<?= $ring($p, $kk, $pi * 1.7) ?>" style="--o:<?= round(.04 + $t * .1, 2) ?>;--so:<?= round(.3 + $t * .55, 2) ?>;--k:<?= $kk ?>"<?= $kk === $p['h'] - 1 ? ' class="top"' : '' ?>/>
+<?php endfor; ?>
+          <path class="peak__mark" d="M<?= $p['x'] - 9 ?> <?= $p['y'] + 6 ?> L<?= $p['x'] ?> <?= $p['y'] - 10 ?> L<?= $p['x'] + 9 ?> <?= $p['y'] + 6 ?>Z"/>
+          <text x="<?= $p['x'] ?>" y="<?= $p['y'] - 20 ?>" text-anchor="middle"><?= e($p['n']) ?></text>
+        </g>
 <?php endforeach; ?>
-      </ol>
-      <div class="komp__visual" aria-hidden="true">
-<?php foreach ($k['items'] as $i => $it): ?>
-        <div class="komp__panel<?= $i === 0 ? ' is-active' : '' ?>" data-komp-panel="<?= $i ?>">
-<?php if ($it['image']): ?>
-          <?= picture($it['image'], '', '(min-width: 1024px) 45vw, 100vw') ?>
-<?php else: ?>
-          <div class="komp__tile"><span><?= e($it['no']) ?></span><b><?= e($it['title']) ?></b></div>
-<?php endif; ?>
+      </svg>
+      <div class="relief__side">
+        <div class="relief__list" role="tablist" aria-label="Kompetenzen">
+<?php foreach ($rel['peaks'] as $pi => $p): $it = $k['items'][$p['komp']]; ?>
+          <button type="button" role="tab" id="peak-tab-<?= $pi ?>" aria-controls="peak-panel-<?= $pi ?>" aria-selected="<?= $pi === $start ? 'true' : 'false' ?>" data-peak-btn="<?= $pi ?>">
+            <span class="relief__no"><?= e($it['no']) ?></span><span class="relief__name"><?= e($it['title']) ?></span>
+            <span class="relief__h" aria-label="Belegstand <?= $p['h'] ?> von 9"><i style="--w:<?= round($p['h'] / 9 * 100) ?>%"></i></span>
+          </button>
+<?php endforeach; ?>
+        </div>
+<?php foreach ($rel['peaks'] as $pi => $p): $it = $k['items'][$p['komp']]; ?>
+        <div class="relief__panel" role="tabpanel" id="peak-panel-<?= $pi ?>" aria-labelledby="peak-tab-<?= $pi ?>"<?= $pi === $start ? '' : ' hidden' ?>>
+          <p><?= e($it['text']) ?></p>
+          <p class="relief__label">Kompetenzen</p>
+          <ul class="chips chips--sm"><?php foreach ($p['skills'] as $sk): ?><li><?= e($sk) ?></li><?php endforeach; ?></ul>
+          <p class="relief__label">Belegt durch</p>
+          <ul class="chips chips--sm chips--ev"><?php foreach ($p['ev'] as $ev): ?><li><?= e($ev) ?></li><?php endforeach; ?></ul>
         </div>
 <?php endforeach; ?>
+        <p class="note"><?= e($rel['note']) ?></p>
       </div>
     </div>
   </div>

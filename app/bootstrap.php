@@ -9,8 +9,8 @@
 declare(strict_types=1);
 
 const SITE_ROOT = __DIR__ . '/..';
-const SITE_VERSION = 'PS-PROT-001 · V0.1';
-const DEPLOY_MARK = 'Deploy-Test 2 · 20.12.2026';
+const SITE_VERSION = 'PS-PROT-001 · V0.2';
+const DEPLOY_MARK = 'Ultimative Version · 22.12.2026';
 
 /**
  * Umgebung anhand des Hostnamens:

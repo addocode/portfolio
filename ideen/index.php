@@ -23,6 +23,13 @@ $ideen = [
     ],
     [
         'nr'    => 3,
+        'name'  => 'Hauptvariante, Stand 20.12.',
+        'datum' => '22.12.2026',
+        'quelle'=> 'Startseite PS-PROT-001 V0.1, gesichert vor der ultimativen Version',
+        'text'  => 'Swiss Editorial Light mit Schweiz-Flug-Hero, Orchestrierung, Kompetenzliste, CoT-Morph, Power Site, Projektindex und Kontakt.',
+    ],
+    [
+        'nr'    => 4,
         'name'  => 'Bento Showcase',
         'datum' => '20.12.2026',
         'quelle'=> 'Stilvorschau C vom 9.12.2026',

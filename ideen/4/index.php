@@ -1,6 +1,6 @@
 <?php
 /**
- * Idee 3 · «Bento Showcase»
+ * Idee 4 · «Bento Showcase»
  * Umsetzung der Stilvorschau C (Higgsfield, 9.12.2026, Job b8c738f3) als lauffähige Seite.
  * Abweichungen zur Vorschau, weil dort Unbelegtes stand: «6+ Jahre» ist Platzhalter,
  * «Offerte in 24h» und «CV als PDF» sind durch belegbare Wege ersetzt (kein CV auf der Seite).
@@ -42,7 +42,7 @@ $chips = [
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Idee 3 · Bento Showcase · dolinsky.ch</title>
+  <title>Idee 4 · Bento Showcase · dolinsky.ch</title>
   <meta name="robots" content="noindex, nofollow, noarchive">
   <meta name="theme-color" content="#16191D">
   <link rel="icon" href="/assets/img/brand/ad_logo.svg" type="image/svg+xml">
@@ -66,7 +66,7 @@ $chips = [
 </svg>
 
 <header class="nav">
-  <a class="nav__logo" href="/ideen/3/" aria-label="Idee 3, Start"><img src="/assets/img/brand/ad_logo.svg" alt="" width="44" height="35"></a>
+  <a class="nav__logo" href="/ideen/4/" aria-label="Idee 4, Start"><img src="/assets/img/brand/ad_logo.svg" alt="" width="44" height="35"></a>
   <nav aria-label="Hauptnavigation">
     <ul>
       <li><a href="#arbeiten">Projekte</a></li>
@@ -139,7 +139,7 @@ $chips = [
 </main>
 
 <footer class="foot">
-  <p><strong>Idee 3 · Bento Showcase</strong><br>Umsetzung der Stilvorschau C vom 9.12.2026. Unbelegte Angaben der Vorschau sind ersetzt oder als Platzhalter markiert.</p>
+  <p><strong>Idee 4 · Bento Showcase</strong><br>Umsetzung der Stilvorschau C vom 9.12.2026. Unbelegte Angaben der Vorschau sind ersetzt oder als Platzhalter markiert.</p>
   <p class="foot__links">
     <a href="/">Zur Hauptvariante</a>
     <a href="/ideen/">Alle Ideen</a>
@@ -147,7 +147,7 @@ $chips = [
   </p>
 </footer>
 
-<div class="envbadge" aria-hidden="true">TEST · Idee 3 · nicht öffentlich</div>
+<div class="envbadge" aria-hidden="true">TEST · Idee 4 · nicht öffentlich</div>
 
 <script>
   (function () {

@@ -6,8 +6,43 @@
       <span class="section__title">Kontakt</span>
     </header>
     <h2 class="kontakt__title reveal" id="kontakt-title"><?= e($k['title']) ?></h2>
+    <div class="weiche reveal">
+<?php foreach ($k['paths'] as $p): ?>
+      <div class="weiche__item">
+        <h3 class="h3"><?= e($p['title']) ?></h3>
+        <p><?= e($p['text']) ?></p>
+        <a class="btn<?= $p['mode'] === 'stelle' ? ' btn--ghost' : '' ?>" href="#kontakt-form" data-mode-link="<?= e($p['mode']) ?>"><?= e($p['cta']) ?> <span class="arrow" aria-hidden="true">→</span></a>
+      </div>
+<?php endforeach; ?>
+    </div>
+    <ol class="steps4 reveal" aria-label="So arbeiten wir zusammen">
+<?php foreach ($k['process'] as $i => $st): ?>
+      <li><span class="steps4__no"><?= sprintf('%02d', $i + 1) ?></span><b><?= e($st['n']) ?></b><p><?= e($st['t']) ?></p></li>
+<?php endforeach; ?>
+    </ol>
+<?php $f = $k['faq']; ?>
+    <div class="ask reveal" data-ask>
+      <div class="ask__head">
+        <h3 class="h3"><?= e($f['title']) ?></h3>
+        <div class="ask__modes" role="group" aria-label="Ich bin">
+          <button type="button" aria-pressed="true" data-ask-mode="k">Ich suche Unterstützung</button>
+          <button type="button" aria-pressed="false" data-ask-mode="h">Ich rekrutiere</button>
+        </div>
+      </div>
+<?php foreach (['k', 'h'] as $m): ?>
+      <dl class="ask__list" data-ask-list="<?= $m ?>"<?= $m === 'h' ? ' hidden' : '' ?>>
+<?php foreach ($f[$m] as $qi => $qa): ?>
+        <div class="ask__item">
+          <dt><button type="button" aria-expanded="<?= $qi === 0 ? 'true' : 'false' ?>" aria-controls="ask-<?= $m . $qi ?>" data-ask-q><?= e($qa['q']) ?><span aria-hidden="true">+</span></button></dt>
+          <dd id="ask-<?= $m . $qi ?>"<?= $qi === 0 ? '' : ' hidden' ?>><?= e($qa['a']) ?> <small>Quelle: <?= e($qa['s']) ?></small></dd>
+        </div>
+<?php endforeach; ?>
+      </dl>
+<?php endforeach; ?>
+      <p class="note"><?= e($f['note']) ?></p>
+    </div>
     <div class="grid kontakt__grid">
-      <form class="form reveal" method="post" action="#kontakt" data-form data-live="<?= $live ? '1' : '0' ?>" novalidate>
+      <form class="form reveal" id="kontakt-form" method="post" action="#kontakt" data-form data-live="<?= $live ? '1' : '0' ?>" novalidate>
         <fieldset class="toggle">
           <legend class="visually-hidden">Anliegen</legend>
 <?php $first = true; foreach ($k['modes'] as $val => $label): ?>

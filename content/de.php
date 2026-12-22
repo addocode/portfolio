@@ -19,7 +19,7 @@ return [
         ['id' => 'profil',      'label' => 'Profil'],
         ['id' => 'kompetenzen', 'label' => 'Kompetenzen'],
         ['id' => 'projekte',    'label' => 'Projekte'],
-        ['id' => 'ueber-mich',  'label' => 'Über mich'],
+        ['id' => 'ueber-mich',  'label' => 'Werdegang'],
         ['id' => 'kontakt',     'label' => 'Kontakt'],
     ],
 
@@ -72,6 +72,21 @@ return [
             ['no' => '06', 'title' => 'Records Management',            'text' => 'Informationen strukturieren, ablegen und auffindbar machen. Ordnung als Grundlage für jede Digitalisierung.', 'image' => null],
         ],
         'process' => ['Verstehen', 'Konzept', 'Umsetzung', 'Betrieb'],
+        // Kompetenz-Relief (Idee 2): Höhe = Belegstand, nicht Selbsteinschätzung. Werte sind eine
+        // vorläufige Schätzung und werden durch den Kompetenzatlas (SA-03) ersetzt.
+        'relief' => [
+            'title' => 'Kompetenz-Relief',
+            'lead'  => 'Jede Kompetenz ist ein Gipfel. Je mehr belegte Arbeit dahintersteht, desto höher der Berg. Wähle einen Gipfel.',
+            'note'  => 'Höhen sind eine vorläufige Schätzung des Belegstands, keine Selbsteinschätzung.',
+            'peaks' => [
+                ['n' => 'Digital Business',     'x' => 190,  'y' => 330, 'h' => 6, 'komp' => 0, 'skills' => ['Prozessanalyse', 'Digitalisierung', 'Power Automate'], 'ev' => ['Prozessautomatisierung (Demo folgt)']],
+                ['n' => 'KI-Orchestrierung',    'x' => 760,  'y' => 160, 'h' => 9, 'komp' => 1, 'skills' => ['Claude', 'ChatGPT', 'Higgsfield', 'Prompting', 'Qualitätsprüfung'], 'ev' => ['Power Site', 'CoT App', 'Us But Cats']],
+                ['n' => 'Web & Produkte',       'x' => 500,  'y' => 300, 'h' => 8, 'komp' => 2, 'skills' => ['Webdesign', 'HTML/CSS/JS', 'E-Commerce', 'GitHub-Deploy'], 'ev' => ['eierMeier Webshop', 'CoT App', 'dolinsky.ch']],
+                ['n' => 'Design & Print',       'x' => 260,  'y' => 150, 'h' => 8, 'komp' => 3, 'skills' => ['Layout', 'Typografie', 'Plakat', 'Flyer', 'Visitenkarten'], 'ev' => ['eierMeier', 'FORS']],
+                ['n' => 'Live & Video',         'x' => 640,  'y' => 420, 'h' => 5, 'komp' => 4, 'skills' => ['Livestream', 'Aufzeichnung', 'Schnitt'], 'ev' => ['Anlässe (Bilder folgen)']],
+                ['n' => 'Records Management',   'x' => 1000, 'y' => 340, 'h' => 6, 'komp' => 5, 'skills' => ['GEVER', 'Ablagestrukturen', 'Inventur'], 'ev' => ['BSM (anonymisiert)']],
+            ],
+        ],
     ],
 
     'projekte' => [
@@ -84,6 +99,24 @@ return [
                 'claim'  => 'Von der Excel-Vision zur Webapplikation.',
                 'text'   => 'Was als persönliche Excel-Tabelle für Reisen und Finanzen begann, ist heute eine eigene Webapplikation. Ich verantworte Konzept, Gestaltung, Umsetzung und Qualitätssicherung. Status: Alpha, Beta geplant.',
                 'steps'  => ['Excel-Vision', 'Konzept', 'Web-App', 'Alpha'],
+                'story'  => [
+                    ['tag' => 'Ausgangslage', 'title' => 'Eine Vision in Excel', 'text' => 'Alles beginnt als Tabelle: Spalten, Formeln, eigene Logik. Für eine Person funktioniert das, als Produkt nicht.'],
+                    ['tag' => 'Konzeption',   'title' => 'Struktur statt Zellen', 'text' => 'Aus Zeilen werden Bereiche: Navigation, Übersicht, Detailkarten. Wireframes klären, was wirklich gebraucht wird.'],
+                    ['tag' => 'Umsetzung',    'title' => 'Eine App, die man gern öffnet', 'text' => 'Das Interface bekommt Typografie, Farbe und klare Zustände. Gebaut mit KI-Unterstützung, Rolle und Anteil offen ausgewiesen.'],
+                    ['tag' => 'Status',       'title' => 'Alpha, Beta folgt', 'text' => 'Ehrlicher Stand: Alpha im Test, Beta geplant. Kein fertiges Release behauptet.'],
+                ],
+                // Explosionsansicht (Ideen-Backlog 02): Module vorläufig benannt, Demo-Daten.
+                'explode' => [
+                    'title' => 'Die App in Einzelteilen',
+                    'lead'  => 'Zieh den Regler: Die App löst sich in ihre Module auf. Wähle ein Modul für ein Beispiel.',
+                    'modules' => [
+                        ['id' => 'reisen',  'n' => 'Reiseübersicht', 'd' => 'Alle Reisen mit Status und Budget auf einen Blick.', 'demo' => ['Lissabon · Januar', 'Budget 84 % verplant', '3 Buchungen offen']],
+                        ['id' => 'buchung', 'n' => 'Buchungen',      'd' => 'Flüge, Bahn und Hotels als einzelne Einträge mit Belegen.', 'demo' => ['ZRH – LIS · Flug', 'Lissabon · Hotel', 'LIS – OPO · Bahn']],
+                        ['id' => 'wallet',  'n' => 'Wallet',         'd' => 'Geld und Punkte zusammen: So sieht man, was eine Reise wirklich kostet.', 'demo' => ['Flug ZRH – LIS', 'CHF 214.50 bar', '+ 12 000 Punkte eingelöst', 'erscheint in der Reiseübersicht unter «Lissabon»']],
+                        ['id' => 'stats',   'n' => 'Statistik',      'd' => 'Auswertungen über Reisen, Kategorien und Ausgaben.', 'demo' => ['Flug 45 %', 'Hotel 38 %', 'Bahn 17 %']],
+                    ],
+                    'note' => 'Demo-Daten, Modulnamen vorläufig',
+                ],
             ],
             [
                 'id'     => 'powersite',
@@ -112,6 +145,18 @@ return [
             ['title' => 'Zuverlässig',      'text' => 'Ich halte Absprachen ein und übernehme Verantwortung bis zum Resultat.'],
             ['title' => 'Qualitätsorientiert','text' => 'Ich lege Wert auf durchdachte Lösungen und saubere Umsetzung.'],
         ],
+        'diorama' => [
+            'title' => 'Werdegang als Bahnlinie',
+            'lead'  => 'Stationen statt CV-Tabelle. Der Zug fährt mit, während du scrollst. Wähle eine Station, die Kamera fährt näher heran.',
+            'stations' => [
+                ['id' => 'ausbildung', 'obj' => 'schule',  'n' => 'Mediamatiker EFZ mit BM', 'short' => 'Mediamatiker EFZ',  'when' => 'Jahr folgt', 'ph' => true,  'task' => 'Ausbildung in Gestaltung, Technik, Marketing und Organisation.', 'own' => 'Details zu Schule und Abschluss folgen nach Prüfung.', 'proof' => 'Mein erstes Portfolio «AboutMe» (folgt)'],
+                ['id' => 'fors',       'obj' => 'plakat',  'n' => 'FORS / Kunz Kunath AG', 'short' => 'FORS', 'when' => 'Jahr folgt', 'ph' => true,  'task' => 'Mediamatik und Marketing inhouse.', 'own' => 'Plakate, Website und Werbemittel gestaltet.', 'proof' => 'FORS Plakat und Website', 'img' => 'fors-board'],
+                ['id' => 'kunden',     'obj' => 'stand',   'n' => 'Kundenprojekte',           'when' => 'Jahr folgt', 'ph' => true,  'task' => 'Gestaltung und Web für Kunden, allen voran Eier Meier.', 'own' => 'Webshop, Flyer und Visitenkarten aus einer Hand.', 'proof' => 'eierMeier Webshop', 'img' => 'eiermeier-webshop'],
+                ['id' => 'bsm',        'obj' => 'pult',    'n' => 'BSM Kanton Bern',          'when' => 'seit 10/2026', 'ph' => false, 'task' => 'Records Manager: Informationen strukturieren und auffindbar machen. Dazu Livestream-Regie und Aufnahmen.', 'own' => 'Beispiele nur anonymisiert, Freigabe folgt.', 'proof' => 'Anonymisierte Demo folgt'],
+                ['id' => 'ki',         'obj' => 'hut',     'n' => 'AI Business Specialist', 'when' => 'laufend', 'ph' => false, 'task' => 'Weiterbildung zu KI in Geschäftsprozessen.', 'own' => 'Gelerntes fliesst direkt in die Power Site ein.', 'proof' => 'Power Site (DEV · TEST · PROD)'],
+                ['id' => 'site',       'obj' => 'site',    'n' => 'Power Site dolinsky.ch', 'short' => 'dolinsky.ch', 'when' => 'jetzt', 'ph' => false, 'task' => 'Die eigene Website als Systems-Engineering-Projekt.', 'own' => 'Product Owner, mehrere KI-Systeme mit klaren Rollen.', 'proof' => 'Du bist gerade hier'],
+            ],
+        ],
         'line' => [
             ['when' => 'Jahr folgt',  'what' => 'Mediamatiker EFZ mit Berufsmaturität', 'placeholder' => true],
             ['when' => 'Jahr folgt',  'what' => 'Mediamatik und Marketing, FORS',       'placeholder' => true],
@@ -127,5 +172,29 @@ return [
         'place'  => 'Bern, Schweiz',
         'linkedin' => 'https://ch.linkedin.com/in/adam-dolinsky',
         'status' => 'Offen für Projekte und Gespräche.',
+        'paths'  => [
+            ['mode' => 'projekt', 'title' => 'Sie haben ein Projekt', 'text' => 'Gestaltung, Web, Content und KI-gestützte Abläufe, von der Idee bis zum Betrieb.', 'cta' => 'Projekt anfragen'],
+            ['mode' => 'stelle',  'title' => 'Sie suchen ein Profil fürs Team', 'text' => 'Mediamatik, Records Management und KI-Weiterbildung in einer Person.', 'cta' => 'Gespräch vereinbaren'],
+        ],
+        'process' => [
+            ['n' => 'Verstehen', 't' => 'Ein Gespräch über Ziel, Rahmen und Budget. Danach eine ehrliche Einschätzung.'],
+            ['n' => 'Konzept',   't' => 'Ein klarer Vorschlag mit Varianten, Aufwand und Entscheiden, die Sie treffen.'],
+            ['n' => 'Umsetzung', 't' => 'Sichtbare Zwischenstände auf einer geschützten Testumgebung, wie diese hier.'],
+            ['n' => 'Betrieb',   't' => 'Übergabe mit Dokumentation. Auf Wunsch Pflege und Weiterentwicklung.'],
+        ],
+        'faq' => [
+            'title' => 'Kurz gefragt',
+            'note'  => 'Vorformulierte Antworten aus dieser Website. Ein echter Assistent ist für später geplant.',
+            'k' => [
+                ['q' => 'Was können Sie für mein Unternehmen tun?', 'a' => 'Gestaltung, Web und Content aus einer Hand, ergänzt durch KI-gestützte Abläufe. Zum Beispiel Print und Webshop für Eier Meier.', 's' => 'Projekte'],
+                ['q' => 'Arbeiten Sie mit KI?', 'a' => 'Ja, offen und nachvollziehbar. Bei jedem Projekt steht, welche Werkzeuge mitgearbeitet haben und was meine Rolle war.', 's' => 'Profil'],
+                ['q' => 'Wie schnell kann ein Projekt starten?', 'a' => 'Das hängt vom Umfang ab. Schreiben Sie kurz, dann gibt es eine ehrliche Einschätzung statt eines Versprechens.', 's' => 'Kontakt'],
+            ],
+            'h' => [
+                ['q' => 'Was machen Sie aktuell?', 'a' => 'Seit Oktober 2026 Records Manager beim BSM des Kantons Bern. Dazu die Weiterbildung zum AI Business Specialist.', 's' => 'Werdegang'],
+                ['q' => 'Welche Ausbildung haben Sie?', 'a' => 'Mediamatiker EFZ mit Berufsmaturität. Schule und Jahr ergänze ich nach Prüfung.', 's' => 'Werdegang'],
+                ['q' => 'Was unterscheidet Sie?', 'a' => 'Die Kombination aus Gestaltung, Technik und Informationsmanagement. Records Management ist in Design-Profilen selten.', 's' => 'Kompetenz-Relief'],
+            ],
+        ],
     ],
 ];
