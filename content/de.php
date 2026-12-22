@@ -58,6 +58,17 @@ return [
                 ['label' => 'GitHub',        'role' => 'Versionen, Deployment'],
                 ['label' => 'Power Automate','role' => 'Prozesse'],
             ],
+            // Beispielablauf für diese Website, schematisch. 'n' = Index in nodes, -1 = Zentrum.
+            'run_note' => 'Beispielablauf einer Änderung an dieser Website, schematisch',
+            'run' => [
+                ['n' => -1, 'who' => 'Adam',            'do' => 'Auftrag mit Ziel, Rahmen und Grenzen'],
+                ['n' => 1,  'who' => 'ChatGPT / Codex', 'do' => 'Anforderungen schärfen und prüfen'],
+                ['n' => 0,  'who' => 'Claude',          'do' => 'Code und Texte umsetzen'],
+                ['n' => 3,  'who' => 'Higgsfield',      'do' => 'Bild und Film erzeugen'],
+                ['n' => 2,  'who' => 'Gemini',          'do' => 'Zweitmeinung einholen'],
+                ['n' => 4,  'who' => 'GitHub',          'do' => 'Version sichern, auf TEST ausliefern'],
+                ['n' => -1, 'who' => 'Adam',            'do' => 'Prüfen und freigeben'],
+            ],
         ],
     ],
 
@@ -116,6 +127,14 @@ return [
                         ['id' => 'stats',   'n' => 'Statistik',      'd' => 'Auswertungen über Reisen, Kategorien und Ausgaben.', 'demo' => ['Flug 45 %', 'Hotel 38 %', 'Bahn 17 %']],
                     ],
                     'note' => 'Demo-Daten, Modulnamen vorläufig',
+                    // Ebenen der Explosionsansicht: vom Ursprung (unten) bis zum Gerät (oben). Nur Belegtes.
+                    'layers' => [
+                        ['id' => 'idee',    'tag' => '01 Ursprung',  't' => 'Persönliche Excel-Tabelle für Reisen und Finanzen'],
+                        ['id' => 'konzept', 'tag' => '02 Konzept',   't' => 'Bereiche statt Zellen, geklärt mit Wireframes'],
+                        ['id' => 'module',  'tag' => '03 Module',    't' => 'Reiseübersicht, Buchungen, Wallet, Statistik'],
+                        ['id' => 'ui',      'tag' => '04 Interface', 't' => 'Typografie, Farbe und klare Zustände'],
+                        ['id' => 'geraet',  'tag' => '05 Web-App',   't' => 'Alpha im Test, Beta geplant'],
+                    ],
                 ],
             ],
             [

@@ -1,21 +1,35 @@
 <?php /** @var array $c */ $u = $c['ueber']; ?>
 <section class="section ueber" id="ueber-mich" data-section="05" aria-labelledby="ueber-title">
   <div class="wrap">
-   <div class="snap-panel" data-slide>
+   <div class="snap-panel" data-slide data-pin="90" data-pin-name="ueber" data-ueber>
     <header class="section__head">
       <span class="section__no">05</span>
       <h2 class="section__title" id="ueber-title"><?= e($u['title']) ?></h2>
     </header>
     <div class="snap-body">
     <div class="grid ueber__grid">
-      <div class="portrait reveal" role="img" aria-label="Platzhalter für Portrait">
-        <span class="portrait__label">Portrait folgt</span>
-      </div>
+      <figure class="idcard reveal" aria-label="Gestaltung, Technik und Organisation treffen sich beim Nutzen">
+        <svg class="idcard__venn" viewBox="0 0 400 400" aria-hidden="true">
+          <g class="idcard__c idcard__c--a"><circle cx="200" cy="200" r="104"/><text x="200" y="200" text-anchor="middle">Gestaltung</text></g>
+          <g class="idcard__c idcard__c--b"><circle cx="200" cy="200" r="104"/><text x="200" y="200" text-anchor="middle">Technik</text></g>
+          <g class="idcard__c idcard__c--c"><circle cx="200" cy="200" r="104"/><text x="200" y="200" text-anchor="middle">Organisation</text></g>
+          <g class="idcard__core"><circle cx="200" cy="206" r="30"/><text x="200" y="211" text-anchor="middle">Nutzen</text></g>
+        </svg>
+        <figcaption class="idcard__meta">
+          <span>Bern</span><span>46.95° N · 7.45° E</span><span>Ortszeit <b data-bern-time>–</b></span>
+        </figcaption>
+        <span class="idcard__ph">Portrait folgt</span>
+      </figure>
       <div class="ueber__text">
-        <p class="statement statement--sm reveal"><?= e($u['lead']) ?></p>
+<?php
+  $words = preg_split('/\s+/u', trim($u['lead']));
+  $hot = ['Gestaltung,', 'Technik', 'Organisation', 'Nutzen'];
+?>
+        <p class="statement statement--sm ueber__lead" style="--n:<?= count($words) ?>"><?php foreach ($words as $wi => $w): ?><span class="ww<?= in_array($w, $hot, true) || in_array(rtrim($w, '.,'), ['Gestaltung', 'Technik', 'Organisation', 'Nutzen'], true) ? ' ww--hot' : '' ?>" style="--i:<?= $wi ?>"><?= e($w) ?></span> <?php endforeach; ?></p>
         <div class="values">
-<?php foreach ($u['values'] as $v): ?>
-          <div class="values__item reveal">
+<?php foreach ($u['values'] as $vi => $v): ?>
+          <div class="values__item" style="--v:<?= $vi ?>">
+            <span class="values__no"><?= sprintf('%02d', $vi + 1) ?></span>
             <h3 class="h4"><?= e($v['title']) ?></h3>
             <p><?= e($v['text']) ?></p>
           </div>
