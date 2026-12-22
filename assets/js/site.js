@@ -53,7 +53,8 @@
       if (on && !box.classList.contains('slide')) {
         var wrap = document.createElement('div'); wrap.className = 'slide';
         box.insertBefore(wrap, el); wrap.appendChild(el);
-        var run = el.getAttribute('data-pin');
+        // Jeder Bereich hält kurz an (Haltestrecke 55vh); Bereiche mit Ablauf haben ihren eigenen Weg.
+        var run = el.getAttribute('data-pin') || '55';
         if (run) {
           var pin = document.createElement('div'); pin.className = 'pin';
           pin.setAttribute('data-pin-name', el.getAttribute('data-pin-name') || '');
@@ -114,7 +115,7 @@
   };
   var lastY = window.scrollY, lastDir = 0, idle = null, gliding = false;
   var settle = function () {
-    if (!doc.classList.contains('slides') || reduceMotion.matches) return;
+    if (!doc.classList.contains('slides')) return;
     if (gliding) { gliding = false; return; }
     var y = window.scrollY, best = null, bd = 1e9, lim = window.innerHeight * .22;
     anchors().forEach(function (a) {
@@ -123,7 +124,7 @@
       if (lastDir && d * lastDir < 0 && Math.abs(d) > lim * .35) return; // nicht weit gegen die Richtung zurückziehen
       if (Math.abs(d) < bd) { bd = Math.abs(d); best = a; }
     });
-    if (best !== null) { gliding = true; window.scrollTo({ top: best, behavior: 'smooth' }); }
+    if (best !== null) { gliding = true; window.scrollTo({ top: best, behavior: reduceMotion.matches || lite ? 'auto' : 'smooth' }); }
   };
   window.addEventListener('scroll', function () {
     var y = window.scrollY; if (y !== lastY) { lastDir = y > lastY ? 1 : -1; lastY = y; }
