@@ -6,7 +6,7 @@ $textBlock = function (bool $copy) use ($h): void { ?>
 <?php if ($copy): ?>
         <p class="hero__name"><span><?= e($h['first']) ?></span> <span><?= e($h['last']) ?></span></p>
 <?php else: ?>
-        <h1 class="hero__name" data-name><span><?= e($h['first']) ?></span> <span><?= e($h['last']) ?></span><canvas class="hero__fill" data-name-fill aria-hidden="true"></canvas></h1>
+        <h1 class="hero__name" data-name><span><?= e($h['first']) ?></span> <span><?= e($h['last']) ?></span></h1>
 <?php endif; ?>
         <div class="hero__sub">
         <p class="hero__role"><?= e($h['role']) ?> <small><?= e($h['role_note']) ?></small></p>
