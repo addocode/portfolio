@@ -1,0 +1,58 @@
+/* Variante 8: Folienwechsel mit Widerstand und Übergängen */
+html.deck { scroll-behavior: auto !important; }
+html.deck body { overscroll-behavior: none; }
+/* «Lass uns reden»: dunkel, Rot nur als Akzent */
+[data-accent="red"] .accent-dot { color: #D52B1E; }
+[data-accent="red"] .weiche__item:first-child .btn { background: #D52B1E; border-color: #D52B1E; color: #fff; }
+[data-accent="red"] .weiche { border-color: rgba(255,255,255,.16); }
+[data-accent="red"] .weiche__item { background: rgba(255,255,255,.03); }
+
+/* Anzeige unten in der Mitte */
+.deckmeter { --p: 0; position: fixed; left: 50%; bottom: 22px; z-index: 60; width: 44px; height: 44px; margin-left: -22px; opacity: 0; transform: translateY(8px) scale(.9); transition: opacity .2s, transform .25s; pointer-events: none; }
+.deckmeter.is-on { opacity: 1; transform: none; }
+.deckmeter svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.deckmeter__bg { fill: rgba(18,22,26,.78); stroke: rgba(255,255,255,.18); stroke-width: 3; }
+.deckmeter__fg { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 113.1; stroke-dashoffset: calc(113.1 * (1 - var(--p))); }
+.deckmeter__arrow { position: absolute; left: 50%; top: 50%; width: 9px; height: 9px; margin: -7px 0 0 -4.5px; border-right: 2px solid #fff; border-bottom: 2px solid #fff; transform: rotate(45deg); }
+.deckmeter.is-up .deckmeter__arrow { margin-top: -2px; transform: rotate(-135deg); }
+.deckmeter__label { position: absolute; top: 50%; left: 54px; transform: translateY(-50%); font: 600 12px var(--font); color: var(--c-ink); background: var(--c-paper); border: 1px solid var(--c-line); padding: 2px 8px; border-radius: 99px; white-space: nowrap; }
+.deckmeter__label:empty { display: none; }
+
+/* Übergangsfläche unter der Kopfzeile */
+.deckfx { --fx-col: #F4F7F9; position: fixed; left: 0; right: 0; top: var(--header-h, 72px); bottom: 0; z-index: 55; pointer-events: none; visibility: hidden; display: grid; grid-template-columns: repeat(6, 1fr); }
+.deckfx[class*="is-"] { visibility: visible; }
+.deckfx i { display: block; background: var(--fx-col); }
+/* Vorhang: eine Fläche fährt von unten ein und oben wieder hinaus */
+.deckfx.is-curtain i { transform: translateY(101%); transition: transform .38s cubic-bezier(.7,0,.3,1); }
+.deckfx.is-curtain.is-up i { transform: translateY(-101%); }
+.deckfx.is-curtain.is-cover i { transform: translateY(0); }
+.deckfx.is-curtain.is-reveal i { transform: translateY(-101%); transition-duration: .46s; }
+.deckfx.is-curtain.is-up.is-reveal i { transform: translateY(101%); }
+/* Raster: sechs Spalten im Takt des Seitenrasters */
+.deckfx.is-bars i { transform: scaleY(0); transform-origin: bottom; transition: transform .3s cubic-bezier(.7,0,.3,1); }
+.deckfx.is-bars i:nth-child(2) { transition-delay: .03s; } .deckfx.is-bars i:nth-child(3) { transition-delay: .06s; }
+.deckfx.is-bars i:nth-child(4) { transition-delay: .09s; } .deckfx.is-bars i:nth-child(5) { transition-delay: .12s; } .deckfx.is-bars i:nth-child(6) { transition-delay: .15s; }
+.deckfx.is-bars.is-up i { transform-origin: top; }
+.deckfx.is-bars.is-cover i { transform: scaleY(1); }
+.deckfx.is-bars.is-reveal i { transform: scaleY(0); transform-origin: top; }
+.deckfx.is-bars.is-up.is-reveal i { transform-origin: bottom; }
+/* Blende: von links nach rechts über die ganze Breite */
+.deckfx.is-wipe { display: block; }
+.deckfx.is-wipe i { position: absolute; inset: 0; transform: translateX(-101%); transition: transform .38s cubic-bezier(.7,0,.3,1); }
+.deckfx.is-wipe i + i { display: none; }
+.deckfx.is-wipe.is-up i { transform: translateX(101%); }
+.deckfx.is-wipe.is-cover i { transform: translateX(0); }
+.deckfx.is-wipe.is-reveal i { transform: translateX(101%); transition-duration: .46s; }
+.deckfx.is-wipe.is-up.is-reveal i { transform: translateX(-101%); }
+/* Zoom: alte Folie weicht nach hinten, neue kommt aus der Tiefe */
+.slide.deck-out > *, .hero.deck-out > * { transition: transform .38s cubic-bezier(.7,0,.3,1), opacity .3s; transform: translateY(-4%) scale(.94); opacity: 0; }
+.slide.deck-out--up > * { transform: translateY(4%) scale(.94); }
+.slide.deck-in > * { transform: translateY(5%) scale(1.04); opacity: 0; }
+.slide.deck-in--up > * { transform: translateY(-5%) scale(1.04); }
+.slide.deck-in.deck-in-go > * { transition: transform .46s cubic-bezier(.2,.8,.2,1), opacity .4s; transform: none; opacity: 1; }
+/* Ruhig (reduzierte Bewegung): kurze Überblendung */
+.deckfx.is-fade { display: block; }
+.deckfx.is-fade i { position: absolute; inset: 0; opacity: 0; transition: opacity .16s linear; }
+.deckfx.is-fade i + i { display: none; }
+.deckfx.is-fade.is-cover i { opacity: 1; }
+.deckfx.is-fade.is-reveal i { opacity: 0; transition-duration: .2s; }

@@ -56,6 +56,13 @@ $ideen = [
         'quelle'=> 'Hauptvariante V0.5, gesichert vor Kontrastfolien, Abfahrtstafel, CoT-Demo und Billett',
         'text'  => '3D-Relief, Orchestrierung mit Ablauf, CoT-Morph, Handy-Explosionsansicht, Über mich mit Wort-Reveal, Bahnlinie mit roter Lok.',
     ],
+    [
+        'nr'    => 8,
+        'name'  => 'Folienwechsel mit Widerstand',
+        'datum' => '27.12.2026',
+        'quelle'=> 'Testvariante auf Basis V0.6, Hauptvariante unverändert',
+        'text'  => 'Innerhalb einer Folie frei scrollen, am Folienende längeres Scrollen mit Anzeige löst den Wechsel aus. Vier Übergänge im Wechsel (Vorhang, Raster, Zoom, Blende), Kontakt dunkel mit rotem Akzent.',
+    ],
 ];
 ?>
 <!doctype html>
