@@ -9,8 +9,8 @@
 declare(strict_types=1);
 
 const SITE_ROOT = __DIR__ . '/..';
-const SITE_VERSION = 'PS-PROT-001 · V0.8.1';
-const DEPLOY_MARK = 'Titelfolie ruhiger, Name ohne Schatten und Film · 27.12.2026';
+const SITE_VERSION = 'PS-PROT-001 · V0.9';
+const DEPLOY_MARK = 'Orchestrierung als neuronales Netz, Zug ruhiger · 27.12.2026';
 
 /**
  * Umgebung anhand des Hostnamens:

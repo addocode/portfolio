@@ -84,6 +84,13 @@ $ideen = [
         'quelle'=> 'Hauptvariante V0.7, gesichert vor A-Logo im Startfilm und 3D-Landschaft',
         'text'  => 'Startfilm randlos mit grossem Namen, Folienwechsel mit sichtbarem Inhalt, Bahnlinie hell und flach gezeichnet, nur CD-Farben.',
     ],
+    [
+        'nr'    => 12,
+        'name'  => 'Hauptvariante V0.8',
+        'datum' => '27.12.2026',
+        'quelle'=> 'Hauptvariante V0.8.1, gesichert vor dem neuronalen Netz',
+        'text'  => 'A-Logo im Startfilm, 3D-Landschaft mit Zug, Orchestrierung als Kreisdiagramm.',
+    ],
 ];
 ?>
 <!doctype html>
