@@ -27,7 +27,7 @@
       var s = clamp(top, 0, maxY), en = clamp(top + e.offsetHeight - slideH, s, maxY);
       if (e.classList.contains('site-footer')) { s = maxY; en = maxY; }
       var tone = e.querySelector('[data-tone]') || (e.matches('[data-tone]') ? e : null);
-      return { el: e, s: s, e: en, free: en - s > 4, tone: tone ? getComputedStyle(tone).getPropertyValue('--tone-bg').trim() : '' };
+      return { el: e, s: s, e: en, free: en - s > 4, tone: tone ? getComputedStyle(tone).getPropertyValue('--tone-fx').trim() : '' };
     });
     // Fuss mit der letzten Folie zusammenlegen, wenn er kaum Weg hat
     cur = findUnit(window.scrollY); setHead(cur);

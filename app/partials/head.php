@@ -9,8 +9,8 @@
 <?php if (!is_public_release()): ?>
   <meta name="robots" content="noindex, nofollow, noarchive">
 <?php endif; ?>
-  <meta name="theme-color" content="#F4F7F9">
-  <link rel="icon" href="/assets/img/brand/ad_logo.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#F4F8FC">
+  <link rel="icon" href="/assets/img/brand/ad_logo_ocean.svg" type="image/svg+xml">
   <link rel="preload" href="/assets/fonts/InterTight-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="<?= e(asset('assets/css/tokens.css')) ?>">
   <link rel="stylesheet" href="<?= e(asset('assets/css/site.css')) ?>">

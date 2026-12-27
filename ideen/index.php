@@ -91,6 +91,13 @@ $ideen = [
         'quelle'=> 'Hauptvariante V0.8.1, gesichert vor dem neuronalen Netz',
         'text'  => 'A-Logo im Startfilm, 3D-Landschaft mit Zug, Orchestrierung als Kreisdiagramm.',
     ],
+    [
+        'nr'    => 13,
+        'name'  => 'Hauptvariante V0.9',
+        'datum' => '27.12.2026',
+        'quelle'=> 'Hauptvariante V0.9, gesichert vor den neuen Logofarben',
+        'text'  => 'Neuronales Netz, ruhiger Zug, Farben noch Anthrazit und Gletscherblau.',
+    ],
 ];
 ?>
 <!doctype html>
@@ -103,20 +110,20 @@ $ideen = [
   <link rel="icon" href="/assets/img/brand/ad_logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="<?= e(asset('assets/css/tokens.css')) ?>">
   <style>
-    body { margin: 0; background: var(--c-ice, #F4F7F9); color: var(--c-ink, #1A1D21); font: 400 18px/1.5 "Inter Tight", system-ui, sans-serif; }
+    body { margin: 0; background: var(--c-ice, #F4F8FC); color: var(--c-ink, #142D54); font: 400 18px/1.5 "Inter Tight", system-ui, sans-serif; }
     main { max-width: 1100px; margin: 0 auto; padding: clamp(40px, 8vw, 120px) clamp(20px, 4vw, 48px); }
-    .eyebrow { text-transform: uppercase; letter-spacing: .28em; font-size: 12px; font-weight: 600; color: #1F77A6; margin: 0 0 12px; }
+    .eyebrow { text-transform: uppercase; letter-spacing: .28em; font-size: 12px; font-weight: 600; color: #0960D6; margin: 0 0 12px; }
     h1 { font-size: clamp(44px, 7vw, 104px); letter-spacing: -.04em; line-height: .95; margin: 0 0 20px; }
-    .lead { max-width: 52ch; margin: 0 0 48px; color: #4A525C; }
-    ol { list-style: none; margin: 0; padding: 0; border-top: 1px solid #1A1D21; }
-    li a { display: grid; grid-template-columns: 90px 1fr auto; gap: 24px; align-items: baseline; padding: 28px 0; border-bottom: 1px solid #C9D2DA; text-decoration: none; color: inherit; }
-    li a:hover h2 { color: #1F77A6; }
+    .lead { max-width: 52ch; margin: 0 0 48px; color: #3A4C6B; }
+    ol { list-style: none; margin: 0; padding: 0; border-top: 1px solid #142D54; }
+    li a { display: grid; grid-template-columns: 90px 1fr auto; gap: 24px; align-items: baseline; padding: 28px 0; border-bottom: 1px solid #C2D3E1; text-decoration: none; color: inherit; }
+    li a:hover h2 { color: #0960D6; }
     .nr { font-size: 44px; font-weight: 700; letter-spacing: -.03em; }
     h2 { margin: 0 0 4px; font-size: clamp(24px, 2.6vw, 36px); letter-spacing: -.02em; transition: color .2s; }
-    p.meta { margin: 0 0 8px; font-size: 14px; color: #6A737D; }
-    p.txt { margin: 0; color: #4A525C; }
-    .go { font-size: 14px; color: #1F77A6; white-space: nowrap; }
-    .main { display: inline-block; margin-top: 40px; color: #1F77A6; }
+    p.meta { margin: 0 0 8px; font-size: 14px; color: #566886; }
+    p.txt { margin: 0; color: #3A4C6B; }
+    .go { font-size: 14px; color: #0960D6; white-space: nowrap; }
+    .main { display: inline-block; margin-top: 40px; color: #0960D6; }
     @media (max-width: 640px) { li a { grid-template-columns: 56px 1fr; } .go { display: none; } .nr { font-size: 32px; } }
   </style>
 </head>

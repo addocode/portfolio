@@ -19,7 +19,7 @@
   var lite = function () { return doc.classList.contains('is-lite'); };
   var clamp = function (v, a, b) { return Math.min(b, Math.max(a, v)); };
   var rnd = function (s) { return function () { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; };
-  var GL = '95,184,226', W = 0, H = 0, dpr = 1, geo = null, MODELS = 3;
+  var GL = '64,176,245', TE = '40,214,214', LI = '125,214,77', W = 0, H = 0, dpr = 1, geo = null, MODELS = 3;
 
   /* ---- Geometrie ---- */
   var line = function (a, b) { return [a[0], a[1], b[0], b[1]]; };
@@ -117,12 +117,12 @@
       c.fillStyle = rgba(.055 * s); c.fill(); c.strokeStyle = rgba(.3 * s); c.lineWidth = 1; c.stroke();
       g.n[i].forEach(function (o) { c.globalAlpha = s * o.b; c.fillStyle = rgba(1); c.beginPath(); c.arc(o.p[0], o.p[1], (g.v ? 1.7 : clamp(W * .0029, 2.2, 3.8)) * o.d, 0, 7); c.fill(); }); c.globalAlpha = 1;
     });
-    g.skills.concat(g.nodes).forEach(function (p, i) { c.globalAlpha = on(i < g.skills.length ? 0 : .9); c.fillStyle = '#12161A'; c.strokeStyle = rgba(1); c.lineWidth = 1.6; c.beginPath(); c.arc(p[0], p[1], g.v ? 4 : 5.5, 0, 7); c.fill(); c.stroke(); }); c.globalAlpha = 1;
+    g.skills.concat(g.nodes).forEach(function (p, i) { c.globalAlpha = on(i < g.skills.length ? 0 : .9); c.fillStyle = '#142D54'; c.strokeStyle = rgba(1); c.lineWidth = 1.6; c.beginPath(); c.arc(p[0], p[1], g.v ? 4 : 5.5, 0, 7); c.fill(); c.stroke(); }); c.globalAlpha = 1;
   };
 
   /* ---- Signale ---- */
   var glow = function (col) { var s = document.createElement('canvas'); s.width = s.height = 48; var x = s.getContext('2d'), g = x.createRadialGradient(24, 24, 0, 24, 24, 24); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.16, 'rgba(' + col + ',.95)'); g.addColorStop(.4, 'rgba(' + col + ',.28)'); g.addColorStop(1, 'rgba(' + col + ',0)'); x.fillStyle = g; x.fillRect(0, 0, 48, 48); return s; };
-  var blue = glow('95,184,226'), white = glow('225,242,250');
+  var blue = glow(TE), lime = glow(LI);
   var dot = function (img, x, y, r, a) { if (a <= .01) return; lc.globalAlpha = Math.min(1, a); lc.drawImage(img, x - r, y - r, r * 2, r * 2); };
   // Ein Ablauf: Kanten mit Startzeit s und Dauer l (in Schichten), Neuronen leuchten beim Durchlauf auf
   var flowFor = function (sk, n, all) {
@@ -153,16 +153,16 @@
         if (t >= 1) { (o.w ? fat : rest).push(o.e); return; }
         // Spur hinter dem Signal
         var p = bez(o.e, t), z = bez(o.e, Math.max(0, t - .35));
-        if (o.e.length === 4) { c.globalAlpha = .75 * f.a; c.strokeStyle = rgba(1); c.lineWidth = 1.5; c.beginPath(); c.moveTo(z[0], z[1]); c.lineTo(p[0], p[1]); c.stroke(); }
+        if (o.e.length === 4) { c.globalAlpha = .75 * f.a; c.strokeStyle = 'rgba(' + TE + ',1)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(z[0], z[1]); c.lineTo(p[0], p[1]); c.stroke(); }
         for (var i = 0; i < (o.many || (o.e.length > 4 ? 3 : 1)); i++) { var tt = t - i * .07; if (tt > 0) { p = bez(o.e, tt); dot(blue, p[0], p[1], (g.v ? 6 : 9) - i * 2, f.a * (1 - i * .25)); } }
       });
-      [[rest, f.thin ? .16 : .34, 1], [fat, .75, 1.8]].forEach(function (b) { if (!b[0].length) return; c.globalAlpha = b[1] * f.a; c.strokeStyle = rgba(1); c.lineWidth = b[2]; c.beginPath(); b[0].forEach(function (e) { trace(c, e); }); c.stroke(); });
+      [[rest, f.thin ? .16 : .34, 1], [fat, .75, 1.8]].forEach(function (b) { if (!b[0].length) return; c.globalAlpha = b[1] * f.a; c.strokeStyle = 'rgba(' + TE + ',1)'; c.lineWidth = b[2]; c.beginPath(); b[0].forEach(function (e) { trace(c, e); }); c.stroke(); });
       f.hot.forEach(function (o) { var t = w - o.s; if (t < 0) return; var pop = still ? 0 : Math.max(0, 1 - t / 1.4); dot(blue, o.p[0], o.p[1], ((g.v ? 5 : 8) + pop * 7) * o.d, f.a * (.62 + .38 * pop)); });
       if (still) return;
       // Rücklauf: Ergebnisse kommen zu Adam zurück
-      if (wb > 0) f.back.forEach(function (o) { var t = (wb - Math.max(0, o.s)) / o.l; for (var i = 0; i < (o.many || 1); i++) { var tt = t - i * .09; if (tt > 0 && tt < 1) { var p = bez(o.e, tt); dot(white, p[0], p[1], (g.v ? 5 : 8) - i, f.a); } } });
+      if (wb > 0) f.back.forEach(function (o) { var t = (wb - Math.max(0, o.s)) / o.l; for (var i = 0; i < (o.many || 1); i++) { var tt = t - i * .09; if (tt > 0 && tt < 1) { var p = bez(o.e, tt); dot(lime, p[0], p[1], (g.v ? 5 : 8) - i, f.a); } } });
       // Adam antwortet mit einem Ring, wenn Signale ankommen
-      [w - 1, wb - backLen].forEach(function (t) { if (t > 0 && t < 1.8 && (f.back.length || t === w - 1)) { t /= 1.8; c.globalAlpha = (1 - t) * .7 * f.a; c.strokeStyle = '#fff'; c.lineWidth = 1.5; c.beginPath(); c.arc(g.adam[0], g.adam[1], g.R * (1 + t * .75), 0, 7); c.stroke(); } });
+      [w - 1, wb - backLen].forEach(function (t) { if (t > 0 && t < 1.8 && (f.back.length || t === w - 1)) { t /= 1.8; c.globalAlpha = (1 - t) * .7 * f.a; c.strokeStyle = 'rgb(' + (t === w - 1 ? TE : LI) + ')'; c.lineWidth = 1.5; c.beginPath(); c.arc(g.adam[0], g.adam[1], g.R * (1 + t * .75), 0, 7); c.stroke(); } });
       if (w > f.end + HOLD + (f.back.length ? backLen / 1.35 + 1.6 : 1.4)) f.t = f.back.length ? .35 : 0; // Ablauf wiederholt sich
     });
     c.globalAlpha = 1;

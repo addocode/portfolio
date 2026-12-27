@@ -8,12 +8,12 @@ $server = ['css' => (string) @filemtime(SITE_ROOT . '/' . $css), 'js' => (string
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
 <title>Diagnose · dolinsky.ch TEST</title>
 <style>
-body{margin:0;font:16px/1.45 system-ui,sans-serif;background:#F4F7F9;color:#1A1D21}main{max-width:860px;margin:0 auto;padding:32px 20px}
-h1{font-size:34px;letter-spacing:-.02em;margin:0 0 6px}p.l{color:#4A525C;margin:0 0 20px}
-table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #C9D2DA}td{padding:8px 12px;border-bottom:1px solid #E3E8EC;vertical-align:top}td:first-child{width:38%;color:#4A525C}
+body{margin:0;font:16px/1.45 system-ui,sans-serif;background:#F4F8FC;color:#142D54}main{max-width:860px;margin:0 auto;padding:32px 20px}
+h1{font-size:34px;letter-spacing:-.02em;margin:0 0 6px}p.l{color:#3A4C6B;margin:0 0 20px}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #C2D3E1}td{padding:8px 12px;border-bottom:1px solid #DFE8F0;vertical-align:top}td:first-child{width:38%;color:#3A4C6B}
 .ok{color:#1d7a3e;font-weight:700}.bad{color:#b3261e;font-weight:700}.warn{color:#9a6700;font-weight:700}
-#bar{height:40px;margin:18px 0 6px;background:#fff;border:1px solid #C9D2DA;position:relative;overflow:hidden}#bar i{position:absolute;left:0;top:8px;width:24px;height:24px;background:#2A7FB0;will-change:transform}
-button{font:inherit;font-weight:700;padding:10px 16px;border:0;background:#1A1D21;color:#fff;cursor:pointer;margin-top:14px}
+#bar{height:40px;margin:18px 0 6px;background:#fff;border:1px solid #C2D3E1;position:relative;overflow:hidden}#bar i{position:absolute;left:0;top:8px;width:24px;height:24px;background:#0960D6;will-change:transform}
+button{font:inherit;font-weight:700;padding:10px 16px;border:0;background:#142D54;color:#fff;cursor:pointer;margin-top:14px}
 </style></head><body><main>
 <h1>Diagnose</h1>
 <p class="l">Bitte diese Seite in dem Browser öffnen, in dem es hakt, rund 5 Sekunden warten und einen Screenshot schicken.</p>
