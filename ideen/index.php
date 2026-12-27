@@ -63,6 +63,13 @@ $ideen = [
         'quelle'=> 'Testvariante auf Basis V0.6, Hauptvariante unverändert',
         'text'  => 'Innerhalb einer Folie frei scrollen, am Folienende längeres Scrollen mit Anzeige löst den Wechsel aus. Vier Übergänge im Wechsel (Vorhang, Raster, Zoom, Blende), Kontakt dunkel mit rotem Akzent.',
     ],
+    [
+        'nr'    => 9,
+        'name'  => 'Folienwechsel mit sichtbarem Inhalt',
+        'datum' => '27.12.2026',
+        'quelle'=> 'Weiterentwicklung von Idee 8, Hauptvariante unverändert',
+        'text'  => 'Beide Folien bleiben im Wechsel sichtbar und folgen schon beim Ziehen der Bewegung. Überdecken, Kamera und Freilegen im Wechsel, zur Bahnlinie eine seitliche Fahrt.',
+    ],
 ];
 ?>
 <!doctype html>
