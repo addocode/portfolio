@@ -595,54 +595,6 @@ body.on-film .brand img { filter: brightness(0) invert(1); }
 .diorama { margin-top: var(--space-section); border-top: var(--hair); padding-top: var(--space-4); }
 .diorama__head { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--col-gap); align-items: end; margin-bottom: var(--space-3); }
 .diorama__head p { font-size: var(--fs-l); line-height: 1.4; max-width: 44ch; }
-.diorama__stage { position: relative; background: var(--c-paper); border: var(--hair); overflow: hidden; }
-.diorama__svg { display: block; width: 100%; height: auto; }
-.dio-mtn--far { fill: #E6EEF3; }
-.dio-mtn--near { fill: #D3E2EB; }
-.dio-snow { fill: #fff; }
-.dio-ground { fill: #EEF3F6; }
-.dio-rail { stroke: var(--c-ink); stroke-width: 3; }
-.dio-sleepers { stroke: var(--c-muted); stroke-width: 18; stroke-dasharray: 3 19; opacity: .45; }
-.dio-st { cursor: pointer; }
-.dio-st .dio-obj { transition: transform .5s var(--ease); transform-box: fill-box; transform-origin: bottom center; }
-.dio-st:hover .dio-obj, .dio-st.is-on .dio-obj { transform: translateY(-6px); }
-.dio-dot { fill: var(--c-ice); stroke: var(--c-ink); stroke-width: 4; }
-.dio-st.is-now .dio-dot { stroke: var(--c-glacier-strong); }
-.dio-st.is-on .dio-dot { fill: var(--c-glacier); }
-.dio-name { font: 700 17px var(--font); fill: var(--c-ink); letter-spacing: -.01em; }
-.dio-when { font: 500 14px var(--font); fill: var(--c-glacier-strong); }
-.dio-when.is-ph { fill: var(--c-muted); font-style: italic; }
-.o-wall { fill: #fff; stroke: var(--c-ink); stroke-width: 2; }
-.o-roof, .o-stripe { fill: none; stroke: var(--c-ink); stroke-width: 3; stroke-linejoin: round; }
-.o-dark { fill: var(--c-ink); }
-.o-win { fill: var(--c-glacier-soft); stroke: var(--c-ink); stroke-width: 1.5; }
-.o-flag { fill: var(--c-glacier-strong); stroke: var(--c-ink); stroke-width: 1.5; }
-.o-red { fill: var(--c-glacier-strong); }
-.o-red-c { fill: var(--c-glacier-strong); }
-.o-line { fill: var(--c-muted); }
-.o-awning { fill: var(--c-glacier); stroke: var(--c-ink); stroke-width: 2; }
-.o-egg { fill: #FFFFFF; stroke: var(--c-ink); stroke-width: 1.5; }
-.o-fader-track { stroke: #6B7685; stroke-width: 2; }
-.o-fader { fill: var(--c-glacier); }
-.o-screen { fill: #0D1116; stroke: var(--c-ink); stroke-width: 2; }
-.o-box { fill: #DDEEF6; stroke: var(--c-ink); stroke-width: 1.5; }
-.o-tassel { stroke: var(--c-glacier-strong); stroke-width: 2; }
-.o-spark { fill: var(--c-glacier); }
-.o-txt { font: 700 13px var(--font); fill: var(--c-ink); }
-.o-glacier { fill: var(--c-glacier); }
-.diorama__world { position: relative; transform-origin: 0 0; transition: transform 1s var(--ease); }
-.dio-train { position: absolute; left: 0; top: calc((284 - 120) / 320 * 100%); width: calc(330 / 1200 * 100%); height: auto; overflow: visible; will-change: transform; transform: translate3d(-30%, 0, 0); transition: transform .25s linear; }
-.diorama__world[style*="scale"] .dio-train { transition: transform 1s var(--ease); }
-.t-body { fill: var(--c-glacier-strong); }
-.t-glass { fill: #1A1D21; }
-.t-stripe { fill: #fff; opacity: .9; }
-.t-shadow { fill: rgba(26,29,33,.18); }
-.t-wheels circle { fill: #1A1D21; }
-.dio-st.is-passed .dio-dot { fill: var(--c-ink); }
-.dio-st.is-on .dio-dot, .dio-st.is-passed.is-on .dio-dot { fill: var(--c-glacier); }
-.t-win { fill: #DDEEF6; }
-.t-pant { stroke: var(--c-ink); stroke-width: 2; fill: none; }
-.diorama__card { position: absolute; right: 1.2rem; top: 1.2rem; width: min(360px, 42%); background: rgba(255,255,255,.96); border: var(--hair); box-shadow: 0 20px 50px rgba(26,29,33,.12); padding: 1.2rem 1.3rem; }
 .dio-card .kicker { margin-bottom: .4em; }
 .dio-card h4 { letter-spacing: -.02em; }
 .dio-card dl { margin-top: .8rem; display: grid; gap: .1rem; }
@@ -692,14 +644,11 @@ body.on-film .brand img { filter: brightness(0) invert(1); }
   .explode { grid-template-columns: 1fr; }
   .explode__stage { order: -1; }
   .diorama__head { grid-template-columns: 1fr; }
-  .diorama__card { position: static; width: auto; box-shadow: none; border: 0; border-top: var(--hair); }
   .weiche, .steps4 { grid-template-columns: 1fr; }
   .weiche__item + .weiche__item { border-left: 0; border-top: var(--hair); }
   .steps4 li, .steps4 li + li { padding: 1rem 0; border-left: 0; border-bottom: var(--hair); }
 }
 @media (max-width: 767px) {
-  .diorama__world { width: 180%; }
-  .diorama__stage { overflow-x: auto; }
   .diorama__bar button { flex: 1 1 45%; border-bottom: var(--hair); }
   .scrolly__dots { font-size: var(--fs-xs); }
   .relief__list button { grid-template-columns: 2.2rem 1fr 3.5rem; }
@@ -709,7 +658,6 @@ body.on-film .brand img { filter: brightness(0) invert(1); }
   .pl, .phone3d, .explode__tags li, .peak path, .dio-st .dio-obj, .scrolly__step { transition: none; }
 }
 .relief-head > .statement { grid-column: 1 / 10; }
-.diorama__card { max-height: calc(100% - 2.4rem); overflow: auto; }
 .dio-card__img img { max-height: 120px; }
 @media (max-width: 1023px) { .relief-head > .statement { grid-column: 1 / -1; } .diorama__card { max-height: none; } }
 
@@ -1046,56 +994,7 @@ html.slides .kontakt__grid textarea { min-height: 0; height: clamp(4.5rem, 12vh,
 }
 
 /* Bahnlinie V0.5: weich gezeichnet, Sektor des Zugs hervorgehoben, Lok mit drei Wagen */
-.diorama__stage { --tp: 0; }
-.dio-ground { fill: #EDF3F6; }
-.dio-sun { fill: #DDEEF6; opacity: .9; transform: translate(calc(140px + var(--tp) * 900px), calc(176px - var(--tp) * 34px)); }
-.dio-par { transition: transform .25s linear; }
-.dio-par--far { transform: translateX(calc(var(--tp) * -40px)); }
-.dio-par--mid { transform: translateX(calc(var(--tp) * -24px)); }
-.dio-par--near { transform: translateX(calc(var(--tp) * -10px)); }
-.dio-snow { fill: #fff; opacity: .9; }
-.dio-ballast { fill: #E1E9EE; }
-.dio-rail { stroke: #8795A1; stroke-width: 1.6; stroke-linecap: round; }
-.dio-sleepers { stroke: #B9C6CF; stroke-width: 14; stroke-dasharray: 3 13; opacity: 1; }
-.dio-wire path { stroke: #A9B6C0; stroke-width: 1.4; fill: none; stroke-linecap: round; }
-.dio-wire .dio-wire__line { stroke-width: 1; }
-.dio-sector { opacity: 0; transition: opacity .6s var(--ease); }
-.dio-sector.is-cur { opacity: 1; }
-.o-wall { stroke: #5B6772; stroke-width: 1.5; }
-.o-roof, .o-stripe { stroke: #5B6772; stroke-width: 2; stroke-linecap: round; }
-.o-dark { fill: #3A444E; }
-.o-win, .o-flag, .o-egg, .o-box, .o-awning { stroke: #5B6772; stroke-width: 1.2; }
-.o-screen { stroke: #3A444E; stroke-width: 1.5; }
-.dio-dot { fill: #fff; stroke: #8795A1; stroke-width: 2.5; transition: fill .4s, stroke .4s, r .4s; }
-.dio-st.is-passed .dio-dot { fill: #8795A1; }
-.dio-st.is-cur .dio-dot { fill: var(--c-glacier-strong); stroke: #fff; stroke-width: 3; r: 11; }
-.dio-st.is-now .dio-dot { stroke: var(--c-glacier-strong); }
-.dio-name { fill: #4A5560; transition: fill .4s; }
-.dio-st.is-cur .dio-name { fill: var(--c-ink); }
-.dio-st .dio-obj { opacity: .8; transform: translateY(-36px) scale(.9); transition: transform .5s var(--ease), opacity .5s; }
-.dio-st.is-cur .dio-obj, .dio-st:hover .dio-obj, .dio-st.is-on .dio-obj { opacity: 1; transform: translateY(-44px) scale(.94); }
-.dio-plat { fill: #DCE5EB; }
 /* Zug */
-.t-red { fill: var(--c-loco); }
-.t-coach { fill: #F3F5F6; stroke: #9AA6B0; stroke-width: .8; }
-.t-band { fill: #2E3740; }
-.t-win { fill: #CFE4F0; }
-.t-win--loco { fill: #2E3740; }
-.t-door { fill: #DDE3E7; }
-.t-redline { fill: var(--c-loco); }
-.t-coupler { fill: #6B7681; }
-.t-glass { fill: #1E262D; }
-.t-grille { fill: #155B80; }
-.t-white { fill: #fff; opacity: .95; }
-.t-roof { fill: #9AA6B0; }
-.t-lamp { fill: #FFFFFF; }
-.t-pant { stroke: #4A5560; stroke-width: 1.4; fill: none; stroke-linejoin: round; }
-.t-shadow { fill: rgba(26,29,33,.14); }
-.t-wh circle { fill: #2E3740; }
-.t-wh path { stroke: #8795A1; stroke-width: 1; }
-.t-wh { transform-box: fill-box; }
-.t-wh > * { transform: rotate(var(--rot, 0deg)); }
-.t-beam { opacity: 0; transition: opacity .4s; }
 .diorama.is-running .t-beam { opacity: .8; }
 @media (prefers-reduced-motion: reduce) { .dio-par { transition: none; } }
 
@@ -1112,7 +1011,6 @@ html.slides .slide[data-tone] { background: var(--tone-bg); box-shadow: 0 0 0 10
 [data-tone] .btn--ghost { background: transparent; color: var(--c-ink); }
 
 [data-tone="dark"] .orch-core-label { fill: #12161A; }
-[data-tone] .diorama__stage, [data-tone] .dio-card { --c-ice: #F4F7F9; --c-paper: #FFFFFF; --c-ink: #1A1D21; --c-ink-2: #3E4651; --c-muted: #6B7685; --c-line: rgba(26,29,33,.14); --c-line-soft: rgba(26,29,33,.06); --c-glacier: #4FA8D1; --c-glacier-strong: #1F77A6; --c-glacier-soft: #DDEEF6; color: var(--c-ink); }
 [data-tone] .diorama__bar button { background: transparent; color: var(--c-ink-2); }
 [data-tone] .diorama__bar button[aria-pressed="true"] { background: var(--c-ink); color: var(--tone-bg); }
 
@@ -1121,8 +1019,8 @@ html.slides .slide[data-tone] { background: var(--tone-bg); box-shadow: 0 0 0 10
 .diorama__intro { display: grid; gap: .8rem; justify-items: start; }
 .diorama__intro p { font-size: var(--fs-m); line-height: 1.4; max-width: 40ch; }
 .board { background: #0B0E11; border: 1px solid #2A3139; border-radius: 6px; padding: .9rem 1rem .8rem; box-shadow: 0 24px 50px -24px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.06); font-family: var(--font); color: #F4F6F8; }
-.board__top { display: grid; grid-template-columns: 12fr 20fr 2.4fr; gap: 1rem; font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #8E9AA6; padding: 0 0 .5rem; border-bottom: 1px solid #222930; margin-bottom: .6rem; }
-.board__row { display: grid; grid-template-columns: 12fr 20fr 2.4fr; gap: 1rem; align-items: center; }
+.board__top { display: grid; grid-template-columns: 12fr 22fr 2.4fr; gap: 1rem; font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #8E9AA6; padding: 0 0 .5rem; border-bottom: 1px solid #222930; margin-bottom: .6rem; }
+.board__row { display: grid; grid-template-columns: 12fr 22fr 2.4fr; gap: 1rem; align-items: center; }
 .board__cells { display: flex; gap: 2px; min-width: 0; overflow: hidden; }
 .board__cells i { position: relative; flex: 0 0 auto; width: clamp(11px, .92vw, 19px); height: clamp(20px, 1.6vw, 30px); display: grid; place-items: center; font: 700 clamp(11px, .9vw, 17px)/1 var(--font); font-style: normal; text-transform: uppercase; color: #FFFFFF; background: linear-gradient(#20262D 0 49%, #000 49% 51%, #1A1F25 51%); border-radius: 3px; }
 .board__cells i.is-flip { animation: flap .09s linear; }
@@ -1302,9 +1200,6 @@ html.slides .profil .snap-body > .statement { max-width: none; font-size: clamp(
 @media (min-width: 1024px) { .phone3d { transform: translateY(calc(var(--x) * 13%)) scale(calc(1 - var(--x) * .14)) rotateX(calc(var(--x) * 58deg)) rotateZ(calc(var(--x) * -32deg)); } }
 
 /* Bahnlinie: hell, ohne Rahmen, über die ganze Fensterbreite */
-.diorama__stage { background: none; border: 0; }
-.dio-par path:not(.dio-snow) { stroke: #4FA8D1; stroke-opacity: .38; stroke-width: 1; vector-effect: non-scaling-stroke; }
-.dio-sun { opacity: 1; }
 .board { background: none; border: 0; box-shadow: none; padding: 0; color: var(--c-ink); }
 .board__top { color: var(--c-muted); border-color: var(--c-line); }
 .board__via { color: var(--c-ink-2); }
@@ -1313,11 +1208,6 @@ html.slides .profil .snap-body > .statement { max-width: none; font-size: clamp(
 html.slides .slide.is-bleed { overflow: visible; clip-path: inset(0 -100vmax); padding-bottom: 0; }
 html.slides .slide > .diorama { justify-content: flex-start; min-height: var(--slide-avail); height: var(--slide-avail); }
 html.slides .diorama__head { flex: none; position: relative; z-index: 2; margin-bottom: 0; }
-html.slides .diorama__stage { flex: 1; min-height: 0; width: 100vw; margin-left: calc(50% - 50vw); overflow: visible; }
-html.slides .diorama__world { position: absolute; left: 0; bottom: 0; width: 132%; transition: transform .25s linear; }
-html.slides .diorama__world.is-zoom { transition: transform .7s var(--ease); }
-html.slides .diorama__world.is-zoom .dio-train { transition: transform .7s var(--ease); }
-html.slides .diorama__card { z-index: 3; right: var(--gutter); top: auto; bottom: 76px; max-height: calc(100% - 90px); }
 html.slides .diorama__bar { position: absolute; left: 0; right: 0; bottom: 10px; z-index: 3; border: 0; gap: .3rem; flex-wrap: nowrap; }
 html.slides .diorama__bar button { flex: 0 1 auto; min-height: 40px; background: none; border: 0; border-bottom: 2px solid transparent; padding: .3rem .9rem; }
 html.slides .diorama__bar button[aria-pressed="true"] { background: none; color: var(--c-glacier-strong); border-color: var(--c-glacier-strong); }
@@ -1335,3 +1225,80 @@ body:not(.env-prod) .site-footer__bar { padding-right: calc(var(--gutter) + 6rem
 html.slides .case--ps .case__title { font-size: clamp(3rem, 6.6vw, 7.6rem); }
 html.slides .case--ps .pipeline__stage { min-height: 46vh; padding: 1.8rem 1.6rem; }
 html.slides .case--ps .pipeline__stage b { font-size: clamp(2rem, 3vw, 3.6rem); }
+
+/* ===== V0.8 ===== */
+/* Startseite: weisses A in der Mitte, Name unten rechts */
+.hero__mark { display: none; }
+.hero__name { position: relative; }
+.hero__fill { position: absolute; opacity: 0; pointer-events: none; }
+.hero.is-cinematic .hero__mark { display: block; position: absolute; z-index: 8; left: 50%; top: 44%; width: clamp(200px, min(25vw, 42vh), 460px); height: auto; margin: 0; translate: -50% -50%; transform-origin: 50% 50%; fill: #fff; pointer-events: none; }
+.hero.is-cinematic .hero__text { position: static; }
+.hero.is-cinematic .hero__name[data-name] { z-index: 7; width: fit-content; transform-origin: 0 0; color: #fff; }
+/* Harter, schwarzer Schlagschatten als massive Kante */
+.hero.is-cinematic .hero__name[data-name] span { text-shadow: .008em .008em 0 #000, .016em .016em 0 #000, .024em .024em 0 #000, .032em .032em 0 #000, .04em .04em 0 #000, .048em .048em 0 #000; }
+.hero.is-cinematic .hero__inverse .hero__name { visibility: hidden; }
+.hero.is-cinematic .hero__shade { background: linear-gradient(0deg, rgba(10,14,20,.66), rgba(10,14,20,.2) 36%, transparent 60%), radial-gradient(46% 46% at 50% 46%, rgba(10,14,20,.38), transparent), linear-gradient(180deg, rgba(10,14,20,.42), transparent 20%); }
+
+/* Bahnlinie: Modellbau-Landschaft über die ganze Fläche */
+.bahn { position: relative; height: clamp(320px, 88vw, 460px); overflow: hidden; margin-inline: calc(50% - 50vw); }
+.bahn canvas { position: absolute; display: block; max-width: none; }
+.bahn__world { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; }
+.bahn__train { left: 0; top: 0; will-change: transform; }
+.bahn__model { transform-origin: 34% 88%; transition: transform .6s cubic-bezier(.2, 1.4, .4, 1); }
+.bahn__model.is-cur { transform: translateY(-5px) scale(1.06); }
+.bahn__name { position: absolute; translate: -50% 0; white-space: nowrap; text-align: center; transition: opacity .35s; opacity: .55; }
+.bahn__name b { display: block; font-size: clamp(1rem, .7rem + .75vw, 1.5rem); font-weight: 700; letter-spacing: -.025em; line-height: 1.1; color: var(--c-ink); }
+.bahn__name small { font-size: var(--fs-s); color: var(--c-glacier-strong); font-weight: 600; }
+.bahn__name small.is-ph { color: var(--c-muted); font-weight: 500; }
+.bahn__name.is-cur { opacity: 1; }
+.bahn__leader { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.bahn__leader path { fill: none; stroke: var(--c-glacier-strong); stroke-width: 1.5; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset .16s; }
+.bahn__leader circle { fill: #fff; stroke: var(--c-glacier-strong); stroke-width: 2; opacity: 0; transition: opacity .15s; }
+.has-card .bahn__leader path { stroke-dashoffset: 0; transition: stroke-dashoffset .38s var(--ease); }
+.has-card .bahn__leader circle { opacity: 1; }
+/* Karte: klappt an der Bezugslinie auf, Inhalte folgen gestaffelt */
+.bahn__card { position: relative; display: grid; margin-top: var(--space-3); }
+.dio-card { grid-area: 1 / 1; background: #fff; border-top: 3px solid var(--c-glacier-strong); box-shadow: 0 30px 60px -30px rgba(23,70,104,.45); padding: 1rem 1.2rem 1.15rem; visibility: hidden; opacity: 0; }
+.dio-card__top { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 .3rem; }
+.dio-card__top .kicker { margin: 0; }
+.dio-card__no { font-weight: 800; font-size: 1.7rem; letter-spacing: -.05em; line-height: 1; color: var(--c-glacier); }
+.dio-card .h4 { font-size: clamp(1.15rem, .9rem + .5vw, 1.45rem); }
+.dio-card dl { margin: .6rem 0 0; display: grid; gap: .5rem; }
+.dio-card dt { margin: 0; font-size: 11px; letter-spacing: .02em; text-transform: none; }
+.dio-card dd { font-size: .875rem; line-height: 1.35; }
+.dio-card.is-in { visibility: visible; opacity: 1; }
+@media (min-width: 1024px) and (min-height: 600px) {
+  html.slides .bahn { position: absolute; z-index: 0; left: calc(50% - 50vw); width: 100vw; margin: 0; top: calc(var(--slide-pad) * -1); bottom: 0; height: auto; }
+  html.slides .diorama__head { display: block; pointer-events: none; }
+  html.slides .diorama__head a { pointer-events: auto; }
+  html.slides .diorama__intro { width: min(34%, 26rem); position: relative; }
+  html.slides .diorama__intro::before { content: ""; position: absolute; z-index: -1; inset: -3rem -9rem -4rem calc(50% - 50vw); background: radial-gradient(75% 85% at 30% 35%, var(--c-ice) 55%, rgba(244,247,249,0)); }
+  html.slides .bahn__card { position: absolute; z-index: 3; right: 0; top: clamp(190px, 29vh, 270px); width: min(330px, 24vw); margin: 0; }
+  html.slides .dio-card { transform-origin: 0 54px; transform: perspective(900px) rotateY(-68deg); transition: transform .2s ease-in, opacity .18s, visibility 0s .2s; }
+  html.slides .has-card .dio-card.is-in { transform: none; opacity: 1; visibility: visible; transition: transform .55s cubic-bezier(.2, 1.2, .35, 1) .2s, opacity .2s .2s, visibility 0s .2s; }
+  html.slides .diorama:not(.has-card) .dio-card.is-in { opacity: 0; visibility: hidden; }
+  html.slides .dio-card > *, html.slides .dio-card dl > div { opacity: 0; transform: translateX(-14px); transition: opacity .1s, transform .1s; }
+  html.slides .dio-card > dl { opacity: 1; transform: none; }
+  html.slides .has-card .is-in > *, html.slides .has-card .is-in dl > div { opacity: 1; transform: none; transition: opacity .35s, transform .45s var(--ease); transition-delay: .38s; }
+  html.slides .has-card .is-in > .h4 { transition-delay: .44s; }
+  html.slides .has-card .is-in dl > div:nth-child(1) { transition-delay: .5s; } html.slides .has-card .is-in dl > div:nth-child(2) { transition-delay: .56s; } html.slides .has-card .is-in dl > div:nth-child(3) { transition-delay: .62s; }
+  /* Abfahrtstafel hängt an zwei Stangen von der Decke und pendelt beim Erscheinen aus */
+  html.slides .board { position: absolute; right: 0; top: calc(var(--slide-pad) * -1 + clamp(20px, 3.4vh, 34px)); width: min(47%, 660px); transform-origin: 50% -34px; }
+  html.slides .board::before, html.slides .board::after { content: ""; position: absolute; bottom: 100%; width: 5px; height: 60px; background: linear-gradient(90deg, #5A6A78, #26333E 60%, #1A252E); }
+  html.slides .board::before { left: 14%; } html.slides .board::after { right: 14%; }
+  html.slides .diorama.is-seen .board { animation: haengen 1.5s cubic-bezier(.3, .6, .3, 1) both; }
+}
+@keyframes haengen { 0% { transform: translateY(-190px) rotate(0); } 38% { transform: translateY(0) rotate(1.1deg); } 58% { transform: rotate(-.7deg); } 78% { transform: rotate(.35deg); } 100% { transform: none; } }
+.board { background: linear-gradient(#26313A, #161C21); border: 0; border-radius: 5px; padding: .8rem 1rem .75rem; color: #F4F7F9; box-shadow: 0 2px 0 #0E1317, inset 0 1px 0 rgba(255,255,255,.14), 0 26px 40px -22px rgba(23,50,70,.55); }
+.board__top { color: #93A3B0; border-color: rgba(255,255,255,.1); }
+.board__via { color: #C7D3DC; }
+.board__cells i { background: linear-gradient(#36424D 0 49%, #0E1317 49% 51%, #2A343D 51%); }
+.diorama__bar { margin-top: var(--space-3); }
+html.slides .diorama__bar { margin: 0; right: auto; bottom: 14px; background: rgba(255,255,255,.86); box-shadow: 0 10px 30px -16px rgba(23,70,104,.4); padding: 0 .3rem; }
+@media (prefers-reduced-motion: reduce) { html:not(.fx) .diorama .board { animation: none !important; } html:not(.fx) .bahn__model, html:not(.fx) .dio-card, html:not(.fx) .dio-card *, html:not(.fx) .bahn__leader * { transition: none !important; } }
+.hero.is-cinematic .hero__mark { transition: fill .15s linear; }
+.hero.is-cinematic .hero__mark.is-out { fill: var(--c-glacier-strong); }
+html:not(.slides) .bahn__leader { display: none; }
+@media (max-width: 600px) { .board__top, .board__row { gap: .5rem; grid-template-columns: 12fr 22fr 3fr; } .board__top { letter-spacing: .04em; } .board__cells { gap: 1px; } .board__cells i { flex: 1 1 0; width: auto; min-width: 0; font-size: 9.5px; } }
+@media (min-width: 601px) { .board__cells { gap: 1px; } .board__cells i { flex: 1 1 0; width: auto; min-width: 0; } }
+@media (max-width: 1250px) { .hero.is-cinematic .hero__scroll { left: 60%; } }
