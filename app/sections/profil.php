@@ -19,7 +19,7 @@
     </div>
    </div>
 
-    <div class="grid orchestra snap-panel snap-panel--solo" data-slide data-pin="120" data-pin-name="orchestra">
+    <div class="grid orchestra snap-panel snap-panel--solo" data-slide data-tone="dark" data-pin="120" data-pin-name="orchestra">
       <div class="orchestra__text reveal">
         <h3 class="h3"><?= e($o['title']) ?></h3>
         <p><?= e($o['text']) ?></p>
@@ -36,7 +36,7 @@
         </ul>
       </div>
       <figure class="orchestra__figure reveal" data-orchestra>
-        <svg viewBox="-40 0 720 520" role="img" aria-labelledby="orch-t orch-d">
+        <svg viewBox="-80 0 800 520" role="img" aria-labelledby="orch-t orch-d">
           <title id="orch-t">Orchestrierungsdiagramm</title>
           <desc id="orch-d">Adam steht im Zentrum und verbindet <?= e(implode(', ', array_column($o['nodes'], 'label'))) ?>.</desc>
 <?php $cx = 320; $cy = 260; $r = 200; $count = count($o['nodes']); ?>

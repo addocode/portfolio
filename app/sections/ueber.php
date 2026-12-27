@@ -40,11 +40,23 @@
     </div>
    </div>
 <?php $d = $u['diorama']; $xs = [130, 320, 510, 700, 890, 1080]; $railY = 318; ?>
-    <div class="diorama reveal snap-panel snap-panel--solo" data-slide data-pin="110" data-pin-name="diorama" data-diorama>
+    <div class="diorama reveal snap-panel snap-panel--solo" data-slide data-tone="dark" data-pin="110" data-pin-name="diorama" data-diorama>
       <div class="diorama__head">
-        <h3 class="h3"><?= e($d['title']) ?></h3>
-        <p><?= e($d['lead']) ?></p>
-        <a class="more-link" href="/lebenslauf">Ganzer Lebenslauf <span aria-hidden="true">→</span></a>
+        <div class="diorama__intro">
+          <h3 class="h3"><?= e($d['title']) ?></h3>
+          <p><?= e($d['lead']) ?></p>
+          <a class="more-link" href="/lebenslauf">Ganzer Lebenslauf <span aria-hidden="true">→</span></a>
+        </div>
+<?php $last = end($d['stations']); $via = array_map(fn($st) => $st['short'] ?? $st['n'], array_slice($d['stations'], 0, -1)); ?>
+        <div class="board" data-board aria-hidden="true" data-stations='<?= e(json_encode(array_map(fn($st) => ['n' => $st['short'] ?? $st['n'], 'w' => $st['when']], $d['stations']), JSON_UNESCAPED_UNICODE)) ?>'>
+          <div class="board__top"><span>Abfahrt</span><span>Ziel</span><span>Gleis</span></div>
+          <div class="board__row">
+            <span class="board__cells board__cells--time" data-flap="time" data-len="12"><?= e($last['when']) ?></span>
+            <span class="board__cells board__cells--dest" data-flap="dest" data-len="20"><?= e($last['short'] ?? $last['n']) ?></span>
+            <span class="board__cells board__cells--track" data-flap="track" data-len="2"><?= count($d['stations']) ?></span>
+          </div>
+          <div class="board__via"><span class="board__label" data-flap-label>Via</span><span class="board__ticker"><span><?= e(implode(' · ', $via)) ?> · </span><span><?= e(implode(' · ', $via)) ?> · </span></span></div>
+        </div>
       </div>
       <div class="diorama__stage">
        <div class="diorama__world" data-dio-world>

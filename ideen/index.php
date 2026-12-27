@@ -49,6 +49,13 @@ $ideen = [
         'quelle'=> 'Hauptvariante V0.3, gesichert vor 3D-Relief, neuer Orchestrierung und Handy-Explosionsansicht',
         'text'  => 'Folienmodus mit Haltepunkten, Relief als flache Karte mit Kameraflug, Excel-Morph in Ebenen, Explosionsansicht als Kartenstapel.',
     ],
+    [
+        'nr'    => 7,
+        'name'  => 'Hauptvariante V0.5',
+        'datum' => '27.12.2026',
+        'quelle'=> 'Hauptvariante V0.5, gesichert vor Kontrastfolien, Abfahrtstafel, CoT-Demo und Billett',
+        'text'  => '3D-Relief, Orchestrierung mit Ablauf, CoT-Morph, Handy-Explosionsansicht, Über mich mit Wort-Reveal, Bahnlinie mit roter Lok.',
+    ],
 ];
 ?>
 <!doctype html>

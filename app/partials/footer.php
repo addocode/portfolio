@@ -20,7 +20,7 @@
 </footer>
 <?php if (!is_public_release()): ?>
 <div class="envbadge" role="note">
-  <strong><?= site_env() === 'test' ? 'TEST' : 'DEV' ?></strong> V0.3<span> · <?= e(DEPLOY_MARK) ?> · nicht öffentlich · <a href="/ideen/" style="color:inherit">Ideen</a></span>
+  <strong><?= site_env() === 'test' ? 'TEST' : 'DEV' ?></strong> <?= e(preg_replace("/^.*· /", "", SITE_VERSION)) ?><span> · <?= e(DEPLOY_MARK) ?> · nicht öffentlich · <a href="/ideen/" style="color:inherit">Ideen</a></span>
 </div>
 <?php endif; ?>
 <script src="<?= e(asset('assets/js/site.js')) ?>" defer></script>

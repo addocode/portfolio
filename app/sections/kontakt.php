@@ -1,7 +1,7 @@
 <?php /** @var array $c */ $k = $c['kontakt']; $live = is_public_release(); ?>
 <section class="section kontakt" id="kontakt" data-section="06" aria-labelledby="kontakt-title">
   <div class="wrap">
-   <div class="snap-panel" data-slide>
+   <div class="snap-panel" data-slide data-tone="red">
     <header class="section__head">
       <span class="section__no">06</span>
       <span class="section__title">Kontakt</span>
@@ -47,7 +47,7 @@
       <p class="note"><?= e($f['note']) ?></p>
     </div>
     </div>
-    <div class="grid kontakt__grid" data-slide>
+    <div class="grid kontakt__grid" data-slide data-tone="dark">
       <form class="form reveal" id="kontakt-form" method="post" action="#kontakt" data-form data-live="<?= $live ? '1' : '0' ?>" novalidate>
         <fieldset class="toggle">
           <legend class="visually-hidden">Anliegen</legend>
@@ -55,18 +55,43 @@
           <label class="toggle__opt"><input type="radio" name="anliegen" value="<?= e($val) ?>"<?= $first ? ' checked' : '' ?>><span><?= e($label) ?></span></label>
 <?php $first = false; endforeach; ?>
         </fieldset>
+        <fieldset class="route" data-route>
+          <legend>Strecke wählen</legend>
+<?php foreach ($k['process'] as $i => $st): ?>
+          <label class="route__stop"><input type="checkbox" name="strecke[]" value="<?= e($st['n']) ?>" checked><span><?= e($st['n']) ?></span></label>
+<?php endforeach; ?>
+        </fieldset>
         <div class="field"><label for="f-name">Name</label><input id="f-name" name="name" type="text" autocomplete="name" required></div>
         <div class="field"><label for="f-mail">E-Mail</label><input id="f-mail" name="email" type="email" autocomplete="email" required></div>
         <div class="field"><label for="f-org" data-org-label>Firma</label><input id="f-org" name="firma" type="text" autocomplete="organization"></div>
         <div class="field"><label for="f-msg">Nachricht</label><textarea id="f-msg" name="nachricht" rows="4" required></textarea></div>
-        <button class="btn" type="submit">Nachricht senden <span class="arrow" aria-hidden="true">→</span></button>
+        <button class="btn" type="submit">Billett lösen <span class="arrow" aria-hidden="true">→</span></button>
         <p class="form__status" data-form-status role="status" aria-live="polite"><?php if (!$live): ?>Testumgebung: Dieses Formular sendet nichts.<?php endif; ?></p>
       </form>
-      <div class="kontakt__direct reveal">
-        <a class="kontakt__mail" href="mailto:<?= e($k['email']) ?>"><?= e($k['email']) ?></a>
-        <p class="kontakt__line"><?= e($k['place']) ?></p>
-        <a class="kontakt__line kontakt__link" href="<?= e($k['linkedin']) ?>" rel="noopener" target="_blank">LinkedIn <span aria-hidden="true">↗</span><span class="visually-hidden"> (öffnet in neuem Fenster)</span></a>
-        <p class="kontakt__status"><span class="dot" aria-hidden="true"></span><?= e($k['status']) ?></p>
+      <div class="kontakt__side">
+        <div class="ticket" data-ticket aria-live="polite">
+          <div class="ticket__main">
+            <div class="ticket__head"><span class="ticket__brand">dolinsky.ch</span><span class="ticket__kind" data-t-kind>Projektanfrage</span></div>
+            <div class="ticket__route">
+              <div><small>Von</small><b data-t-from>Ihr Name</b><span data-t-org>Firma</span></div>
+              <span class="ticket__arrow" aria-hidden="true">→</span>
+              <div><small>Nach</small><b>Adam Dolinsky</b><span><?= e($k['place']) ?></span></div>
+            </div>
+            <div class="ticket__via"><small>Via</small><span data-t-via></span></div>
+            <div class="ticket__meta">
+              <div><small>Gültig ab</small><b data-t-date></b></div>
+              <div><small>Klasse</small><b data-t-class>1</b></div>
+              <div><small>Nr.</small><b data-t-no>000000</b></div>
+            </div>
+          </div>
+          <div class="ticket__stub" aria-hidden="true"><span class="ticket__code" data-t-code></span><small>Persönliche Antwort per E-Mail</small></div>
+          <span class="ticket__stamp" aria-hidden="true">Entwertet · Testumgebung</span>
+        </div>
+        <div class="kontakt__direct">
+          <a class="kontakt__mail" href="mailto:<?= e($k['email']) ?>"><?= e($k['email']) ?></a>
+          <p class="kontakt__line"><?= e($k['place']) ?> · <a class="kontakt__link" href="<?= e($k['linkedin']) ?>" rel="noopener" target="_blank">LinkedIn <span aria-hidden="true">↗</span><span class="visually-hidden"> (öffnet in neuem Fenster)</span></a></p>
+          <p class="kontakt__status"><span class="dot" aria-hidden="true"></span><?= e($k['status']) ?></p>
+        </div>
       </div>
     </div>
   </div>
