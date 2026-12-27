@@ -24,6 +24,7 @@
   --c-glacier: #4FA8D1;      /* Gletscherblau, nur grosse Flächen/Grafik */
   --c-glacier-strong: #1F77A6; /* Gletscherblau für Text/Buttons (AA mit Weiss) */
   --c-glacier-soft: #DDEEF6;
+  --c-loco: #1F77A6;         /* Lok und Streifen der Bahnlinie */
 
   /* Schrift */
   --font: "Inter Tight", "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
@@ -57,5 +58,5 @@
   --radius: 2px;
   --hair: 1px solid var(--c-line);
   --ease: cubic-bezier(.2, .7, .1, 1);
-  --dur: .7s;
+  --dur: .5s;
 }

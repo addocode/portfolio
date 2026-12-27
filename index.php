@@ -14,4 +14,4 @@ section('ueber');
 section('kontakt');
 ?>
 </main>
-<?php partial('footer');
+<?php partial('footer', ['home' => true]);

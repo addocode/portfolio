@@ -19,7 +19,7 @@
     </div>
    </div>
 
-    <div class="grid orchestra snap-panel snap-panel--solo" data-slide data-tone="dark" data-pin="120" data-pin-name="orchestra">
+    <div class="grid orchestra snap-panel snap-panel--solo" data-slide data-tone="dark" data-pin="100" data-pin-name="orchestra">
       <div class="orchestra__text reveal">
         <h3 class="h3"><?= e($o['title']) ?></h3>
         <p><?= e($o['text']) ?></p>

@@ -1,13 +1,13 @@
 <?php /** @var array $c */ $k = $c['kontakt']; $live = is_public_release(); ?>
 <section class="section kontakt" id="kontakt" data-section="06" aria-labelledby="kontakt-title">
   <div class="wrap">
-   <div class="snap-panel" data-slide data-tone="red">
+   <div class="snap-panel" data-slide data-tone="dark" data-accent>
     <header class="section__head">
       <span class="section__no">06</span>
       <span class="section__title">Kontakt</span>
     </header>
     <div class="snap-body">
-    <h2 class="kontakt__title reveal" id="kontakt-title"><?= e($k['title']) ?></h2>
+    <h2 class="kontakt__title reveal" id="kontakt-title"><?= e(rtrim($k['title'], '.')) ?><span class="accent-dot">.</span></h2>
     <div class="weiche reveal">
 <?php foreach ($k['paths'] as $p): ?>
       <div class="weiche__item">

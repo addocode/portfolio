@@ -40,7 +40,7 @@
     </div>
    </div>
 <?php $d = $u['diorama']; $xs = [130, 320, 510, 700, 890, 1080]; $railY = 318; ?>
-    <div class="diorama reveal snap-panel snap-panel--solo" data-slide data-tone="dark" data-pin="110" data-pin-name="diorama" data-diorama>
+    <div class="diorama reveal snap-panel snap-panel--solo" data-slide data-bleed data-pin="95" data-pin-name="diorama" data-diorama>
       <div class="diorama__head">
         <div class="diorama__intro">
           <h3 class="h3"><?= e($d['title']) ?></h3>
@@ -81,20 +81,19 @@
   $poles = [35]; for ($i = 0; $i < count($xs) - 1; $i++) $poles[] = ($xs[$i] + $xs[$i + 1]) / 2; $poles[] = 1165;
 ?>
           <defs>
-            <linearGradient id="dio-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7FAFC"/><stop offset="1" stop-color="#EAF2F7"/></linearGradient>
+            <linearGradient id="dio-g-ground" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E2EBF1"/><stop offset="1" stop-color="#F4F7F9"/></linearGradient>
             <linearGradient id="dio-g-far" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E3ECF2"/><stop offset="1" stop-color="#EEF3F7"/></linearGradient>
             <linearGradient id="dio-g-mid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D3E2EC"/><stop offset="1" stop-color="#E6EEF3"/></linearGradient>
             <linearGradient id="dio-g-near" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C9DCE7"/><stop offset="1" stop-color="#E2EBF1"/></linearGradient>
-            <linearGradient id="dio-g-sector" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5AA9D6" stop-opacity="0"/><stop offset=".55" stop-color="#5AA9D6" stop-opacity=".10"/><stop offset="1" stop-color="#5AA9D6" stop-opacity=".22"/></linearGradient>
+            <linearGradient id="dio-g-sector" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5AA9D6" stop-opacity="0"/><stop offset=".5" stop-color="#4FA8D1" stop-opacity=".12"/><stop offset=".72" stop-color="#4FA8D1" stop-opacity=".2"/><stop offset="1" stop-color="#4FA8D1" stop-opacity="0"/></linearGradient>
           </defs>
           <g class="dio-bg" aria-hidden="true">
-            <rect x="-60" y="120" width="1320" height="320" fill="url(#dio-sky)"/>
             <circle class="dio-sun" cx="0" cy="0" r="26"/>
             <g class="dio-par dio-par--far"><path d="<?= $smooth($far, 340) ?>" fill="url(#dio-g-far)"/>
               <path class="dio-snow" d="M250 128 C242 136 238 140 232 146 C242 142 248 143 256 146 C262 142 266 140 270 141 C262 136 256 132 250 128Z M610 116 C602 124 596 130 590 136 C600 132 606 134 614 137 C620 133 626 132 630 133 C622 126 616 120 610 116Z M980 122 C972 130 966 136 960 141 C970 138 976 139 984 142 C990 138 996 137 1000 138 C992 132 986 126 980 122Z"/></g>
             <g class="dio-par dio-par--mid"><path d="<?= $smooth($mid, 340) ?>" fill="url(#dio-g-mid)"/></g>
             <g class="dio-par dio-par--near"><path d="<?= $smooth($near, 340) ?>" fill="url(#dio-g-near)"/></g>
-            <rect class="dio-ground" x="-60" y="326" width="1320" height="114"/>
+            <rect x="-60" y="326" width="1320" height="114" fill="url(#dio-g-ground)"/>
           </g>
           <g class="dio-sectors" aria-hidden="true">
 <?php foreach ($mids as $i => $m): ?>            <rect class="dio-sector" data-sector="<?= $i ?>" x="<?= $m[0] ?>" y="140" width="<?= $m[1] - $m[0] ?>" height="300" fill="url(#dio-g-sector)"/>
@@ -150,7 +149,7 @@
 <?php endforeach; ?>
         </svg>
         <svg class="dio-train" data-dio-train viewBox="0 0 330 44" aria-hidden="true">
-          <defs><radialGradient id="t-beam" cx="0" cy=".5" r="1"><stop offset="0" stop-color="#FFF6D8" stop-opacity=".9"/><stop offset="1" stop-color="#FFF6D8" stop-opacity="0"/></radialGradient></defs>
+          <defs><radialGradient id="t-beam" cx="0" cy=".5" r="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".9"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient></defs>
           <ellipse cx="166" cy="41" rx="164" ry="3" class="t-shadow"/>
           <path class="t-beam" d="M326 26 L420 14 L420 40Z" fill="url(#t-beam)"/>
             <g class="t-car">

@@ -70,6 +70,13 @@ $ideen = [
         'quelle'=> 'Weiterentwicklung von Idee 8, Hauptvariante unverändert',
         'text'  => 'Beide Folien bleiben im Wechsel sichtbar und folgen schon beim Ziehen der Bewegung. Überdecken, Kamera und Freilegen im Wechsel, zur Bahnlinie eine seitliche Fahrt.',
     ],
+    [
+        'nr'    => 10,
+        'name'  => 'Hauptvariante V0.6',
+        'datum' => '27.12.2026',
+        'quelle'=> 'Hauptvariante V0.6, gesichert vor Film-Start, Folienwechsel und randloser Bahnlinie',
+        'text'  => 'Kontrastfolien, Abfahrtstafel, CoT Mini-Demo, Kontakt als Billett, Film öffnet sich aus der Box.',
+    ],
 ];
 ?>
 <!doctype html>
