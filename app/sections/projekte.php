@@ -1,7 +1,7 @@
 <?php /** @var array $c */ $pr = $c['projekte']; [$cot, $ps] = $pr['featured']; $env = site_env(); ?>
 <section class="section projekte" id="projekte" data-section="04" aria-labelledby="proj-title">
   <div class="wrap">
-   <div class="snap-panel" data-slide>
+   <div class="snap-panel" data-slide data-tone="blue">
     <header class="section__head">
       <span class="section__no">04</span>
       <h2 class="section__title" id="proj-title"><?= e($pr['title']) ?></h2>
@@ -16,6 +16,43 @@
           <p class="case__claim"><?= e($cot['claim']) ?></p>
           <p><?= e($cot['text']) ?></p>
           <a class="more-link" href="/projekte/cot-app/">Fallstudie lesen <span aria-hidden="true">→</span></a>
+        </div>
+<?php
+  $demoRows = [
+    ['BRN – ZRH', 'Bahn', 58.00, true], ['ZRH – LIS', 'Flug', 214.50, true], ['Lissabon', 'Hotel', 386.00, false],
+    ['LIS – OPO', 'Bahn', 32.40, false], ['OPO – ZRH', 'Flug', 178.90, false],
+  ];
+  $demoAdd = [['Taxi', 'Andere', 28.00], ['Museum', 'Andere', 15.00], ['Hotelnacht', 'Hotel', 129.00]];
+?>
+        <div class="cotdemo" data-cotdemo>
+          <p class="cotdemo__hint"><b>Probier es aus</b> Demo mit Beispieldaten</p>
+          <div class="cotdemo__phone">
+            <div class="cd-bar"><b>CoT</b><span>Wallet</span><span class="cd-alpha">Alpha</span></div>
+            <div class="cd-trip">
+              <div class="cd-row"><span><small>Reise</small><b>Lissabon · Januar</b></span><span class="cd-right"><small>Budget</small><output data-cd-budget-out>CHF 1'000.00</output></span></div>
+              <input type="range" min="600" max="1600" step="50" value="1000" data-cd-budget aria-label="Budget der Reise in Franken">
+              <div class="cd-meter"><i data-cd-meter></i></div>
+              <small class="cd-meter-txt" data-cd-meter-txt></small>
+            </div>
+            <ul class="cd-list" data-cd-list>
+<?php foreach ($demoRows as $dr): ?>
+              <li data-amt="<?= $dr[2] ?>" data-cat="<?= e($dr[1]) ?>"><label><input type="checkbox" data-cd-paid<?= $dr[3] ? ' checked' : '' ?>><span class="cd-n"><?= e($dr[0]) ?></span><em><?= e($dr[1]) ?></em></label><b><?= number_format($dr[2], 2, '.', "'") ?></b></li>
+<?php endforeach; ?>
+            </ul>
+            <div class="cd-add" role="group" aria-label="Buchung hinzufügen">
+<?php foreach ($demoAdd as $da): ?>
+              <button type="button" data-cd-add data-n="<?= e($da[0]) ?>" data-c="<?= e($da[1]) ?>" data-a="<?= $da[2] ?>">+ <?= e($da[0]) ?></button>
+<?php endforeach; ?>
+            </div>
+            <div class="cd-wallet"><label><span>Punkte einlösen</span><output data-cd-pts-out>0</output></label><input type="range" min="0" max="20000" step="1000" value="0" data-cd-pts aria-label="Eingelöste Punkte"></div>
+            <div class="cd-cats" data-cd-cats aria-hidden="true"></div>
+            <dl class="cd-sum">
+              <div><dt>Total</dt><dd data-cd-total></dd></div>
+              <div><dt>Offen</dt><dd data-cd-open></dd></div>
+              <div class="cd-cash"><dt>Bar nach Punkten</dt><dd data-cd-cash></dd></div>
+            </dl>
+          </div>
+          <p class="cotdemo__note">Demo-Annahme: 1 Punkt = 1 Rappen. Keine echten Daten, nichts wird gespeichert.</p>
         </div>
       </div>
     </article>
@@ -77,7 +114,7 @@
       </div>
 
 <?php $x = $cot['explode']; ?>
-      <div class="explode reveal snap-panel snap-panel--solo" data-slide data-pin="90" data-pin-name="explode" data-explode>
+      <div class="explode reveal snap-panel snap-panel--solo" data-slide data-tone="dark" data-pin="90" data-pin-name="explode" data-explode>
         <div class="explode__text">
           <h4 class="h3"><?= e($x['title']) ?></h4>
           <p><?= e($x['lead']) ?></p>
@@ -155,7 +192,7 @@
       </div>
     </article>
 
-    <div class="index" data-index data-slide>
+    <div class="index" data-index data-slide data-tone="dark">
       <h3 class="index__title">Weitere Projekte</h3>
       <ol class="index__list">
 <?php foreach ($pr['index'] as $i => $p): ?>

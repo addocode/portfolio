@@ -52,6 +52,7 @@
       var box = el.parentNode;
       if (on && !box.classList.contains('slide')) {
         var wrap = document.createElement('div'); wrap.className = 'slide';
+        if (el.getAttribute('data-tone')) wrap.setAttribute('data-tone', el.getAttribute('data-tone'));
         box.insertBefore(wrap, el); wrap.appendChild(el);
         // Jeder Bereich hält kurz an (Haltestrecke 55vh); Bereiche mit Ablauf haben ihren eigenen Weg.
         var run = el.getAttribute('data-pin') || '55';
@@ -132,6 +133,32 @@
     clearTimeout(idle); idle = setTimeout(settle, 220);
   }, { passive: true });
   ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (t) { window.addEventListener(t, function () { gliding = false; }, { passive: true }); });
+  // Schnelles Wischen auf dem Touchpad: Der Schwung (Trägheit) lief bisher über mehrere Folien hinweg.
+  // Nur wenn eine Geste deutlich schneller ist als normales Scrollen, hält der Schwung am nächsten
+  // Anhaltspunkt an; der Rest dieser Geste wird verworfen. Langsames Scrollen bleibt unberührt.
+  var fl = { t: 0, dir: 0, n: 0, v: 0, fast: false, caught: false, y0: 0, target: null, last: 0 };
+  window.addEventListener('wheel', function (e) {
+    if (!doc.classList.contains('slides') || e.ctrlKey || !e.deltaY) return;
+    var now = performance.now(), dy = e.deltaMode === 1 ? e.deltaY * 40 : (e.deltaMode === 2 ? e.deltaY * window.innerHeight : e.deltaY);
+    var dir = dy > 0 ? 1 : -1, dt = now - fl.t, ady = Math.abs(dy);
+    var fresh = dt > 160 || dir !== fl.dir || (fl.caught && ady > fl.last * 1.8 && fl.last < 24);
+    if (fresh) { fl = { t: now, dir: dir, n: 0, v: 0, fast: false, caught: false, y0: window.scrollY, target: null, last: ady }; }
+    else { fl.n++; fl.v = fl.v * .6 + (ady / Math.max(dt, 8)) * .4; fl.t = now; fl.last = ady; }
+    if (fl.caught) { e.preventDefault(); return; }
+    if (!fl.fast && fl.n >= 3 && fl.v > 2.4) fl.fast = true;
+    if (!fl.fast) return;
+    if (fl.target === null) {
+      var best = NaN;
+      anchors().forEach(function (a) { if (dir > 0 ? a > fl.y0 + 24 && !(a >= best) : a < fl.y0 - 24 && !(a <= best)) best = a; });
+      fl.target = best;
+    }
+    if (isNaN(fl.target)) return;
+    var ny = window.scrollY + dy;
+    if (dir > 0 ? ny >= fl.target : ny <= fl.target) {
+      e.preventDefault(); fl.caught = true; gliding = true;
+      window.scrollTo({ top: fl.target, behavior: 'auto' });
+    }
+  }, { passive: false });
   window.addEventListener('resize', function () { requestAnimationFrame(fitAll); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitAll);
   window.addEventListener('load', fitAll);
@@ -599,6 +626,42 @@
     }
   }
 
+  /* 7e CoT Mini-Demo: Wallet mit Beispieldaten, rechnet live */
+  (function () {
+    var cd = document.querySelector('[data-cotdemo]'); if (!cd) return;
+    var list = cd.querySelector('[data-cd-list]'), budget = cd.querySelector('[data-cd-budget]'), pts = cd.querySelector('[data-cd-pts]');
+    var chf = function (v) { var p = v.toFixed(2).split('.'); return 'CHF ' + p[0].replace(/\B(?=(\d{3})+(?!\d))/g, "'") + '.' + p[1]; };
+    var catCol = { Flug: '#4FA8D1', Hotel: '#1F77A6', Bahn: '#9CC9E3', Andere: '#C7D0D8' };
+    var calc = function () {
+      var tot = 0, open = 0, cats = {};
+      list.querySelectorAll('li').forEach(function (li) {
+        var a = Number(li.getAttribute('data-amt')), c = li.getAttribute('data-cat');
+        tot += a; if (!li.querySelector('input').checked) open += a; cats[c] = (cats[c] || 0) + a;
+      });
+      var b = Number(budget.value), share = tot / b, cash = Math.max(0, tot - Number(pts.value) / 100);
+      cd.querySelector('[data-cd-budget-out]').textContent = chf(b);
+      cd.querySelector('[data-cd-pts-out]').textContent = Number(pts.value).toLocaleString('de-CH') + ' Punkte';
+      var m = cd.querySelector('[data-cd-meter]'); m.style.width = Math.min(100, share * 100).toFixed(1) + '%'; m.classList.toggle('is-over', share > 1);
+      cd.querySelector('[data-cd-meter-txt]').textContent = share > 1 ? 'Budget um ' + chf(tot - b) + ' überschritten' : Math.round(share * 100) + ' % verplant';
+      cd.querySelector('[data-cd-total]').textContent = chf(tot);
+      cd.querySelector('[data-cd-open]').textContent = chf(open);
+      cd.querySelector('[data-cd-cash]').textContent = chf(cash);
+      var bar = cd.querySelector('[data-cd-cats]'); bar.textContent = '';
+      Object.keys(cats).forEach(function (c) { var i = document.createElement('i'); i.style.flexGrow = cats[c]; i.style.background = catCol[c] || '#C7D0D8'; i.title = c; bar.appendChild(i); });
+    };
+    cd.addEventListener('input', calc); cd.addEventListener('change', calc);
+    cd.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-cd-add]'); if (!b) return;
+      var li = document.createElement('li'), a = Number(b.getAttribute('data-a'));
+      li.setAttribute('data-amt', a); li.setAttribute('data-cat', b.getAttribute('data-c'));
+      li.innerHTML = '<label><input type="checkbox" data-cd-paid><span class="cd-n"></span><em></em></label><b></b>';
+      li.querySelector('.cd-n').textContent = b.getAttribute('data-n'); li.querySelector('em').textContent = b.getAttribute('data-c');
+      li.querySelector('b').textContent = a.toFixed(2);
+      list.appendChild(li); list.scrollTop = list.scrollHeight; b.disabled = true; calc();
+    });
+    calc();
+  })();
+
   /* 8 Explosionsansicht CoT ---------------------------------------------- */
   var ex = document.querySelector('[data-explode]');
   if (ex) {
@@ -649,8 +712,42 @@
     var wheels = dio.querySelector('[data-dio-wheels]');
     var secs = dio.querySelectorAll('[data-sector]');
     var sectorOf = function (hx) { var best = 0; xs.forEach(function (sx, k) { if (Math.abs(hx - sx) < Math.abs(hx - xs[best])) best = k; }); return best; };
+    /* Abfahrtstafel: Fallblätter klappen auf den nächsten Halt */
+    var board = dio.querySelector('[data-board]'), boardSt = [], boardShown = '';
+    try { boardSt = JSON.parse(board ? board.getAttribute('data-stations') : '[]'); } catch (er) { boardSt = []; }
+    var flapAbc = 'ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ0123456789·/.- ';
+    var flapSet = function (el, txt, instant) {
+      var len = Number(el.getAttribute('data-len')), cells = el.children;
+      if (cells.length !== len) { el.textContent = ''; for (var c = 0; c < len; c++) el.appendChild(document.createElement('i')); cells = el.children; }
+      txt = String(txt).toUpperCase(); if (txt.length > len) txt = txt.slice(0, len - 1) + '.'; if (el.getAttribute('data-flap') === 'track') while (txt.length < len) txt = ' ' + txt;
+      [].forEach.call(cells, function (cell, i) {
+        var fin = txt.charAt(i) || ' ';
+        if (instant || reduceMotion.matches || lite) { cell.textContent = fin; return; }
+        if (cell.textContent === fin) return;
+        var n = 3 + Math.floor(Math.random() * 4) + Math.floor(i / 3);
+        (function spin(k) {
+          cell.classList.remove('is-flip'); void cell.offsetWidth; cell.classList.add('is-flip');
+          cell.textContent = k <= 0 ? fin : flapAbc.charAt(Math.floor(Math.random() * flapAbc.length));
+          if (k > 0) setTimeout(function () { spin(k - 1); }, 70);
+        })(n);
+      });
+    };
+    var boardShow = function (k, instant) {
+      if (!board || !boardSt.length) return;
+      k = clamp(k, 0, boardSt.length - 1); var key = String(k);
+      if (key === boardShown && !instant) return; boardShown = key;
+      var st = boardSt[k];
+      flapSet(board.querySelector('[data-flap="time"]'), st.w, instant);
+      flapSet(board.querySelector('[data-flap="dest"]'), st.n, instant);
+      flapSet(board.querySelector('[data-flap="track"]'), String(k + 1), instant);
+    };
+    if (board) {
+      boardShow(boardSt.length - 1, true);
+      if ('IntersectionObserver' in window) new IntersectionObserver(function (en) { dio.classList.toggle('is-live', en[0].isIntersecting); }).observe(board);
+    }
     var markSector = function (k) {
       if (k === curSec) return; curSec = k;
+      if (k >= 0) boardShow(k < xs.length - 1 && !zoomed ? k + 1 : k);
       secs.forEach(function (r) { r.classList.toggle('is-cur', r.getAttribute('data-sector') === String(k)); });
       sts.forEach(function (g) { g.classList.toggle('is-cur', g.getAttribute('data-st') === String(k)); });
     };
@@ -676,7 +773,7 @@
       camera(clamp(cx - w / 2, 0, 1200 - w), 196, w);
       // Der Zug fährt zur gewählten Station und hält davor.
       if (train) train.style.transform = 'translate3d(' + ((xs[i] - 340) * worldW / 1200).toFixed(1) + 'px,0,0)';
-      markSector(i);
+      markSector(i); boardShow(i);
     };
     dio.addEventListener('click', function (e) {
       var b = e.target.closest('[data-dio-go]'); if (b) { go(b.getAttribute('data-dio-go')); return; }
@@ -753,8 +850,34 @@
     document.querySelectorAll('[data-mode-link]').forEach(function (a) {
       a.addEventListener('click', function () { setMode(a.getAttribute('data-mode-link')); });
     });
+    /* Billett: Formular füllt das Billett live */
+    var tk = document.querySelector('[data-ticket]');
+    var tkSet = function (sel, val, ph) { var el = tk.querySelector(sel); if (!el) return; el.textContent = val || ph; el.classList.toggle('is-empty', !val); };
+    var tkRender = function () {
+      if (!tk) return;
+      var mode = (form.querySelector('input[name="anliegen"]:checked') || {}).value || 'projekt';
+      var name = form.querySelector('[name="name"]').value.trim(), org = form.querySelector('[name="firma"]').value.trim();
+      var via = [].map.call(form.querySelectorAll('input[name="strecke[]"]:checked'), function (c) { return c.value; });
+      tkSet('[data-t-kind]', mode === 'stelle' ? 'Gesprächsanfrage' : 'Projektanfrage', '');
+      tkSet('[data-t-from]', name, 'Ihr Name');
+      tkSet('[data-t-org]', org, mode === 'stelle' ? 'Unternehmen und Stelle' : 'Firma');
+      tkSet('[data-t-via]', mode === 'stelle' ? 'Kennenlernen · Gespräch' : via.join(' → '), 'Strecke wählen');
+      form.querySelector('[data-route]').hidden = mode === 'stelle';
+      var d = new Date(); tk.querySelector('[data-t-date]').textContent = d.toLocaleDateString('de-CH', { day: '2-digit', month: '2-digit', year: 'numeric' });
+      var seed = (name + '|' + org + '|' + via.join() + '|' + mode), h = 2166136261;
+      for (var i = 0; i < seed.length; i++) { h ^= seed.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+      tk.querySelector('[data-t-no]').textContent = ('000000' + (h % 1000000)).slice(-6);
+      var stops = [], x = 0, hh = h;
+      for (var k = 0; k < 34; k++) { var w = 1 + (hh & 3); hh = Math.imul(hh ^ (hh >>> 13), 2654435761) >>> 0; stops.push('#1A1D21 ' + x + 'px ' + (x + w) + 'px', 'transparent ' + (x + w) + 'px ' + (x + w + 2 + (hh & 1)) + 'px'); x += w + 2 + (hh & 1); }
+      tk.querySelector('[data-t-code]').style.setProperty('--t-code', 'linear-gradient(90deg, ' + stops.join(', ') + ')');
+      tk.classList.remove('is-stamped');
+    };
+    form.addEventListener('input', tkRender); form.addEventListener('change', tkRender);
+    document.querySelectorAll('[data-mode-link]').forEach(function (a) { a.addEventListener('click', function () { setTimeout(tkRender, 0); }); });
+    tkRender();
     form.addEventListener('submit', function (e) {
       e.preventDefault();
+      if (tk) { tk.classList.remove('is-stamped'); void tk.offsetWidth; tk.classList.add('is-stamped'); }
       var status = form.querySelector('[data-form-status]');
       if (form.getAttribute('data-live') !== '1') {
         status.textContent = 'Testumgebung: Es wurde nichts gesendet. Kontakt bitte per E-Mail.';
