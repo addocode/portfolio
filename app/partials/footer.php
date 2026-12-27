@@ -24,5 +24,6 @@
 </div>
 <?php endif; ?>
 <script src="<?= e(asset('assets/js/site.js')) ?>" defer></script>
-</body>
+<?php if (!empty($home)): ?><script src="<?= e(asset('assets/js/deck.js')) ?>" defer></script>
+<?php endif; ?></body>
 </html>

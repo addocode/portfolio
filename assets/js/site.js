@@ -7,6 +7,12 @@
   var doc = document.documentElement;
   doc.classList.remove('no-js');
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  // ?fx=1 zeigt die volle Bewegung auch bei systemweit reduzierten Animationen (bleibt gemerkt, ?fx=0 löscht).
+  try {
+    var fxq = /[?&]fx=([01])/.exec(location.search);
+    if (fxq) { if (fxq[1] === '1') localStorage.setItem('fx', '1'); else localStorage.removeItem('fx'); }
+    if (localStorage.getItem('fx') === '1') reduceMotion = { matches: false };
+  } catch (e) {}
   // Schlanker Modus: Ohne Grafikbeschleunigung (z. B. Edge mit «Microsoft Basic Render Driver»)
   // zeichnet der Browser alles per Prozessor. Dann keine bildschirmfüllenden Film-Transformationen
   // und keine Dauer-Animationen. Testen: ?lite=1 bzw. ?lite=0 (gilt für die Sitzung).
@@ -39,8 +45,8 @@
     var cs = getComputedStyle(box);
     var avail = box.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
     if (box.classList.contains('is-tall')) { box.classList.remove('is-tall'); avail = box.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom); }
-    el.style.setProperty('--slide-avail', avail + 'px');
-    var nat = el.offsetHeight, natW = el.scrollWidth, w = el.clientWidth;
+    el.style.setProperty('--slide-avail', avail + 'px'); el.style.setProperty('--fit', '1');
+    var nat = el.offsetHeight, w = el.clientWidth, natW = el.hasAttribute('data-bleed') ? w : el.scrollWidth;
     var fit = Math.min(1, avail / Math.max(1, nat), w / Math.max(1, natW));
     if (fit < .58) { box.classList.add('is-tall'); fit = 1; }
     el.style.setProperty('--fit', fit.toFixed(4));
@@ -53,9 +59,13 @@
       if (on && !box.classList.contains('slide')) {
         var wrap = document.createElement('div'); wrap.className = 'slide';
         if (el.getAttribute('data-tone')) wrap.setAttribute('data-tone', el.getAttribute('data-tone'));
+        if (el.hasAttribute('data-bleed')) wrap.classList.add('is-bleed');
+        // CAD-Raster läuft auf dunklen und blauen Folien weiter (gleiche Spalten wie die Seite)
+        var lines = document.querySelector('.gridlines');
+        if (lines && el.getAttribute('data-tone')) { var cad = lines.cloneNode(true); cad.className = 'cadgrid'; wrap.appendChild(cad); }
         box.insertBefore(wrap, el); wrap.appendChild(el);
         // Jeder Bereich hält kurz an (Haltestrecke 55vh); Bereiche mit Ablauf haben ihren eigenen Weg.
-        var run = el.getAttribute('data-pin') || '55';
+        var run = el.getAttribute('data-pin') || '0';
         if (run) {
           var pin = document.createElement('div'); pin.className = 'pin';
           pin.setAttribute('data-pin-name', el.getAttribute('data-pin-name') || '');
@@ -116,6 +126,7 @@
   };
   var lastY = window.scrollY, lastDir = 0, idle = null, gliding = false;
   var settle = function () {
+    if (doc.classList.contains('deck')) return; // Folienwechsel übernimmt deck.js
     if (!doc.classList.contains('slides')) return;
     if (gliding) { gliding = false; return; }
     var y = window.scrollY, best = null, bd = 1e9, lim = window.innerHeight * .22;
@@ -138,7 +149,7 @@
   // Anhaltspunkt an; der Rest dieser Geste wird verworfen. Langsames Scrollen bleibt unberührt.
   var fl = { t: 0, dir: 0, n: 0, v: 0, fast: false, caught: false, y0: 0, target: null, last: 0 };
   window.addEventListener('wheel', function (e) {
-    if (!doc.classList.contains('slides') || e.ctrlKey || !e.deltaY) return;
+    if (!doc.classList.contains('slides') || doc.classList.contains('deck') || e.ctrlKey || !e.deltaY) return;
     var now = performance.now(), dy = e.deltaMode === 1 ? e.deltaY * 40 : (e.deltaMode === 2 ? e.deltaY * window.innerHeight : e.deltaY);
     var dir = dy > 0 ? 1 : -1, dt = now - fl.t, ady = Math.abs(dy);
     var fresh = dt > 160 || dir !== fl.dir || (fl.caught && ady > fl.last * 1.8 && fl.last < 24);
@@ -183,57 +194,94 @@
     var label = hero.querySelector('[data-video-label]');
     var box = null, ticking = false, cinematic = false, onFilm = false, heroTop = 0, heroDist = 1, heroH = 0;
 
-    // Nur Transform und Opacity ändern sich beim Scrollen: das erledigt die Grafikkarte
-    // (früher clip-path auf dem Video, das musste jedes Bild neu gezeichnet werden).
+    // Start: Film füllt das ganze Fenster, der Name steht riesig in einer Zeile.
+    // Beim Scrollen zieht sich der Film in die Box zurück, der Name wandert an seinen Platz.
+    // Nur Transform und Opacity ändern sich, das erledigt die Grafikkarte.
+    var copies = [].map.call(hero.querySelectorAll('.hero__text'), function (t) {
+      var sp = t.querySelectorAll('.hero__name span');
+      return { a: sp[0], d: sp[1], sub: t.querySelector('.hero__sub') };
+    });
     var reset = function () {
       [film, inner, bar].forEach(function (el) { if (el) el.style.transform = ''; });
+      copies.forEach(function (c) { [c.a, c.d, c.sub].forEach(function (el) { el.style.transform = ''; }); });
       [shade, paths, hint].forEach(function (el) { if (el) el.style.opacity = ''; });
+      if (paths) paths.style.pointerEvents = '';
       document.body.classList.remove('on-film'); onFilm = false;
     };
     var measure = function () {
       if (!cinematic) return;
       reset();
-      var s = stage.getBoundingClientRect();
-      var f = frame.getBoundingClientRect();
-      var bb = bar ? bar.getBoundingClientRect() : { height: 0 };
-      box = { W: s.width, H: s.height, t: f.top - s.top, l: f.left - s.left, r: s.right - f.right, b: s.bottom - f.bottom, bh: bb.height };
+      var s = stage.getBoundingClientRect(), f = frame.getBoundingClientRect();
+      var rel = function (el) { var r = el.getBoundingClientRect(); return { l: r.left - s.left, t: r.top - s.top, w: r.width, h: r.height }; };
+      var A = rel(copies[0].a), D = rel(copies[0].d), S = rel(copies[0].sub);
+      box = { W: s.width, H: s.height, t: f.top - s.top, l: f.left - s.left, r: s.right - f.right, b: s.bottom - f.bottom, A: A, D: D, S: S };
+      var gap = A.h * .2, room = (s.width - 2 * A.l) * .985;
+      box.s = Math.min(room / (A.w + gap + D.w), s.height * .46 / A.h); box.gap = gap;
+      box.sy = s.height - S.h - 74;                      // Untertitel über der Filmleiste
+      box.ny = box.sy - A.h * box.s - s.height * .025;   // Name darüber
       heroTop = hero.getBoundingClientRect().top + window.scrollY;
       heroH = hero.offsetHeight;
       heroDist = Math.max(1, heroH - window.innerHeight);
       render();
     };
 
+    var place = function (el, r, x, y, sc, e, ex, ey) {
+      var k = Math.pow(sc, 1 - e); // ex, ey: eigener Takt je Achse, damit sich die Wörter nicht überdecken
+      el.style.transform = 'translate(' + ((x - r.l) * (1 - (ex === undefined ? e : ex))).toFixed(2) + 'px,' + ((y - r.t) * (1 - (ey === undefined ? e : ey))).toFixed(2) + 'px) scale(' + k.toFixed(4) + ')';
+    };
+    var resume = null;
     var render = function () {
       ticking = false;
       if (!cinematic || !box) return;
       var p = clamp((window.scrollY - heroTop) / heroDist, 0, 1);
-      var e = ease(clamp(p / .72, 0, 1));
-      var k = 1 - e;
-      var l = box.l * k, t = box.t * k, r = box.r * k, b = box.b * k;
+      var e = ease(clamp(p / .92, 0, 1));
+      var l = box.l * e, t = box.t * e, r = box.r * e, b = box.b * e;
       var sx = (box.W - l - r) / box.W, sy = (box.H - t - b) / box.H;
       film.style.transform = 'translate3d(' + l.toFixed(2) + 'px,' + t.toFixed(2) + 'px,0) scale(' + sx.toFixed(5) + ',' + sy.toFixed(5) + ')';
       inner.style.transform = 'scale(' + (1 / sx).toFixed(5) + ',' + (1 / sy).toFixed(5) + ') translate3d(' + (-l).toFixed(2) + 'px,' + (-t).toFixed(2) + 'px,0)';
-      if (bar) bar.style.transform = 'translate3d(' + l.toFixed(2) + 'px,' + (-b).toFixed(2) + 'px,0)';
-      if (shade) shade.style.opacity = e.toFixed(3);
-      if (hint) hint.style.opacity = clamp((e - .85) / .15, 0, 1).toFixed(3);
-      if (paths) paths.style.opacity = (1 - clamp(e * 2.2, 0, 1)).toFixed(3);
-      var heroBottom = heroTop + heroH - window.scrollY;
-      var nowOn = e > .92 && heroBottom > 80;
+      if (video) { // Bild passt sich der Box an, statt nur einen Ausschnitt zu zeigen
+        var fw = box.W - l - r, fh = box.H - t - b, vs = Math.max(fw / box.W, fh / box.H);
+        video.style.transform = 'translate(' + (l + fw / 2 - box.W / 2).toFixed(2) + 'px,' + (t + fh / 2 - box.H / 2).toFixed(2) + 'px) scale(' + vs.toFixed(5) + ')';
+      }
+      copies.forEach(function (c) {
+        place(c.a, box.A, box.A.l, box.ny, box.s, e, e, 1 - Math.pow(1 - e, 2.2));
+        place(c.d, box.D, box.A.l + (box.A.w + box.gap) * box.s, box.ny, box.s, e, Math.pow(e, 1.5), e);
+        place(c.sub, box.S, box.S.l, box.sy, 1, e);
+      });
+      if (bar) bar.style.transform = 'translate3d(' + (l + (box.A.l - 14) * (1 - e)).toFixed(2) + 'px,' + (-b).toFixed(2) + 'px,0)';
+      if (shade) shade.style.opacity = (1 - e).toFixed(3);
+      if (hint) hint.style.opacity = (1 - clamp(p * 6, 0, 1)).toFixed(3);
+      if (paths) { paths.style.opacity = clamp((e - .72) / .28, 0, 1).toFixed(3); paths.style.pointerEvents = e > .8 ? '' : 'none'; }
+      var nowOn = t < 5 && heroTop + heroH - window.scrollY > 80;
       if (nowOn !== onFilm) { onFilm = nowOn; document.body.classList.toggle('on-film', nowOn); }
+      // Ohne Grafikkarte: Film steht während der Bewegung kurz still, damit nichts ruckelt
+      if (lite && video && p > 0 && p < 1 && toggle.getAttribute('aria-pressed') !== 'true') {
+        if (!video.paused) video.pause();
+        clearTimeout(resume); resume = setTimeout(function () { if (toggle.getAttribute('aria-pressed') !== 'true' && onStage) { var pr = video.play(); if (pr && pr.catch) pr.catch(function () {}); } }, 220);
+      }
     };
+    var onStage = true;
 
     var onScroll = function () { if (!ticking) { ticking = true; requestAnimationFrame(render); } };
 
     var setHeroMode = function () {
       // Das Öffnen folgt direkt dem Scrollen (vom Menschen gesteuert, keine Autoplay-Bewegung).
       // Darum auch bei «Bewegung reduzieren» aktiv: Windows meldet das oft systemweit (Edge).
-      cinematic = desktop.matches && !lite;
+      cinematic = desktop.matches;
       hero.classList.toggle('is-cinematic', cinematic);
-      if (!cinematic) reset();
+      if (!cinematic) { reset(); if (video) video.style.transform = ''; }
       measure();
     };
 
     setHeroMode();
+    // Auftakt: Name steigt auf, der Film fährt leicht heran (einmalig, nur ganz oben)
+    if (cinematic && !reduceMotion.matches && window.scrollY < 10 && stage.animate) {
+      hero.querySelectorAll('.hero__name').forEach(function (n) {
+        n.animate([{ transform: 'translateY(9vh)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 900, delay: 150, easing: 'cubic-bezier(.2,.7,.1,1)', fill: 'backwards' });
+      });
+      hero.querySelectorAll('.hero__sub').forEach(function (n) { n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600, delay: 700, fill: 'backwards' }); });
+      if (!lite) hero.querySelector('[data-film-inner]').parentNode.animate([{ opacity: .0 }, { opacity: 1 }], { duration: 500 });
+    }
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', function () { requestAnimationFrame(measure); });
     desktop.addEventListener && desktop.addEventListener('change', setHeroMode);
@@ -254,6 +302,7 @@
       if ('IntersectionObserver' in window) {
         new IntersectionObserver(function (entries) {
           entries.forEach(function (en) {
+            onStage = en.isIntersecting;
             if (toggle.getAttribute('aria-pressed') === 'true') return;
             if (en.isIntersecting) { var pr = video.play(); if (pr && pr.catch) pr.catch(function () {}); } else { video.pause(); }
           });
@@ -758,19 +807,20 @@
 
     // Kamerafahrt per CSS-Transform auf der ganzen Szene (Grafikkarte statt viewBox-Neuzeichnen).
     var camera = function (vx, vy, vw) {
-      var sc = 1200 / vw;
+      var zf = world.offsetWidth / stageEl.clientWidth || 1, sc = 1200 / vw / zf; // Welt ist im Folienmodus breiter als das Fenster
       world.style.transform = 'translate(' + (-sc * vx / 1200 * 100).toFixed(3) + '%,' + (-sc * (vy - 120) / 320 * 100).toFixed(3) + '%) scale(' + sc.toFixed(4) + ')';
     };
     var go = function (i) {
       i = Number(i);
       dio.querySelectorAll('[data-dio-go]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-dio-go') === String(i) ? 'true' : 'false'); });
       sts.forEach(function (g) { g.classList.toggle('is-on', g.getAttribute('data-st') === String(i)); });
-      if (i < 0) { zoomed = false; card.hidden = true; world.style.transform = ''; onScrollAll(); return; }
+      if (i < 0) { zoomed = false; card.hidden = true; world.classList.remove('is-zoom'); world.style.transform = ''; if (pinUpdate) pinUpdate(); onScrollAll(); return; }
       zoomed = true;
       card.hidden = false;
       dio.querySelectorAll('[data-dio-info]').forEach(function (d) { d.hidden = d.getAttribute('data-dio-info') !== String(i); });
       var w = 800, cx = xs[i] + (window.innerWidth >= 1024 ? 170 : 0);
-      camera(clamp(cx - w / 2, 0, 1200 - w), 196, w);
+      camera(clamp(cx - w / 2, 0, 1200 - w), 440 - 320 / (1200 / w / (world.offsetWidth / stageEl.clientWidth || 1)), w);
+      world.classList.add('is-zoom');
       // Der Zug fährt zur gewählten Station und hält davor.
       if (train) train.style.transform = 'translate3d(' + ((xs[i] - 340) * worldW / 1200).toFixed(1) + 'px,0,0)';
       markSector(i); boardShow(i);
@@ -794,6 +844,11 @@
       var x = -340 + p * 1180; // Lok fährt vorne: von links ausserhalb bis kurz nach der letzten Station
       train.style.transform = 'translate3d(' + (x * worldW / 1200).toFixed(1) + 'px,0,0)';
       stageEl.style.setProperty('--tp', p.toFixed(3));
+      // Kamera fährt mit: Die Landschaft ist breiter als das Fenster und zieht am Zug vorbei
+      if (doc.classList.contains('slides')) {
+        var over = Math.max(0, worldW - stageEl.clientWidth), hx = (x + 230) * worldW / 1200;
+        world.style.transform = over ? 'translate3d(' + (-clamp(hx - stageEl.clientWidth * .5, 0, over)).toFixed(1) + 'px,0,0)' : '';
+      }
       if (wheels) wheels.style.setProperty('--rot', ((x * 14) % 360).toFixed(0) + 'deg');
       dio.classList.toggle('is-running', p > .01 && p < .99);
       var head = x + 326, n = -1;

@@ -4,8 +4,10 @@
 $textBlock = function (bool $copy) use ($h): void { ?>
       <div class="hero__text">
         <<?= $copy ? 'p' : 'h1' ?> class="hero__name"><span><?= e($h['first']) ?></span> <span><?= e($h['last']) ?></span></<?= $copy ? 'p' : 'h1' ?>>
+        <div class="hero__sub">
         <p class="hero__role"><?= e($h['role']) ?> <small><?= e($h['role_note']) ?></small></p>
         <p class="hero__lead"><?= e($h['lead']) ?></p>
+        </div>
       </div>
 <?php };
 $pathsBlock = function (bool $copy) use ($h): void { ?>
