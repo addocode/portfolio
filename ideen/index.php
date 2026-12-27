@@ -77,6 +77,13 @@ $ideen = [
         'quelle'=> 'Hauptvariante V0.6, gesichert vor Film-Start, Folienwechsel und randloser Bahnlinie',
         'text'  => 'Kontrastfolien, Abfahrtstafel, CoT Mini-Demo, Kontakt als Billett, Film öffnet sich aus der Box.',
     ],
+    [
+        'nr'    => 11,
+        'name'  => 'Hauptvariante V0.7',
+        'datum' => '27.12.2026',
+        'quelle'=> 'Hauptvariante V0.7, gesichert vor A-Logo im Startfilm und 3D-Landschaft',
+        'text'  => 'Startfilm randlos mit grossem Namen, Folienwechsel mit sichtbarem Inhalt, Bahnlinie hell und flach gezeichnet, nur CD-Farben.',
+    ],
 ];
 ?>
 <!doctype html>

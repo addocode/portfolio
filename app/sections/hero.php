@@ -3,7 +3,11 @@
    als weisse Kopie im Film-Layer. So wird der Name weiss, sobald der Film ihn erreicht. */
 $textBlock = function (bool $copy) use ($h): void { ?>
       <div class="hero__text">
-        <<?= $copy ? 'p' : 'h1' ?> class="hero__name"><span><?= e($h['first']) ?></span> <span><?= e($h['last']) ?></span></<?= $copy ? 'p' : 'h1' ?>>
+<?php if ($copy): ?>
+        <p class="hero__name"><span><?= e($h['first']) ?></span> <span><?= e($h['last']) ?></span></p>
+<?php else: ?>
+        <h1 class="hero__name" data-name><span><?= e($h['first']) ?></span> <span><?= e($h['last']) ?></span><canvas class="hero__fill" data-name-fill aria-hidden="true"></canvas></h1>
+<?php endif; ?>
         <div class="hero__sub">
         <p class="hero__role"><?= e($h['role']) ?> <small><?= e($h['role_note']) ?></small></p>
         <p class="hero__lead"><?= e($h['lead']) ?></p>
@@ -52,6 +56,7 @@ $pathsBlock = function (bool $copy) use ($h): void { ?>
       </div>
     </div>
 <?php $pathsBlock(false); ?>
+    <svg class="hero__mark" data-mark viewBox="0 0 31.27 24.64" aria-hidden="true"><path d="M12.17,21.54l-4.73,3.1H0L12.92,1.59c1.19-2.12,4.24-2.12,5.43,0l12.92,23.05h-6.05l-7.47-4.89,6.3-4.36-9.06-6.27-1.02-.71c-.76-.53-1.8.01-1.8.94v12.19Z"/><path opacity=".78" d="M31.27 24.64 25.22 24.64 17.75 19.75 25.52 14.38 27.36 17.68Z"/><path opacity=".5" d="M21.68 15.39 16.34 18.83 14.45 20.05 13.66 20.56 13.66 10.22 15.29 11.27Z"/></svg>
     <span class="hero__scroll" aria-hidden="true">Weiter scrollen</span>
   </div>
   <span class="hero__snap hero__snap--start" aria-hidden="true"></span>

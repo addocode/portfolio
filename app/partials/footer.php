@@ -23,6 +23,8 @@
   <strong><?= site_env() === 'test' ? 'TEST' : 'DEV' ?></strong> <?= e(preg_replace("/^.*· /", "", SITE_VERSION)) ?><span> · <?= e(DEPLOY_MARK) ?> · nicht öffentlich · <a href="/ideen/" style="color:inherit">Ideen</a></span>
 </div>
 <?php endif; ?>
+<?php if (!empty($home)): ?><script src="<?= e(asset('assets/js/landschaft.js')) ?>" defer></script>
+<?php endif; ?>
 <script src="<?= e(asset('assets/js/site.js')) ?>" defer></script>
 <?php if (!empty($home)): ?><script src="<?= e(asset('assets/js/deck.js')) ?>" defer></script>
 <?php endif; ?></body>

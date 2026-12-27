@@ -11,7 +11,7 @@
   try {
     var fxq = /[?&]fx=([01])/.exec(location.search);
     if (fxq) { if (fxq[1] === '1') localStorage.setItem('fx', '1'); else localStorage.removeItem('fx'); }
-    if (localStorage.getItem('fx') === '1') reduceMotion = { matches: false };
+    if (localStorage.getItem('fx') === '1') { reduceMotion = { matches: false }; doc.classList.add('fx'); }
   } catch (e) {}
   // Schlanker Modus: Ohne Grafikbeschleunigung (z. B. Edge mit «Microsoft Basic Render Driver»)
   // zeichnet der Browser alles per Prozessor. Dann keine bildschirmfüllenden Film-Transformationen
@@ -194,41 +194,70 @@
     var label = hero.querySelector('[data-video-label]');
     var box = null, ticking = false, cinematic = false, onFilm = false, heroTop = 0, heroDist = 1, heroH = 0;
 
-    // Start: Film füllt das ganze Fenster, der Name steht riesig in einer Zeile.
-    // Beim Scrollen zieht sich der Film in die Box zurück, der Name wandert an seinen Platz.
-    // Nur Transform und Opacity ändern sich, das erledigt die Grafikkarte.
-    var copies = [].map.call(hero.querySelectorAll('.hero__text'), function (t) {
-      var sp = t.querySelectorAll('.hero__name span');
-      return { a: sp[0], d: sp[1], sub: t.querySelector('.hero__sub') };
-    });
+    // Start: Der Film füllt das ganze Fenster, in der Mitte steht das weisse A, der Name klein unten rechts.
+    // Beim Scrollen zieht sich der Film in die Box zurück, das A fliegt in die Kopfzeile und der Name
+    // wandert nach links. Dabei füllt sich die Schrift mit dem laufenden Film (Canvas, nur so gross wie der Name).
+    var onStage = true;
+    var nameEl = hero.querySelector('[data-name]'), fill = hero.querySelector('[data-name-fill]'), mark = hero.querySelector('[data-mark]');
+    var words = nameEl.querySelectorAll('span'), subs = hero.querySelectorAll('.hero__sub');
+    var brand = document.querySelector('.site-header .brand img');
+    var fctx = fill.getContext('2d'), canFill = !!fctx && 'letterSpacing' in fctx, fillOn = false, fillGeo = null;
     var reset = function () {
-      [film, inner, bar].forEach(function (el) { if (el) el.style.transform = ''; });
-      copies.forEach(function (c) { [c.a, c.d, c.sub].forEach(function (el) { el.style.transform = ''; }); });
-      [shade, paths, hint].forEach(function (el) { if (el) el.style.opacity = ''; });
+      [film, inner, bar, nameEl, mark].forEach(function (el) { if (el) el.style.transform = ''; });
+      subs.forEach(function (el) { el.style.transform = ''; });
+      [shade, paths, hint, fill, mark, brand].forEach(function (el) { if (el) el.style.opacity = ''; });
+      nameEl.style.color = '';
       if (paths) paths.style.pointerEvents = '';
       document.body.classList.remove('on-film'); onFilm = false;
     };
+    // Schriftgeometrie für das Canvas: gleiche Schrift, gleiche Grundlinie wie der HTML-Text
+    var sizeFill = function () {
+      if (!canFill) return;
+      var cs = getComputedStyle(nameEl), fs = parseFloat(cs.fontSize), dpr = lite ? 1 : Math.min(2, window.devicePixelRatio || 1), pad = Math.ceil(fs * .16);
+      var w = 0; words.forEach(function (x) { w = Math.max(w, x.offsetWidth); });
+      fillGeo = { w: w + pad * 2, h: nameEl.offsetHeight + pad * 2, pad: pad, dpr: dpr, ls: cs.letterSpacing, font: cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily };
+      fill.width = Math.round(fillGeo.w * dpr); fill.height = Math.round(fillGeo.h * dpr);
+      fill.style.cssText += ';width:' + fillGeo.w + 'px;height:' + fillGeo.h + 'px;left:' + (-pad) + 'px;top:' + (-pad) + 'px';
+      fctx.font = fillGeo.font; fctx.letterSpacing = fillGeo.ls;
+      var m = fctx.measureText('Ag'), lh = words[0].offsetHeight;
+      fillGeo.lines = [].map.call(words, function (x) { return [x.textContent, x.offsetLeft + pad, x.offsetTop + pad + (lh - m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2 + m.fontBoundingBoxAscent]; });
+      drawFill();
+    };
+    var drawFill = function () {
+      if (!canFill || !fillGeo || !video || video.readyState < 2) return;
+      var g = fillGeo, c = fctx, vw = video.videoWidth, vh = video.videoHeight, k = Math.max(g.w / vw, g.h / vh);
+      c.setTransform(g.dpr, 0, 0, g.dpr, 0, 0); c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, g.w, g.h);
+      c.font = g.font; c.letterSpacing = g.ls; c.fillStyle = '#fff';
+      g.lines.forEach(function (t) { c.fillText(t[0], t[1], t[2]); });
+      c.globalCompositeOperation = 'source-in'; c.drawImage(video, (g.w - vw * k) / 2, (g.h - vh * k) / 2, vw * k, vh * k);
+    };
+    var loopOn = false;
+    var fillLoop = function () {
+      if (!fillOn || !onStage || video.paused) { loopOn = false; return; }
+      loopOn = true; drawFill();
+      if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(fillLoop); else setTimeout(fillLoop, 42);
+    };
+    var wakeFill = function () { if (fillOn && !loopOn) { drawFill(); fillLoop(); } };
+    if (video) ['play', 'playing', 'loadeddata', 'seeked'].forEach(function (n) { video.addEventListener(n, wakeFill); });
+
     var measure = function () {
       if (!cinematic) return;
       reset();
       var s = stage.getBoundingClientRect(), f = frame.getBoundingClientRect();
       var rel = function (el) { var r = el.getBoundingClientRect(); return { l: r.left - s.left, t: r.top - s.top, w: r.width, h: r.height }; };
-      var A = rel(copies[0].a), D = rel(copies[0].d), S = rel(copies[0].sub);
-      box = { W: s.width, H: s.height, t: f.top - s.top, l: f.left - s.left, r: s.right - f.right, b: s.bottom - f.bottom, A: A, D: D, S: S };
-      var gap = A.h * .2, room = (s.width - 2 * A.l) * .985;
-      box.s = Math.min(room / (A.w + gap + D.w), s.height * .46 / A.h); box.gap = gap;
-      box.sy = s.height - S.h - 74;                      // Untertitel über der Filmleiste
-      box.ny = box.sy - A.h * box.s - s.height * .025;   // Name darüber
+      var A = rel(words[0]), D = rel(words[1]), S = rel(subs[0]), M = rel(mark), B = brand ? rel(brand) : M, N = rel(nameEl);
+      box = { W: s.width, H: s.height, t: f.top - s.top, l: f.left - s.left, r: s.right - f.right, b: s.bottom - f.bottom, N: N, S: S, M: M, B: B, g: A.l };
+      box.ns = Math.min(.5, s.width * .2 / D.w);               // Name am Start: rund ein Fünftel der Breite
+      box.nx = s.width - A.l - D.w * box.ns - 6;
+      box.ny = s.height - N.h * box.ns - 74;
+      box.sy = s.height - S.h - 74;                            // Untertitel über der Filmleiste
       heroTop = hero.getBoundingClientRect().top + window.scrollY;
       heroH = hero.offsetHeight;
       heroDist = Math.max(1, heroH - window.innerHeight);
+      sizeFill();
       render();
     };
 
-    var place = function (el, r, x, y, sc, e, ex, ey) {
-      var k = Math.pow(sc, 1 - e); // ex, ey: eigener Takt je Achse, damit sich die Wörter nicht überdecken
-      el.style.transform = 'translate(' + ((x - r.l) * (1 - (ex === undefined ? e : ex))).toFixed(2) + 'px,' + ((y - r.t) * (1 - (ey === undefined ? e : ey))).toFixed(2) + 'px) scale(' + k.toFixed(4) + ')';
-    };
     var resume = null;
     var render = function () {
       ticking = false;
@@ -243,12 +272,23 @@
         var fw = box.W - l - r, fh = box.H - t - b, vs = Math.max(fw / box.W, fh / box.H);
         video.style.transform = 'translate(' + (l + fw / 2 - box.W / 2).toFixed(2) + 'px,' + (t + fh / 2 - box.H / 2).toFixed(2) + 'px) scale(' + vs.toFixed(5) + ')';
       }
-      copies.forEach(function (c) {
-        place(c.a, box.A, box.A.l, box.ny, box.s, e, e, 1 - Math.pow(1 - e, 2.2));
-        place(c.d, box.D, box.A.l + (box.A.w + box.gap) * box.s, box.ny, box.s, e, Math.pow(e, 1.5), e);
-        place(c.sub, box.S, box.S.l, box.sy, 1, e);
-      });
-      if (bar) bar.style.transform = 'translate3d(' + (l + (box.A.l - 14) * (1 - e)).toFixed(2) + 'px,' + (-b).toFixed(2) + 'px,0)';
+      // Name: von unten rechts nach links, wird dabei gross
+      var k = Math.pow(box.ns, 1 - e);
+      nameEl.style.transform = 'translate(' + ((box.nx - box.N.l) * (1 - e)).toFixed(2) + 'px,' + ((box.ny - box.N.t) * (1 - e)).toFixed(2) + 'px) scale(' + k.toFixed(4) + ')';
+      var fo = clamp((e - .58) / .34, 0, 1);
+      fill.style.opacity = canFill ? fo.toFixed(3) : '0';
+      if (!canFill) nameEl.style.color = e > .5 ? '#1F77A6' : '';
+      if ((fo > 0) !== fillOn) { fillOn = fo > 0; wakeFill(); }
+      subs.forEach(function (el) { el.style.transform = 'translate(0,' + ((box.sy - box.S.t) * (1 - e)).toFixed(2) + 'px)'; });
+      // A-Logo: aus der Mitte an seinen Platz in der Kopfzeile
+      var m = ease(clamp(p / .62, 0, 1)), ms = Math.pow(box.B.w / box.M.w, m);
+      mark.style.transform = 'translate(' + ((box.B.l - box.M.l) * m).toFixed(2) + 'px,' + ((box.B.t - box.M.t) * m).toFixed(2) + 'px) scale(' + ms.toFixed(5) + ')';
+      mark.style.opacity = m < 1 ? '1' : '0';
+      // Sobald das A den Film verlässt, wechselt es von Weiss zu Blau
+      var mw = box.M.w * ms, mx = box.M.l + (box.B.l - box.M.l) * m + mw / 2, my = box.M.t + (box.B.t - box.M.t) * m + mw * .4;
+      mark.classList.toggle('is-out', mx < l || my < t || (my < 64 && !(t < 5)));
+      if (brand) brand.style.opacity = m < 1 ? '0' : '1';
+      if (bar) bar.style.transform = 'translate3d(' + (l + (box.g - 14) * (1 - e)).toFixed(2) + 'px,' + (-b).toFixed(2) + 'px,0)';
       if (shade) shade.style.opacity = (1 - e).toFixed(3);
       if (hint) hint.style.opacity = (1 - clamp(p * 6, 0, 1)).toFixed(3);
       if (paths) { paths.style.opacity = clamp((e - .72) / .28, 0, 1).toFixed(3); paths.style.pointerEvents = e > .8 ? '' : 'none'; }
@@ -260,8 +300,6 @@
         clearTimeout(resume); resume = setTimeout(function () { if (toggle.getAttribute('aria-pressed') !== 'true' && onStage) { var pr = video.play(); if (pr && pr.catch) pr.catch(function () {}); } }, 220);
       }
     };
-    var onStage = true;
-
     var onScroll = function () { if (!ticking) { ticking = true; requestAnimationFrame(render); } };
 
     var setHeroMode = function () {
@@ -274,11 +312,10 @@
     };
 
     setHeroMode();
-    // Auftakt: Name steigt auf, der Film fährt leicht heran (einmalig, nur ganz oben)
+    // Auftakt: Das A steigt auf, danach folgen Name und Untertitel (einmalig, nur ganz oben)
     if (cinematic && !reduceMotion.matches && window.scrollY < 10 && stage.animate) {
-      hero.querySelectorAll('.hero__name').forEach(function (n) {
-        n.animate([{ transform: 'translateY(9vh)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 900, delay: 150, easing: 'cubic-bezier(.2,.7,.1,1)', fill: 'backwards' });
-      });
+      mark.querySelectorAll('path').forEach(function (n, i) { n.animate([{ transform: 'translateY(5px)', opacity: 0 }, { transform: 'none', opacity: n.getAttribute('opacity') || 1 }], { duration: 800, delay: 150 + i * 160, easing: 'cubic-bezier(.2,.7,.1,1)', fill: 'backwards' }); });
+      words.forEach(function (n, i) { n.animate([{ transform: 'translateY(40%)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 700, delay: 600 + i * 90, easing: 'cubic-bezier(.2,.7,.1,1)', fill: 'backwards' }); });
       hero.querySelectorAll('.hero__sub').forEach(function (n) { n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600, delay: 700, fill: 'backwards' }); });
       if (!lite) hero.querySelector('[data-film-inner]').parentNode.animate([{ opacity: .0 }, { opacity: 1 }], { duration: 500 });
     }
@@ -747,20 +784,19 @@
     }
   }
 
-  /* 9 Werdegang-Diorama: Kamera fährt zur Station, Zug fährt beim Scrollen -- */
+  /* 9 Werdegang als Bahnlinie: Der Scrollweg fährt den Zug durch die Landschaft (landschaft.js) -- */
   var dio = document.querySelector('[data-diorama]');
   var trainRead = function () { return null; };
   var trainWrite = function () {};
-  if (dio) {
-    var world = dio.querySelector('[data-dio-world]');
-    var card = dio.querySelector('[data-dio-card]');
-    var train = dio.querySelector('[data-dio-train]');
-    var stageEl = dio.querySelector('.diorama__stage');
-    var sts = dio.querySelectorAll('[data-st]');
-    var xs = [], zoomed = false, worldW = 0, passed = -2, curSec = -2;
-    var wheels = dio.querySelector('[data-dio-wheels]');
-    var secs = dio.querySelectorAll('[data-sector]');
-    var sectorOf = function (hx) { var best = 0; xs.forEach(function (sx, k) { if (Math.abs(hx - sx) < Math.abs(hx - xs[best])) best = k; }); return best; };
+  if (dio && window.Landschaft) {
+    var LS = window.Landschaft;
+    var bahn = dio.querySelector('[data-bahn]'), bWorld = bahn.querySelector('[data-bahn-world]'), bTrain = bahn.querySelector('[data-bahn-train]');
+    var bModels = bahn.querySelectorAll('[data-bahn-model]'), bNames = bahn.querySelectorAll('[data-bahn-name]');
+    var bPath = bahn.querySelector('[data-bahn-leader]'), bKnot = bahn.querySelector('[data-bahn-knot]');
+    var card = dio.querySelector('[data-dio-card]'), infos = card.querySelectorAll('[data-dio-info]'), goBtns = dio.querySelectorAll('[data-dio-go]');
+    var nSt = bNames.length, HALT = 64, ENTRY = -620;          // Zugspitze hält 64 Einheiten nach der Stationsmitte
+    var bS = 1, bW = 0, bH = 0, cxS = 0, cyS = 0, bCur = -1, bX = ENTRY, bT = ENTRY, bRaf = 0, bReady = false, manual = null, manualY = 0;
+    var cardBox = null, tops = [82, 100, 70, 86, 60, 112];
     /* Abfahrtstafel: Fallblätter klappen auf den nächsten Halt */
     var board = dio.querySelector('[data-board]'), boardSt = [], boardShown = '';
     try { boardSt = JSON.parse(board ? board.getAttribute('data-stations') : '[]'); } catch (er) { boardSt = []; }
@@ -771,10 +807,12 @@
       txt = String(txt).toUpperCase(); if (txt.length > len) txt = txt.slice(0, len - 1) + '.'; if (el.getAttribute('data-flap') === 'track') while (txt.length < len) txt = ' ' + txt;
       [].forEach.call(cells, function (cell, i) {
         var fin = txt.charAt(i) || ' ';
+        var tk = cell.tk = (cell.tk || 0) + 1; // neuer Text bricht laufendes Klappen ab
         if (instant || reduceMotion.matches || lite) { cell.textContent = fin; return; }
         if (cell.textContent === fin) return;
         var n = 3 + Math.floor(Math.random() * 4) + Math.floor(i / 3);
         (function spin(k) {
+          if (cell.tk !== tk) return;
           cell.classList.remove('is-flip'); void cell.offsetWidth; cell.classList.add('is-flip');
           cell.textContent = k <= 0 ? fin : flapAbc.charAt(Math.floor(Math.random() * flapAbc.length));
           if (k > 0) setTimeout(function () { spin(k - 1); }, 70);
@@ -790,72 +828,92 @@
       flapSet(board.querySelector('[data-flap="dest"]'), st.n, instant);
       flapSet(board.querySelector('[data-flap="track"]'), String(k + 1), instant);
     };
-    if (board) {
-      boardShow(boardSt.length - 1, true);
-      if ('IntersectionObserver' in window) new IntersectionObserver(function (en) { dio.classList.toggle('is-live', en[0].isIntersecting); }).observe(board);
-    }
-    var markSector = function (k) {
-      if (k === curSec) return; curSec = k;
-      if (k >= 0) boardShow(k < xs.length - 1 && !zoomed ? k + 1 : k);
-      secs.forEach(function (r) { r.classList.toggle('is-cur', r.getAttribute('data-sector') === String(k)); });
-      sts.forEach(function (g) { g.classList.toggle('is-cur', g.getAttribute('data-st') === String(k)); });
-    };
-    sts.forEach(function (g) { xs.push(Number(/translate\(([\d.]+)/.exec(g.getAttribute('transform'))[1])); });
-    var measureWorld = function () { worldW = world.offsetWidth; };
-    measureWorld();
-    window.addEventListener('resize', function () { requestAnimationFrame(measureWorld); });
+    if (board) boardShow(0, true);
 
-    // Kamerafahrt per CSS-Transform auf der ganzen Szene (Grafikkarte statt viewBox-Neuzeichnen).
-    var camera = function (vx, vy, vw) {
-      var zf = world.offsetWidth / stageEl.clientWidth || 1, sc = 1200 / vw / zf; // Welt ist im Folienmodus breiter als das Fenster
-      world.style.transform = 'translate(' + (-sc * vx / 1200 * 100).toFixed(3) + '%,' + (-sc * (vy - 120) / 320 * 100).toFixed(3) + '%) scale(' + sc.toFixed(4) + ')';
+    var bLayout = function () {
+      var w = bahn.clientWidth, h = bahn.clientHeight; if (!w || !h) return;
+      var wide = doc.classList.contains('slides'), S = wide ? clamp(w / 1290, .8, 1.55) : clamp(w / 760, .62, .95);
+      cxS = w * (wide ? .53 : .62); cyS = h * (wide ? .665 : .6);
+      if (S !== bS || !bReady) {
+        bS = S;
+        var dpr = lite ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
+        var put = function (el, b, x, y) { el.style.left = ((x + b[0]) * S).toFixed(1) + 'px'; el.style.top = ((y + b[1]) * S).toFixed(1) + 'px'; };
+        put(bahn.querySelector('[data-bahn-land]'), LS.world(bahn.querySelector('[data-bahn-land]'), S, dpr, nSt), 0, 0);
+        bModels.forEach(function (m, i) { put(m, LS.station(m, m.getAttribute('data-bahn-model'), S, dpr), LS.px(i * LS.GAP, 0), LS.py(i * LS.GAP, 0, 0)); });
+        bNames.forEach(function (n, i) { n.style.left = (LS.px(i * LS.GAP, -58) * S).toFixed(1) + 'px'; n.style.top = (LS.py(i * LS.GAP, -58, 0) * S).toFixed(1) + 'px'; });
+        put(bTrain, LS.train(bTrain, S, dpr), 0, 0);
+        bReady = true;
+      }
+      bW = w; bH = h;
+      var cr = card.getBoundingClientRect(), br = bahn.getBoundingClientRect(), fk = br.width / w || 1;
+      cardBox = wide ? { l: (cr.left - br.left) / fk, t: (cr.top - br.top) / fk + 54 } : null;
+      bDraw();
     };
-    var go = function (i) {
-      i = Number(i);
-      dio.querySelectorAll('[data-dio-go]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-dio-go') === String(i) ? 'true' : 'false'); });
-      sts.forEach(function (g) { g.classList.toggle('is-on', g.getAttribute('data-st') === String(i)); });
-      if (i < 0) { zoomed = false; card.hidden = true; world.classList.remove('is-zoom'); world.style.transform = ''; if (pinUpdate) pinUpdate(); onScrollAll(); return; }
-      zoomed = true;
-      card.hidden = false;
-      dio.querySelectorAll('[data-dio-info]').forEach(function (d) { d.hidden = d.getAttribute('data-dio-info') !== String(i); });
-      var w = 800, cx = xs[i] + (window.innerWidth >= 1024 ? 170 : 0);
-      camera(clamp(cx - w / 2, 0, 1200 - w), 440 - 320 / (1200 / w / (world.offsetWidth / stageEl.clientWidth || 1)), w);
-      world.classList.add('is-zoom');
-      // Der Zug fährt zur gewählten Station und hält davor.
-      if (train) train.style.transform = 'translate3d(' + ((xs[i] - 340) * worldW / 1200).toFixed(1) + 'px,0,0)';
-      markSector(i); boardShow(i);
+    var bShow = function (k) {
+      if (k === bCur) return; bCur = k;
+      bNames.forEach(function (n, i) { n.classList.toggle('is-cur', i === k); });
+      bModels.forEach(function (m, i) { m.classList.toggle('is-cur', i === k); });
+      goBtns.forEach(function (b, i) { b.setAttribute('aria-pressed', i === k ? 'true' : 'false'); });
+      if (k >= 0) infos.forEach(function (d, i) { d.classList.toggle('is-in', i === k); });
+      dio.classList.toggle('has-card', k >= 0);
     };
-    dio.addEventListener('click', function (e) {
-      var b = e.target.closest('[data-dio-go]'); if (b) { go(b.getAttribute('data-dio-go')); return; }
-      var g = e.target.closest('[data-st]'); if (g) go(g.getAttribute('data-st'));
-    });
-    // Zug: startet, sobald die Szene grösstenteils sichtbar ist, und erreicht die letzte Station,
-    // bevor sie oben aus dem Bild läuft.
-    // Folienmodus: Die Bahnlinie bleibt stehen, der Scrollweg fährt den Zug (vor und zurück).
-    pinHandlers.diorama = function (p) { if (!zoomed) trainWrite(clamp((p - .05) / .85, 0, 1)); };
-    trainRead = function () {
-      if (!train || zoomed || doc.classList.contains('slides')) return null;
-      var r = stageEl.getBoundingClientRect(), vh = window.innerHeight;
-      if (r.bottom < -200 || r.top > vh + 200) return null;
-      return clamp((vh * .72 - r.top) / (vh * .58), 0, 1);
+    var bDraw = function () {
+      if (!bReady) return;
+      var S = bS, end = (nSt - 1) * LS.GAP + HALT, cam = clamp(bX, HALT, end);
+      var ox = cxS - cam * S, oy = cyS - LS.py(cam, 0, 0) * S, d = (bX - cam) * S;
+      bWorld.style.transform = 'translate3d(' + ox.toFixed(1) + 'px,' + oy.toFixed(1) + 'px,0)';
+      bTrain.style.transform = 'translate3d(' + (cxS + d).toFixed(1) + 'px,' + (cyS + d * .13).toFixed(1) + 'px,0)';
+      var k = Math.round((bX - HALT) / LS.GAP), near = k >= 0 && k < nSt && Math.abs(bX - HALT - k * LS.GAP) < 92;
+      bShow(near ? k : -1);
+      boardShow(near ? k : Math.ceil((bX - HALT) / LS.GAP));
+      if (near && cardBox) { // Bezugslinie vom Modell zur Karte
+        var x0 = ox + LS.px(k * LS.GAP + 20, 95) * S, y0 = oy + LS.py(k * LS.GAP + 20, 95, LS.ZT + tops[k]) * S, x1 = cardBox.l, y1 = cardBox.t;
+        bPath.setAttribute('d', 'M' + x0.toFixed(1) + ' ' + y0.toFixed(1) + ' L' + (x0 + Math.min(70, (x1 - x0) * .4)).toFixed(1) + ' ' + y1.toFixed(1) + ' L' + x1.toFixed(1) + ' ' + y1.toFixed(1));
+        bKnot.setAttribute('cx', x0.toFixed(1)); bKnot.setAttribute('cy', y0.toFixed(1));
+      }
+    };
+    var bStep = function () {
+      bRaf = 0; var d = bT - bX;
+      bX = Math.abs(d) < .4 || reduceMotion.matches ? bT : bX + d * .13;
+      bDraw(); if (bX !== bT) bRaf = requestAnimationFrame(bStep);
+    };
+    // Scrollweg -> Position: Der Zug bremst vor jeder Station ab und steht kurz still
+    var IN = .1, OUT = .95;
+    var posOf = function (p) {
+      if (p <= IN) { var a = clamp(p / IN, 0, 1); return ENTRY + (HALT - ENTRY) * (1 - Math.pow(1 - a, 2)); }
+      var u = clamp((p - IN) / (OUT - IN), 0, 1) * (nSt - 1), i = Math.min(nSt - 2, Math.floor(u)), f = clamp((u - i - .18) / .64, 0, 1);
+      return HALT + (i + f * f * (3 - 2 * f)) * LS.GAP;
     };
     trainWrite = function (p) {
       if (p === null || p === undefined) return;
-      var x = -340 + p * 1180; // Lok fährt vorne: von links ausserhalb bis kurz nach der letzten Station
-      train.style.transform = 'translate3d(' + (x * worldW / 1200).toFixed(1) + 'px,0,0)';
-      stageEl.style.setProperty('--tp', p.toFixed(3));
-      // Kamera fährt mit: Die Landschaft ist breiter als das Fenster und zieht am Zug vorbei
-      if (doc.classList.contains('slides')) {
-        var over = Math.max(0, worldW - stageEl.clientWidth), hx = (x + 230) * worldW / 1200;
-        world.style.transform = over ? 'translate3d(' + (-clamp(hx - stageEl.clientWidth * .5, 0, over)).toFixed(1) + 'px,0,0)' : '';
-      }
-      if (wheels) wheels.style.setProperty('--rot', ((x * 14) % 360).toFixed(0) + 'deg');
-      dio.classList.toggle('is-running', p > .01 && p < .99);
-      var head = x + 326, n = -1;
-      xs.forEach(function (sx, k) { if (head >= sx - 6) n = k; });
-      if (n !== passed) { passed = n; sts.forEach(function (g, k) { g.classList.toggle('is-passed', k <= n); }); }
-      markSector(head < xs[0] - 120 ? -1 : sectorOf(head));
+      if (manual !== null) { if (Math.abs(window.scrollY - manualY) < 60) return; manual = null; }
+      bT = posOf(p); if (!bRaf) bRaf = requestAnimationFrame(bStep);
     };
+    pinHandlers.diorama = function (p) { trainWrite(p); };
+    trainRead = function () {
+      if (doc.classList.contains('slides')) return null;
+      var r = bahn.getBoundingClientRect(), vh = window.innerHeight;
+      if (r.bottom < -200 || r.top > vh + 200) return null;
+      return clamp((vh * .8 - r.top) / (vh * .8), 0, 1);
+    };
+    var goTo = function (k) {
+      var pin = dio.closest('.pin');
+      if (pin && doc.classList.contains('slides')) { // Folien: an die passende Stelle im Scrollweg
+        var hh = parseFloat(getComputedStyle(doc).scrollPaddingTop) || 0, run = pin.offsetHeight - pin.firstElementChild.offsetHeight;
+        window.scrollTo(0, Math.round(pin.getBoundingClientRect().top + window.scrollY - hh + run * (IN + (OUT - IN) * k / (nSt - 1))));
+      } else { manual = k; manualY = window.scrollY; bT = HALT + k * LS.GAP; if (!bRaf) bRaf = requestAnimationFrame(bStep); }
+    };
+    dio.addEventListener('click', function (e) { var b = e.target.closest('[data-dio-go]'); if (b) goTo(Number(b.getAttribute('data-dio-go'))); });
+    // Gezeichnet wird erst, wenn die Szene in die Nähe kommt oder der Browser Zeit hat
+    var bInit = function () { if (!bReady) bLayout(); };
+    if (window.requestIdleCallback) requestIdleCallback(bInit, { timeout: 2500 }); else setTimeout(bInit, 800);
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (en) { if (en[0].isIntersecting) bInit(); dio.classList.toggle('is-live', en[0].isIntersecting); }, { rootMargin: '300px' }).observe(bahn);
+      new IntersectionObserver(function (en) { dio.classList.toggle('is-seen', en[0].isIntersecting); }, { threshold: .35 }).observe(dio);
+    }
+    var bRes = null;
+    window.addEventListener('resize', function () { clearTimeout(bRes); bRes = setTimeout(bLayout, 160); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (bReady) { bReady = false; bLayout(); } });
   }
 
   /* 10 Kurz gefragt: Modus und aufklappbare Antworten -------------------- */

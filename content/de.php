@@ -166,7 +166,7 @@ return [
         ],
         'diorama' => [
             'title' => 'Werdegang als Bahnlinie',
-            'lead'  => 'Stationen statt CV-Tabelle. Der Zug fährt mit, während du scrollst. Wähle eine Station, die Kamera fährt näher heran.',
+            'lead'  => 'Stationen statt CV-Tabelle. Der Zug fährt, während du scrollst, und hält an jeder Station.',
             'stations' => [
                 ['id' => 'ausbildung', 'obj' => 'schule',  'n' => 'Mediamatiker EFZ mit BM', 'short' => 'Mediamatiker EFZ',  'when' => 'Jahr folgt', 'ph' => true,  'task' => 'Ausbildung in Gestaltung, Technik, Marketing und Organisation.', 'own' => 'Details zu Schule und Abschluss folgen nach Prüfung.', 'proof' => 'Mein erstes Portfolio «AboutMe» (folgt)'],
                 ['id' => 'fors',       'obj' => 'plakat',  'n' => 'FORS / Kunz Kunath AG', 'short' => 'FORS', 'when' => 'Jahr folgt', 'ph' => true,  'task' => 'Mediamatik und Marketing inhouse.', 'own' => 'Plakate, Website und Werbemittel gestaltet.', 'proof' => 'FORS Plakat und Website', 'img' => 'fors-board'],
