@@ -52,7 +52,7 @@
           <div class="board__top"><span>Abfahrt</span><span>Ziel</span><span>Gleis</span></div>
           <div class="board__row">
             <span class="board__cells board__cells--time" data-flap="time" data-len="12"><?= e($last['when']) ?></span>
-            <span class="board__cells board__cells--dest" data-flap="dest" data-len="20"><?= e($last['short'] ?? $last['n']) ?></span>
+            <span class="board__cells board__cells--dest" data-flap="dest" data-len="22"><?= e($last['short'] ?? $last['n']) ?></span>
             <span class="board__cells board__cells--track" data-flap="track" data-len="2"><?= count($d['stations']) ?></span>
           </div>
           <div class="board__via"><span class="board__label" data-flap-label>Via</span><span class="board__ticker"><span><?= e(implode(' · ', $via)) ?> · </span><span><?= e(implode(' · ', $via)) ?> · </span></span></div>
