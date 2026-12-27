@@ -19,59 +19,34 @@
     </div>
    </div>
 
-    <div class="grid orchestra snap-panel snap-panel--solo" data-slide data-tone="dark" data-pin="100" data-pin-name="orchestra">
+    <div class="grid orchestra snap-panel snap-panel--solo" data-slide data-tone="dark" data-pin="150" data-pin-name="orchestra">
       <div class="orchestra__text reveal">
         <h3 class="h3"><?= e($o['title']) ?></h3>
         <p><?= e($o['text']) ?></p>
         <ol class="orch-run" data-orch-run>
 <?php foreach ($o['run'] as $ri => $st): ?>
-          <li data-run="<?= $ri ?>" data-n="<?= (int) $st['n'] ?>"><span class="orch-run__no"><?= sprintf('%02d', $ri + 1) ?></span><b><?= e($st['who']) ?></b><span><?= e($st['do']) ?></span></li>
+          <li data-run="<?= $ri ?>" data-n="<?= (int) $st['n'] ?>" data-s="<?= e(implode(',', $st['s'])) ?>"><span class="orch-run__no"><?= sprintf('%02d', $ri + 1) ?></span><b><?= e($st['who']) ?></b><span><?= e($st['do']) ?></span></li>
 <?php endforeach; ?>
         </ol>
         <p class="orch-run__note"><?= e($o['run_note']) ?></p>
-        <ul class="orchestra__list">
-<?php foreach ($o['nodes'] as $n): ?>
-          <li><b><?= e($n['label']) ?></b> <span><?= e($n['role']) ?></span></li>
-<?php endforeach; ?>
-        </ul>
       </div>
-      <figure class="orchestra__figure reveal" data-orchestra>
-        <svg viewBox="-80 0 800 520" role="img" aria-labelledby="orch-t orch-d">
-          <title id="orch-t">Orchestrierungsdiagramm</title>
-          <desc id="orch-d">Adam steht im Zentrum und verbindet <?= e(implode(', ', array_column($o['nodes'], 'label'))) ?>.</desc>
-<?php $cx = 320; $cy = 260; $r = 200; $count = count($o['nodes']); ?>
-          <g class="orch-orbits" aria-hidden="true">
-            <ellipse class="orch-orbit orch-orbit--a" cx="<?= $cx ?>" cy="<?= $cy ?>" rx="<?= $r * 1.18 ?>" ry="<?= $r ?>"/>
-            <ellipse class="orch-orbit orch-orbit--b" cx="<?= $cx ?>" cy="<?= $cy ?>" rx="<?= round($r * .7, 1) ?>" ry="<?= round($r * .6, 1) ?>"/>
-            <g class="orch-spin"><circle cx="<?= $cx + $r * 1.18 ?>" cy="<?= $cy ?>" r="2.5"/><circle cx="<?= $cx - $r * .7 ?>" cy="<?= $cy ?>" r="2"/></g>
-          </g>
-<?php
-  foreach ($o['nodes'] as $i => $n):
-    $a = -M_PI / 2 + $i * (2 * M_PI / $count);
-    $x = round($cx + cos($a) * $r * 1.18, 1); $y = round($cy + sin($a) * $r, 1);
-    $anchor = abs($x - $cx) < 10 ? 'middle' : ($x > $cx ? 'start' : 'end');
-    $tx = $anchor === 'middle' ? $x : ($anchor === 'start' ? $x + 18 : $x - 18);
-    $ty = $anchor === 'middle' ? ($y < $cy ? $y - 20 : $y + 32) : $y + 5;
-    $ry = $anchor === 'middle' ? ($y < $cy ? $ty - 22 : $ty + 20) : $ty + 21;
-?>
-          <line class="orch-line" x1="<?= $cx ?>" y1="<?= $cy ?>" x2="<?= $x ?>" y2="<?= $y ?>" style="--i:<?= $i ?>" data-line="<?= $i ?>"/>
-          <circle class="orch-pulse" r="4"><animateMotion dur="<?= 2.2 + ($i % 3) * .5 ?>s" begin="<?= round($i * .37, 2) ?>s" repeatCount="indefinite" path="M<?= $x ?> <?= $y ?> L<?= $cx ?> <?= $cy ?>"/></circle>
-          <g class="orch-n" data-node="<?= $i ?>" data-x="<?= $x ?>" data-y="<?= $y ?>" tabindex="0" role="button" aria-label="<?= e($n['label'] . ': ' . $n['role']) ?>">
-            <circle class="orch-halo" cx="<?= $x ?>" cy="<?= $y ?>" r="22"/>
-            <circle class="orch-node" cx="<?= $x ?>" cy="<?= $y ?>" r="7" style="--i:<?= $i ?>"/>
-            <text class="orch-label" x="<?= $tx ?>" y="<?= $ty ?>" text-anchor="<?= $anchor ?>"><?= e($n['label']) ?></text>
-            <text class="orch-role" x="<?= $tx ?>" y="<?= $ry ?>" text-anchor="<?= $anchor ?>"><?= e($n['role']) ?></text>
-          </g>
+      <figure class="orchestra__figure netz-fig">
+        <div class="netz" data-netz role="group" aria-label="Schematisches neuronales Netz: Fähigkeiten von Adam, Basiswissen der Sprachmodelle, KI-Modelle und Werkzeuge">
+          <canvas data-netz-base aria-hidden="true"></canvas>
+          <canvas data-netz-live aria-hidden="true"></canvas>
+          <span class="netz__cap netz__cap--l" data-cap="skills">Meine Fähigkeiten</span>
+          <span class="netz__cap netz__cap--c" data-cap="net">Basiswissen der Sprachmodelle</span>
+          <span class="netz__cap" data-cap="ki">KI-Modelle</span>
+          <span class="netz__cap" data-cap="tool">Werkzeuge</span>
+<?php foreach ($o['skills'] as $i => $s): ?>
+          <button type="button" class="netz__n netz__n--skill" data-skill="<?= $i ?>"><b><?= e($s) ?></b></button>
 <?php endforeach; ?>
-          <line class="orch-hand" x1="<?= $cx ?>" y1="<?= $cy ?>" x2="<?= $cx ?>" y2="<?= $cy ?>"/>
-          <circle class="orch-core-ring" cx="<?= $cx ?>" cy="<?= $cy ?>" r="54"/>
-          <g class="orch-n orch-n--core" data-node="-1" data-x="<?= $cx ?>" data-y="<?= $cy + 54 ?>">
-            <circle class="orch-core" cx="<?= $cx ?>" cy="<?= $cy ?>" r="42"/>
-            <text class="orch-core-label" x="<?= $cx ?>" y="<?= $cy + 6 ?>" text-anchor="middle"><?= e($o['center']) ?></text>
-          </g>
-          <g class="orch-token" aria-hidden="true" style="transform: translate(<?= $cx ?>px, <?= $cy + 54 ?>px)"><circle r="9"/><circle class="orch-token__core" r="4"/></g>
-        </svg>
-        <figcaption>Rollen in der Power Site, Stand Dezember 2026</figcaption>
+<?php foreach ($o['nodes'] as $i => $n): ?>
+          <button type="button" class="netz__n" data-node="<?= $i ?>"><b><?= e($n['label']) ?></b><small><?= e($n['role']) ?></small></button>
+<?php endforeach; ?>
+          <span class="netz__core" data-core><svg viewBox="0 0 31.27 24.64" aria-hidden="true"><path d="M12.17,21.54l-4.73,3.1H0L12.92,1.59c1.19-2.12,4.24-2.12,5.43,0l12.92,23.05h-6.05l-7.47-4.89,6.3-4.36-9.06-6.27-1.02-.71c-.76-.53-1.8.01-1.8.94v12.19Z"/></svg><b><?= e($o['center']) ?></b></span>
+        </div>
+        <figcaption>Schematische Darstellung, Rollen in diesem Projekt, Stand Dezember 2026</figcaption>
       </figure>
     </div>
   </div>

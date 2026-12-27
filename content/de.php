@@ -48,7 +48,7 @@ return [
         ],
         'orchestra' => [
             'title' => 'Orchestrierung statt Einzelwerkzeug',
-            'text'  => 'Diese Website entsteht selbst so: Ich führe als Product Owner, mehrere KI-Systeme arbeiten mit klaren Rollen zu. Entscheide bleiben bei mir.',
+            'text'  => 'Sprachmodelle bringen breites Basiswissen mit. Die Richtung geben meine Fähigkeiten: Ich führe, mehrere KI-Systeme arbeiten mit klaren Rollen zu. Entscheide bleiben bei mir.',
             'center'=> 'Adam',
             'nodes' => [
                 ['label' => 'Claude',        'role' => 'Umsetzung, Code'],
@@ -58,16 +58,18 @@ return [
                 ['label' => 'GitHub',        'role' => 'Versionen, Deployment'],
                 ['label' => 'Power Automate','role' => 'Prozesse'],
             ],
-            // Beispielablauf für diese Website, schematisch. 'n' = Index in nodes, -1 = Zentrum.
+            // Fähigkeiten wie im Bereich Kompetenzen. Die ersten drei nodes sind KI-Modelle, der Rest Werkzeuge.
+            'skills' => ['Digital Business', 'KI-Orchestrierung', 'Web & Produkte', 'Design & Print', 'Live & Video', 'Records Management'],
+            // Beispielablauf für diese Website, schematisch. 'n' = Index in nodes, -1 = Zentrum, 's' = Index in skills.
             'run_note' => 'Beispielablauf einer Änderung an dieser Website, schematisch',
             'run' => [
-                ['n' => -1, 'who' => 'Adam',            'do' => 'Auftrag mit Ziel, Rahmen und Grenzen'],
-                ['n' => 1,  'who' => 'ChatGPT / Codex', 'do' => 'Anforderungen schärfen und prüfen'],
-                ['n' => 0,  'who' => 'Claude',          'do' => 'Code und Texte umsetzen'],
-                ['n' => 3,  'who' => 'Higgsfield',      'do' => 'Bild und Film erzeugen'],
-                ['n' => 2,  'who' => 'Gemini',          'do' => 'Zweitmeinung einholen'],
-                ['n' => 4,  'who' => 'GitHub',          'do' => 'Version sichern, auf TEST ausliefern'],
-                ['n' => -1, 'who' => 'Adam',            'do' => 'Prüfen und freigeben'],
+                ['s' => [0], 'n' => -1, 'who' => 'Adam',            'do' => 'Auftrag mit Ziel, Rahmen und Grenzen'],
+                ['s' => [0, 1], 'n' => 1,  'who' => 'ChatGPT / Codex', 'do' => 'Anforderungen schärfen und prüfen'],
+                ['s' => [2], 'n' => 0,  'who' => 'Claude',          'do' => 'Code und Texte umsetzen'],
+                ['s' => [3, 4], 'n' => 3,  'who' => 'Higgsfield',      'do' => 'Bild und Film erzeugen'],
+                ['s' => [1], 'n' => 2,  'who' => 'Gemini',          'do' => 'Zweitmeinung einholen'],
+                ['s' => [2, 5], 'n' => 4,  'who' => 'GitHub',          'do' => 'Version sichern, auf TEST ausliefern'],
+                ['s' => [0, 1, 2, 3, 4, 5], 'n' => -1, 'who' => 'Adam',            'do' => 'Prüfen und freigeben'],
             ],
         ],
     ],

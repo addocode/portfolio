@@ -603,61 +603,8 @@
   }
   })();
 
-  /* 7b Orchestrierung: SVG-Impulse nur laufen lassen, solange sichtbar ---- */
-  var orchSvg = document.querySelector('[data-orchestra] svg') || document.querySelector('.orchestra svg');
-  if (orchSvg && orchSvg.pauseAnimations && 'IntersectionObserver' in window) {
-    orchSvg.pauseAnimations();
-    new IntersectionObserver(function (en) {
-      if (en[0].isIntersecting && !reduceMotion.matches) orchSvg.unpauseAnimations(); else orchSvg.pauseAnimations();
-    }).observe(orchSvg);
-  }
-
-  /* 7c Orchestrierung: Beispielablauf wandert per Scroll von Rolle zu Rolle */
-  var orch = document.querySelector('.orchestra[data-pin-name="orchestra"]');
-  if (orch && orchSvg) {
-    var oSteps = [].slice.call(orch.querySelectorAll('[data-run]'));
-    var oNodes = {}; [].slice.call(orch.querySelectorAll('[data-node]')).forEach(function (g) { oNodes[g.getAttribute('data-node')] = g; });
-    var oTok = orch.querySelector('.orch-token'), oHand = orch.querySelector('.orch-hand');
-    var oCur = -1, oFocus = null;
-    var oXY = function (n) { var g = oNodes[n]; return [+g.getAttribute('data-x'), +g.getAttribute('data-y')]; };
-    var oSet = function (k) {
-      k = clamp(k, 0, oSteps.length - 1); if (k === oCur) return;
-      var prevN = oCur < 0 ? '-1' : oSteps[oCur].getAttribute('data-n');
-      oCur = k; var n = oSteps[k].getAttribute('data-n'), to = oXY(n), from = oXY(prevN);
-      oSteps.forEach(function (li, i) { li.classList.toggle('is-on', i === k); li.classList.toggle('is-done', i < k); });
-      Object.keys(oNodes).forEach(function (key) { oNodes[key].classList.toggle('is-on', key === n); });
-      orch.querySelectorAll('[data-line]').forEach(function (l) { l.classList.toggle('is-on', l.getAttribute('data-line') === n); });
-      oTok.style.transform = 'translate(' + to[0] + 'px,' + to[1] + 'px)';
-      oHand.setAttribute('x1', from[0]); oHand.setAttribute('y1', from[1]); oHand.setAttribute('x2', to[0]); oHand.setAttribute('y2', to[1]);
-      oHand.classList.remove('is-go'); void oHand.getBBox(); oHand.classList.add('is-go');
-      orch.style.setProperty('--run', k / (oSteps.length - 1));
-    };
-    oSet(0);
-    pinHandlers.orchestra = function (p) { if (oFocus === null) oSet(Math.floor(clamp(p * 1.15, 0, .999) * oSteps.length)); };
-    /* Rolle antippen: Rolle hervorheben, Ablauf springt zum passenden Schritt */
-    var oPick = function (key) {
-      oFocus = key; orch.classList.toggle('is-focus', key !== null);
-      Object.keys(oNodes).forEach(function (k2) { oNodes[k2].classList.toggle('is-focus', k2 === key); });
-      if (key === null) return;
-      for (var i = 0; i < oSteps.length; i++) if (oSteps[i].getAttribute('data-n') === key) { var f = oFocus; oFocus = null; oSet(i); oFocus = f; return; }
-    };
-    Object.keys(oNodes).forEach(function (key) {
-      var g = oNodes[key];
-      g.addEventListener('click', function () { oPick(oFocus === key ? null : key); });
-      g.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); oPick(oFocus === key ? null : key); } });
-    });
-    oSteps.forEach(function (li, i) { li.addEventListener('click', function () { oPick(null); oSet(i); }); });
-    window.addEventListener('scroll', function () { if (oFocus !== null) oPick(null); }, { passive: true });
-    /* ohne Folienmodus (Handy): Ablauf läuft langsam von selbst, solange sichtbar */
-    if ('IntersectionObserver' in window) {
-      var oTimer = null;
-      new IntersectionObserver(function (en) {
-        clearInterval(oTimer); oTimer = null;
-        if (!en[0].isIntersecting || doc.classList.contains('slides') || reduceMotion.matches) return;
-        oTimer = setInterval(function () { if (oFocus === null) { var nx = (oCur + 1) % oSteps.length; oCur = nx === 0 ? -1 : oCur; oSet(nx); } }, 2200);
-      }, { threshold: .4 }).observe(orch);
-    }
-  }
+  /* 7b Orchestrierung: neuronales Netz in netz.js, der Scrollweg steuert den Schritt */
+  pinHandlers.orchestra = function (p) { if (window.__netz) window.__netz(p); };
 
   /* 7d Über mich: Satz und Kreise folgen dem Scrollweg; ohne Folien einmalig beim Sichtbarwerden */
   var ue = document.querySelector('[data-ueber]');
@@ -841,22 +788,40 @@
         bKnot.setAttribute('cx', x0.toFixed(1)); bKnot.setAttribute('cy', y0.toFixed(1));
       }
     };
-    var bStep = function () {
-      bRaf = 0; var d = bT - bX;
-      bX = Math.abs(d) < .4 || reduceMotion.matches ? bT : bX + d * .13;
-      bDraw(); if (bX !== bT) bRaf = requestAnimationFrame(bStep);
+    // Fahrt mit Masse: Der Zug beschleunigt und bremst weich und fährt nie schneller als Reisetempo,
+    // auch wenn schnell gescrollt wird. Nur bei weiten Sprüngen (Stationswahl) darf er aufholen.
+    var bV = 0, bLast = 0, VMAX = 230;
+    var bStep = function (now) {
+      bRaf = 0; var d = bT - bX, dt = Math.min(.05, bLast ? (now - bLast) / 1000 : .016); bLast = now;
+      if (reduceMotion.matches) { bX = bT; bV = 0; }
+      else {
+        var top = VMAX + Math.max(0, Math.abs(d) - 420) * 1.1, want = clamp(d * 2.1, -top, top);
+        bV += (want - bV) * Math.min(1, dt * 4.5); bX += bV * dt;
+        if (Math.abs(bT - bX) < .5 && Math.abs(bV) < 6) { bX = bT; bV = 0; }
+      }
+      bDraw(); if (bX !== bT) bRaf = requestAnimationFrame(bStep); else bLast = 0;
     };
-    // Scrollweg -> Position: Der Zug bremst vor jeder Station ab und steht kurz still
-    var IN = .1, OUT = .95;
+    // Scrollweg -> Position: Der Zug rollt von selbst ins Bild, danach führt der Scrollweg.
+    // Vor jeder Station bremst er ab und steht ein Stück weit still.
+    var IN = .13, OUT = .96, ROLL = -330, bP = -1, bRest = null;
     var posOf = function (p) {
-      if (p <= IN) { var a = clamp(p / IN, 0, 1); return ENTRY + (HALT - ENTRY) * (1 - Math.pow(1 - a, 2)); }
-      var u = clamp((p - IN) / (OUT - IN), 0, 1) * (nSt - 1), i = Math.min(nSt - 2, Math.floor(u)), f = clamp((u - i - .18) / .64, 0, 1);
+      if (p <= IN) { var a = clamp(p / IN, 0, 1); return ROLL + (HALT - ROLL) * a * (2 - a); }
+      var u = clamp((p - IN) / (OUT - IN), 0, 1) * (nSt - 1), i = Math.min(nSt - 2, Math.floor(u)), f = clamp((u - i - .2) / .62, 0, 1);
       return HALT + (i + f * f * (3 - 2 * f)) * LS.GAP;
     };
     trainWrite = function (p) {
       if (p === null || p === undefined) return;
       if (manual !== null) { if (Math.abs(window.scrollY - manualY) < 60) return; manual = null; }
-      bT = posOf(p); if (!bRaf) bRaf = requestAnimationFrame(bStep);
+      if (p === bP) return;
+      // Ruht das Scrollen, fährt der Zug an der nächsten Station ein, statt auf der Strecke stehen zu bleiben.
+      // Beim Weiterscrollen fährt er dadurch nie rückwärts.
+      var x = posOf(p), fwd = p > bP; bP = p;
+      if (fwd ? x > bT : x < bT) bT = x;
+      clearTimeout(bRest); bRest = setTimeout(function () {
+        if (p > .01) bT = HALT + clamp(Math.round((bT - HALT) / LS.GAP), 0, nSt - 1) * LS.GAP;
+        if (bX !== bT && !bRaf) bRaf = requestAnimationFrame(bStep);
+      }, 420);
+      if (!bRaf) bRaf = requestAnimationFrame(bStep);
     };
     pinHandlers.diorama = function (p) { trainWrite(p); };
     trainRead = function () {
