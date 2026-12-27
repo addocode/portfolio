@@ -1230,12 +1230,9 @@ html.slides .case--ps .pipeline__stage b { font-size: clamp(2rem, 3vw, 3.6rem); 
 /* Startseite: weisses A in der Mitte, Name unten rechts */
 .hero__mark { display: none; }
 .hero__name { position: relative; }
-.hero__fill { position: absolute; opacity: 0; pointer-events: none; }
 .hero.is-cinematic .hero__mark { display: block; position: absolute; z-index: 8; left: 50%; top: 44%; width: clamp(200px, min(25vw, 42vh), 460px); height: auto; margin: 0; translate: -50% -50%; transform-origin: 50% 50%; fill: #fff; pointer-events: none; }
 .hero.is-cinematic .hero__text { position: static; }
 .hero.is-cinematic .hero__name[data-name] { z-index: 7; width: fit-content; transform-origin: 0 0; color: #fff; }
-/* Harter, schwarzer Schlagschatten als massive Kante */
-.hero.is-cinematic .hero__name[data-name] span { text-shadow: .008em .008em 0 #000, .016em .016em 0 #000, .024em .024em 0 #000, .032em .032em 0 #000, .04em .04em 0 #000, .048em .048em 0 #000; }
 .hero.is-cinematic .hero__inverse .hero__name { visibility: hidden; }
 .hero.is-cinematic .hero__shade { background: linear-gradient(0deg, rgba(10,14,20,.66), rgba(10,14,20,.2) 36%, transparent 60%), radial-gradient(46% 46% at 50% 46%, rgba(10,14,20,.38), transparent), linear-gradient(180deg, rgba(10,14,20,.42), transparent 20%); }
 
@@ -1302,3 +1299,4 @@ html:not(.slides) .bahn__leader { display: none; }
 @media (max-width: 600px) { .board__top, .board__row { gap: .5rem; grid-template-columns: 12fr 22fr 3fr; } .board__top { letter-spacing: .04em; } .board__cells { gap: 1px; } .board__cells i { flex: 1 1 0; width: auto; min-width: 0; font-size: 9.5px; } }
 @media (min-width: 601px) { .board__cells { gap: 1px; } .board__cells i { flex: 1 1 0; width: auto; min-width: 0; } }
 @media (max-width: 1250px) { .hero.is-cinematic .hero__scroll { left: 60%; } }
+.hero.is-cinematic .hero__name[data-name].is-ink { color: var(--c-ink); }

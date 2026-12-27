@@ -195,51 +195,19 @@
     var box = null, ticking = false, cinematic = false, onFilm = false, heroTop = 0, heroDist = 1, heroH = 0;
 
     // Start: Der Film füllt das ganze Fenster, in der Mitte steht das weisse A, der Name klein unten rechts.
-    // Beim Scrollen zieht sich der Film in die Box zurück, das A fliegt in die Kopfzeile und der Name
-    // wandert nach links. Dabei füllt sich die Schrift mit dem laufenden Film (Canvas, nur so gross wie der Name).
+    // Beim Scrollen zieht sich der Film in die Box zurück und das A fliegt in die Kopfzeile.
     var onStage = true;
-    var nameEl = hero.querySelector('[data-name]'), fill = hero.querySelector('[data-name-fill]'), mark = hero.querySelector('[data-mark]');
+    var nameEl = hero.querySelector('[data-name]'), mark = hero.querySelector('[data-mark]');
     var words = nameEl.querySelectorAll('span'), subs = hero.querySelectorAll('.hero__sub');
     var brand = document.querySelector('.site-header .brand img');
-    var fctx = fill.getContext('2d'), canFill = !!fctx && 'letterSpacing' in fctx, fillOn = false, fillGeo = null;
     var reset = function () {
       [film, inner, bar, nameEl, mark].forEach(function (el) { if (el) el.style.transform = ''; });
       subs.forEach(function (el) { el.style.transform = ''; });
-      [shade, paths, hint, fill, mark, brand].forEach(function (el) { if (el) el.style.opacity = ''; });
-      nameEl.style.color = '';
+      [shade, paths, hint, nameEl, mark, brand].forEach(function (el) { if (el) el.style.opacity = ''; });
+      nameEl.classList.remove('is-ink'); words.forEach(function (x) { x.style.transform = x.style.opacity = ''; });
       if (paths) paths.style.pointerEvents = '';
       document.body.classList.remove('on-film'); onFilm = false;
     };
-    // Schriftgeometrie für das Canvas: gleiche Schrift, gleiche Grundlinie wie der HTML-Text
-    var sizeFill = function () {
-      if (!canFill) return;
-      var cs = getComputedStyle(nameEl), fs = parseFloat(cs.fontSize), dpr = lite ? 1 : Math.min(2, window.devicePixelRatio || 1), pad = Math.ceil(fs * .16);
-      var w = 0; words.forEach(function (x) { w = Math.max(w, x.offsetWidth); });
-      fillGeo = { w: w + pad * 2, h: nameEl.offsetHeight + pad * 2, pad: pad, dpr: dpr, ls: cs.letterSpacing, font: cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily };
-      fill.width = Math.round(fillGeo.w * dpr); fill.height = Math.round(fillGeo.h * dpr);
-      fill.style.cssText += ';width:' + fillGeo.w + 'px;height:' + fillGeo.h + 'px;left:' + (-pad) + 'px;top:' + (-pad) + 'px';
-      fctx.font = fillGeo.font; fctx.letterSpacing = fillGeo.ls;
-      var m = fctx.measureText('Ag'), lh = words[0].offsetHeight;
-      fillGeo.lines = [].map.call(words, function (x) { return [x.textContent, x.offsetLeft + pad, x.offsetTop + pad + (lh - m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2 + m.fontBoundingBoxAscent]; });
-      drawFill();
-    };
-    var drawFill = function () {
-      if (!canFill || !fillGeo || !video || video.readyState < 2) return;
-      var g = fillGeo, c = fctx, vw = video.videoWidth, vh = video.videoHeight, k = Math.max(g.w / vw, g.h / vh);
-      c.setTransform(g.dpr, 0, 0, g.dpr, 0, 0); c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, g.w, g.h);
-      c.font = g.font; c.letterSpacing = g.ls; c.fillStyle = '#fff';
-      g.lines.forEach(function (t) { c.fillText(t[0], t[1], t[2]); });
-      c.globalCompositeOperation = 'source-in'; c.drawImage(video, (g.w - vw * k) / 2, (g.h - vh * k) / 2, vw * k, vh * k);
-    };
-    var loopOn = false;
-    var fillLoop = function () {
-      if (!fillOn || !onStage || video.paused) { loopOn = false; return; }
-      loopOn = true; drawFill();
-      if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(fillLoop); else setTimeout(fillLoop, 42);
-    };
-    var wakeFill = function () { if (fillOn && !loopOn) { drawFill(); fillLoop(); } };
-    if (video) ['play', 'playing', 'loadeddata', 'seeked'].forEach(function (n) { video.addEventListener(n, wakeFill); });
-
     var measure = function () {
       if (!cinematic) return;
       reset();
@@ -254,7 +222,6 @@
       heroTop = hero.getBoundingClientRect().top + window.scrollY;
       heroH = hero.offsetHeight;
       heroDist = Math.max(1, heroH - window.innerHeight);
-      sizeFill();
       render();
     };
 
@@ -272,16 +239,18 @@
         var fw = box.W - l - r, fh = box.H - t - b, vs = Math.max(fw / box.W, fh / box.H);
         video.style.transform = 'translate(' + (l + fw / 2 - box.W / 2).toFixed(2) + 'px,' + (t + fh / 2 - box.H / 2).toFixed(2) + 'px) scale(' + vs.toFixed(5) + ')';
       }
-      // Name: von unten rechts nach links, wird dabei gross
-      var k = Math.pow(box.ns, 1 - e);
-      nameEl.style.transform = 'translate(' + ((box.nx - box.N.l) * (1 - e)).toFixed(2) + 'px,' + ((box.ny - box.N.t) * (1 - e)).toFixed(2) + 'px) scale(' + k.toFixed(4) + ')';
-      var fo = clamp((e - .58) / .34, 0, 1);
-      fill.style.opacity = canFill ? fo.toFixed(3) : '0';
-      if (!canFill) nameEl.style.color = e > .5 ? '#1F77A6' : '';
-      if ((fo > 0) !== fillOn) { fillOn = fo > 0; wakeFill(); }
+      // Name: klein im Film, blendet beim Verkleinern aus und erscheint gross in Anthrazit, sobald links Platz ist
+      var inFilm = e < .5;
+      nameEl.style.transform = inFilm ? 'translate(' + (box.nx - box.N.l).toFixed(2) + 'px,' + (box.ny - box.N.t).toFixed(2) + 'px) scale(' + box.ns.toFixed(4) + ')' : '';
+      nameEl.style.opacity = inFilm ? (1 - clamp(e / .16, 0, 1)).toFixed(3) : '1';
+      nameEl.classList.toggle('is-ink', !inFilm);
+      words.forEach(function (x, i) {
+        var q = inFilm ? 1 : clamp((e - .74 - i * .06) / .2, 0, 1), o = 1 - (1 - q) * (1 - q);
+        x.style.transform = q < 1 ? 'translateY(' + ((1 - o) * 34).toFixed(2) + '%)' : ''; x.style.opacity = o.toFixed(3);
+      });
       subs.forEach(function (el) { el.style.transform = 'translate(0,' + ((box.sy - box.S.t) * (1 - e)).toFixed(2) + 'px)'; });
       // A-Logo: aus der Mitte an seinen Platz in der Kopfzeile
-      var m = ease(clamp(p / .62, 0, 1)), ms = Math.pow(box.B.w / box.M.w, m);
+      var m = ease(clamp(p / .5, 0, 1)), ms = Math.pow(box.B.w / box.M.w, m);
       mark.style.transform = 'translate(' + ((box.B.l - box.M.l) * m).toFixed(2) + 'px,' + ((box.B.t - box.M.t) * m).toFixed(2) + 'px) scale(' + ms.toFixed(5) + ')';
       mark.style.opacity = m < 1 ? '1' : '0';
       // Sobald das A den Film verlässt, wechselt es von Weiss zu Blau
