@@ -427,7 +427,7 @@
     var ctx = cv.getContext && cv.getContext('2d');
     var css = getComputedStyle(doc);
     var col = function (n, f) { return (css.getPropertyValue(n) || f).trim(); };
-    var C_INK = col('--c-ink', '#1A1D21'), C_GL = col('--c-glacier', '#5AA9D6'), C_GLS = col('--c-glacier-strong', '#1F77A6'), C_PAPER = col('--c-paper', '#FBFCFD');
+    var C_INK = col('--c-ink', '#142D54'), C_GL = col('--c-ocean', '#078EDC'), C_GLS = col('--c-ocean-strong', '#0960D6'), C_PAPER = col('--c-paper', '#FBFCFD');
     var FONT = col('--font', 'sans-serif');
     var ZS = 13; // Höhe pro Höhenlinie in Weltpixeln
     /* Kamera: aktueller Wert (cam) gleitet zum Ziel (tgt) */
@@ -446,7 +446,7 @@
     };
     var mix = function (t, a, b) { return Math.round(a + (b - a) * t); };
     var shade = function (t, on, dark) { // Eisweiss -> Gletscherblau
-      var r = mix(t, 244, on ? 90 : 168), g = mix(t, 247, on ? 169 : 205), b = mix(t, 249, on ? 214 : 226);
+      var r = mix(t, 246, on ? 22 : 150), g = mix(t, 250, on ? 132 : 200), b = mix(t, 254, on ? 224 : 238);
       if (dark) { r = Math.round(r * .8); g = Math.round(g * .84); b = Math.round(b * .88); }
       return 'rgb(' + r + ',' + g + ',' + b + ')';
     };
@@ -461,12 +461,12 @@
       for (var e = 0; e < 4; e++) {
         var n = (e + 1) % 4;
         if (cs[e][2] + cs[n][2] > 0) { // Kante zeigt zum Betrachter
-          poly([cs[e], cs[n], cb[n], cb[e]]); ctx.fillStyle = e % 2 ? '#dfe7ed' : '#e8eef2'; ctx.fill();
-          ctx.strokeStyle = 'rgba(26,29,33,.18)'; ctx.lineWidth = 1; ctx.stroke();
+          poly([cs[e], cs[n], cb[n], cb[e]]); ctx.fillStyle = e % 2 ? '#DDE7EF' : '#E7EEF3'; ctx.fill();
+          ctx.strokeStyle = 'rgba(20,45,84,.18)'; ctx.lineWidth = 1; ctx.stroke();
         }
       }
-      poly(cs); ctx.fillStyle = C_PAPER; ctx.fill(); ctx.strokeStyle = 'rgba(26,29,33,.28)'; ctx.stroke();
-      ctx.strokeStyle = 'rgba(26,29,33,.07)'; ctx.beginPath();
+      poly(cs); ctx.fillStyle = C_PAPER; ctx.fill(); ctx.strokeStyle = 'rgba(20,45,84,.28)'; ctx.stroke();
+      ctx.strokeStyle = 'rgba(20,45,84,.07)'; ctx.beginPath();
       for (var gx = 120; gx < 1200; gx += 120) { var a1 = proj(gx, 0, 0, c), a2 = proj(gx, 520, 0, c); ctx.moveTo(a1[0], a1[1]); ctx.lineTo(a2[0], a2[1]); }
       for (var gy = 104; gy < 520; gy += 104) { var b1 = proj(0, gy, 0, c), b2 = proj(1200, gy, 0, c); ctx.moveTo(b1[0], b1[1]); ctx.lineTo(b2[0], b2[1]); }
       ctx.stroke();
@@ -481,7 +481,7 @@
         }
         poly(side); ctx.fillStyle = shade(it.r.t * .9 + .1, on, true); ctx.fill();
         poly(top); ctx.fillStyle = shade(it.r.t * .9 + .1, on, false); ctx.fill();
-        ctx.lineWidth = on ? 1.2 : .8; ctx.strokeStyle = on ? 'rgba(31,119,166,.75)' : 'rgba(26,29,33,.22)'; ctx.stroke();
+        ctx.lineWidth = on ? 1.2 : .8; ctx.strokeStyle = on ? 'rgba(9,96,214,.75)' : 'rgba(20,45,84,.22)'; ctx.stroke();
       });
       /* Gipfel: Markierung und Name */
       summits = peaks.map(function (p) { var s = proj(p.x, p.y, (p.h + 1) * ZS, c); return { i: p.i, x: s[0], y: s[1], p: p }; });
@@ -491,7 +491,7 @@
         ctx.beginPath(); ctx.moveTo(s.x - 7, s.y + 4); ctx.lineTo(s.x, s.y - 9); ctx.lineTo(s.x + 7, s.y + 4); ctx.closePath();
         ctx.fillStyle = on ? C_GLS : C_INK; ctx.fill();
         ctx.font = (on ? '700 ' : '600 ') + Math.round(clamp(13 * c.s * fit / .9 + 3, 12, 19)) + 'px ' + FONT;
-        ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(251,252,253,.92)'; ctx.lineJoin = 'round';
+        ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(250,252,255,.92)'; ctx.lineJoin = 'round';
         ctx.strokeText(s.p.name, s.x, s.y - 16); ctx.fillStyle = on ? C_GLS : C_INK; ctx.fillText(s.p.name, s.x, s.y - 16);
       });
       /* Stecknadel + Belegfenster am gewählten Gipfel */
@@ -633,7 +633,7 @@
     var cd = document.querySelector('[data-cotdemo]'); if (!cd) return;
     var list = cd.querySelector('[data-cd-list]'), budget = cd.querySelector('[data-cd-budget]'), pts = cd.querySelector('[data-cd-pts]');
     var chf = function (v) { var p = v.toFixed(2).split('.'); return 'CHF ' + p[0].replace(/\B(?=(\d{3})+(?!\d))/g, "'") + '.' + p[1]; };
-    var catCol = { Flug: '#4FA8D1', Hotel: '#1F77A6', Bahn: '#9CC9E3', Andere: '#C7D0D8' };
+    var catCol = { Flug: '#078EDC', Hotel: '#0960D6', Bahn: '#8CC8F5', Andere: '#C9D6E8' };
     var calc = function () {
       var tot = 0, open = 0, cats = {};
       list.querySelectorAll('li').forEach(function (li) {
@@ -649,7 +649,7 @@
       cd.querySelector('[data-cd-open]').textContent = chf(open);
       cd.querySelector('[data-cd-cash]').textContent = chf(cash);
       var bar = cd.querySelector('[data-cd-cats]'); bar.textContent = '';
-      Object.keys(cats).forEach(function (c) { var i = document.createElement('i'); i.style.flexGrow = cats[c]; i.style.background = catCol[c] || '#C7D0D8'; i.title = c; bar.appendChild(i); });
+      Object.keys(cats).forEach(function (c) { var i = document.createElement('i'); i.style.flexGrow = cats[c]; i.style.background = catCol[c] || '#C9D6E8'; i.title = c; bar.appendChild(i); });
     };
     cd.addEventListener('input', calc); cd.addEventListener('change', calc);
     cd.addEventListener('click', function (e) {
@@ -915,7 +915,7 @@
       for (var i = 0; i < seed.length; i++) { h ^= seed.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
       tk.querySelector('[data-t-no]').textContent = ('000000' + (h % 1000000)).slice(-6);
       var stops = [], x = 0, hh = h;
-      for (var k = 0; k < 34; k++) { var w = 1 + (hh & 3); hh = Math.imul(hh ^ (hh >>> 13), 2654435761) >>> 0; stops.push('#1A1D21 ' + x + 'px ' + (x + w) + 'px', 'transparent ' + (x + w) + 'px ' + (x + w + 2 + (hh & 1)) + 'px'); x += w + 2 + (hh & 1); }
+      for (var k = 0; k < 34; k++) { var w = 1 + (hh & 3); hh = Math.imul(hh ^ (hh >>> 13), 2654435761) >>> 0; stops.push('#142D54 ' + x + 'px ' + (x + w) + 'px', 'transparent ' + (x + w) + 'px ' + (x + w + 2 + (hh & 1)) + 'px'); x += w + 2 + (hh & 1); }
       tk.querySelector('[data-t-code]').style.setProperty('--t-code', 'linear-gradient(90deg, ' + stops.join(', ') + ')');
       tk.classList.remove('is-stamped');
     };

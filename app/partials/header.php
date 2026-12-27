@@ -1,8 +1,9 @@
 <?php /** @var array $c */ $home = $home ?? true; $prefix = $home ? '' : '/'; ?>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="ad-ocean" gradientUnits="userSpaceOnUse" x1="2" y1="25" x2="17" y2="0"><stop stop-color="#0B40DB"/><stop offset=".5" stop-color="#078EDC"/><stop offset="1" stop-color="#06DAC5"/></linearGradient></defs></svg>
 <header class="site-header" data-header>
   <div class="wrap site-header__inner">
     <a class="brand" href="/" aria-label="Adam Dolinsky, zur Startseite">
-      <img src="/assets/img/brand/ad_logo.svg" alt="" width="31" height="25">
+      <img src="/assets/img/brand/ad_logo_ocean.svg" alt="" width="31" height="25">
       <span class="brand__ad">AD</span>
     </a>
     <nav class="mainnav" aria-label="Hauptnavigation" id="mainnav">

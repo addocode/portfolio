@@ -44,7 +44,7 @@
 <?php foreach ($o['nodes'] as $i => $n): ?>
           <button type="button" class="netz__n" data-node="<?= $i ?>"><b><?= e($n['label']) ?></b><small><?= e($n['role']) ?></small></button>
 <?php endforeach; ?>
-          <span class="netz__core" data-core><svg viewBox="0 0 31.27 24.64" aria-hidden="true"><path d="M12.17,21.54l-4.73,3.1H0L12.92,1.59c1.19-2.12,4.24-2.12,5.43,0l12.92,23.05h-6.05l-7.47-4.89,6.3-4.36-9.06-6.27-1.02-.71c-.76-.53-1.8.01-1.8.94v12.19Z"/></svg><b><?= e($o['center']) ?></b></span>
+          <span class="netz__core" data-core><svg viewBox="0 0 31.27 24.64" aria-hidden="true"><path d="M12.17,21.54l-4.73,3.1H0L12.92,1.59c1.19-2.12,4.24-2.12,5.43,0l12.92,23.05h-6.05l-7.47-4.89,6.3-4.36-9.06-6.27-1.02-.71c-.76-.53-1.8.01-1.8.94v12.19Z"/><path fill="#142D54" d="M31.27 24.64 25.22 24.64 17.75 19.75 25.52 14.38 27.36 17.68Z"/><path fill="#7DD64D" d="M21.68 15.39 16.34 18.83 14.45 20.05 13.66 20.56 13.66 10.22 15.29 11.27Z"/></svg><b><?= e($o['center']) ?></b></span>
         </div>
         <figcaption>Schematische Darstellung, Rollen in diesem Projekt, Stand Dezember 2026</figcaption>
       </figure>

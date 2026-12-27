@@ -1,6 +1,6 @@
 /*
  * Design-Tokens · Swiss Editorial Light
- * Quelle: Stilentscheid 09.12.2026 (Variante B) und Mockup-Set 01–10 (Higgsfield-Projekt
+ * Quelle: Stilentscheid 09.12.2026 (Variante B), Farben aus dem Logo «Ocean & Lime» (27.12.2026) und Mockup-Set 01–10 (Higgsfield-Projekt
  * «dolinsky.ch Relaunch – Moodboard»). Alle Farben, Abstände und Schriftgrössen nur hier ändern.
  */
 
@@ -14,17 +14,24 @@
 
 :root {
   /* Farben */
-  --c-ice: #F4F7F9;          /* Eisweiss, Grundfläche */
+  /* Palette «Ocean & Lime» aus dem Logo (27.12.2026):
+     Verlauf #0B40DB, #078EDC, #06DAC5 · Dunkelblau #142D54 · Lime #7DD64D.
+     Blau trägt Text und Flächen, Türkis nur Grafik und dunkle Folien, Lime nur als Signal. */
+  --c-ice: #F4F8FC;          /* Eisweiss, Grundfläche */
   --c-paper: #FFFFFF;
-  --c-ink: #1A1D21;          /* Anthrazit, Schrift */
-  --c-ink-2: #3E4651;        /* Fliesstext */
-  --c-muted: #6B7685;        /* Metadaten (AA auf Eisweiss) */
-  --c-line: rgba(26, 29, 33, .14);
-  --c-line-soft: rgba(26, 29, 33, .06);
-  --c-glacier: #4FA8D1;      /* Gletscherblau, nur grosse Flächen/Grafik */
-  --c-glacier-strong: #1F77A6; /* Gletscherblau für Text/Buttons (AA mit Weiss) */
-  --c-glacier-soft: #DDEEF6;
-  --c-loco: #1F77A6;         /* Lok und Streifen der Bahnlinie */
+  --c-ink: #142D54;          /* Dunkelblau aus dem Logo, Titel */
+  --c-ink-2: #3A4C6B;        /* Fliesstext */
+  --c-muted: #566886;        /* Metadaten (AA auf Eisweiss) */
+  --c-line: rgba(20, 45, 84, .16);
+  --c-line-soft: rgba(20, 45, 84, .07);
+  --c-ocean: #078EDC;        /* Mitte des Verlaufs, nur grosse Flächen und Grafik */
+  --c-ocean-strong: #0960D6; /* Blau für Text und Buttons (AA mit Weiss) */
+  --c-ocean-soft: #DCEBFB;
+  --c-teal: #06DAC5;
+  --c-lime: #7DD64D;
+  --c-navy: #142D54;
+  --g-ocean: linear-gradient(90deg, #0B40DB, #078EDC 55%, #06DAC5);
+  --g-button: linear-gradient(100deg, #0B40DB, #0A6FD8);
 
   /* Schrift */
   --font: "Inter Tight", "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
