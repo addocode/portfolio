@@ -98,6 +98,13 @@ $ideen = [
         'quelle'=> 'Hauptvariante V0.9, gesichert vor den neuen Logofarben',
         'text'  => 'Neuronales Netz, ruhiger Zug, Farben noch Anthrazit und Gletscherblau.',
     ],
+    [
+        'nr'    => 14,
+        'name'  => 'Hauptvariante V0.10',
+        'datum' => '28.12.2026',
+        'quelle'=> 'Hauptvariante V0.10, gesichert vor Zugtakt, Abendlicht, Projektpunkten und Zeitregler',
+        'text'  => 'Logofarben Ocean und Lime, Zug folgt dem Scrollweg mit Tempolimit.',
+    ],
 ];
 ?>
 <!doctype html>
