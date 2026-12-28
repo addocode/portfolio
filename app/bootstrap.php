@@ -9,8 +9,8 @@
 declare(strict_types=1);
 
 const SITE_ROOT = __DIR__ . '/..';
-const SITE_VERSION = 'PS-PROT-001 · V0.10';
-const DEPLOY_MARK = 'Logofarben Ocean und Lime auf der ganzen Website · 27.12.2026';
+const SITE_VERSION = 'PS-PROT-001 · V0.10.1';
+const DEPLOY_MARK = 'Zug schnell zwischen den Stationen, spürbarer Halt · 28.12.2026';
 
 /**
  * Umgebung anhand des Hostnamens:

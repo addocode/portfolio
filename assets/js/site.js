@@ -781,47 +781,58 @@
       bTrain.style.transform = 'translate3d(' + (cxS + d).toFixed(1) + 'px,' + (cyS + d * .13).toFixed(1) + 'px,0)';
       var k = Math.round((bX - HALT) / LS.GAP), near = k >= 0 && k < nSt && Math.abs(bX - HALT - k * LS.GAP) < 92;
       bShow(near ? k : -1);
-      boardShow(near ? k : Math.ceil((bX - HALT) / LS.GAP));
+      boardShow(near ? k : Math.round((bT - HALT) / LS.GAP));
       if (near && cardBox) { // Bezugslinie vom Modell zur Karte
         var x0 = ox + LS.px(k * LS.GAP + 20, 95) * S, y0 = oy + LS.py(k * LS.GAP + 20, 95, LS.ZT + tops[k]) * S, x1 = cardBox.l, y1 = cardBox.t;
         bPath.setAttribute('d', 'M' + x0.toFixed(1) + ' ' + y0.toFixed(1) + ' L' + (x0 + Math.min(70, (x1 - x0) * .4)).toFixed(1) + ' ' + y1.toFixed(1) + ' L' + x1.toFixed(1) + ' ' + y1.toFixed(1));
         bKnot.setAttribute('cx', x0.toFixed(1)); bKnot.setAttribute('cy', y0.toFixed(1));
       }
     };
-    // Fahrt mit Masse: Der Zug beschleunigt und bremst weich und fährt nie schneller als Reisetempo,
-    // auch wenn schnell gescrollt wird. Nur bei weiten Sprüngen (Stationswahl) darf er aufholen.
-    var bV = 0, bLast = 0, VMAX = 230;
+    // Fahrt von Station zu Station: zügig dazwischen, mit weichem Anfahren und Bremsen.
+    // Wird unterwegs ein neues Ziel gewählt, geht es mit dem aktuellen Tempo weiter.
+    var RIDE = .65, ROLLIN = 1.15, PAUSE = 320, bV = 0, bTw = null, bWant = 0, bNext = null;
+    var xOf = function (k) { return HALT + k * LS.GAP; };
     var bStep = function (now) {
-      bRaf = 0; var d = bT - bX, dt = Math.min(.05, bLast ? (now - bLast) / 1000 : .016); bLast = now;
-      if (reduceMotion.matches) { bX = bT; bV = 0; }
-      else {
-        var top = VMAX + Math.max(0, Math.abs(d) - 420) * 1.1, want = clamp(d * 2.1, -top, top);
-        bV += (want - bV) * Math.min(1, dt * 4.5); bX += bV * dt;
-        if (Math.abs(bT - bX) < .5 && Math.abs(bV) < 6) { bX = bT; bV = 0; }
+      bRaf = 0;
+      if (bTw) {
+        var t = Math.min(1, (now - bTw.t0) / 1000 / bTw.D), t2 = t * t, t3 = t2 * t, dx = bT - bTw.x0;
+        if (t < 0) t = t2 = t3 = 0;
+        bX = bTw.x0 + bTw.v0 * bTw.D * (t3 - 2 * t2 + t) + dx * (3 * t2 - 2 * t3);
+        bV = (bTw.v0 * bTw.D * (3 * t2 - 4 * t + 1) + dx * 6 * (t - t2)) / bTw.D;
+        if (t >= 1) { bX = bT; bV = 0; bTw = null; arrive(); }
       }
-      bDraw(); if (bX !== bT) bRaf = requestAnimationFrame(bStep); else bLast = 0;
+      bDraw(); if (bTw) bRaf = requestAnimationFrame(bStep);
     };
-    // Scrollweg -> Position: Der Zug rollt von selbst ins Bild, danach führt der Scrollweg.
-    // Vor jeder Station bremst er ab und steht ein Stück weit still.
-    var IN = .13, OUT = .96, ROLL = -330, bP = -1, bRest = null;
-    var posOf = function (p) {
-      if (p <= IN) { var a = clamp(p / IN, 0, 1); return ROLL + (HALT - ROLL) * a * (2 - a); }
-      var u = clamp((p - IN) / (OUT - IN), 0, 1) * (nSt - 1), i = Math.min(nSt - 2, Math.floor(u)), f = clamp((u - i - .2) / .62, 0, 1);
-      return HALT + (i + f * f * (3 - 2 * f)) * LS.GAP;
-    };
-    trainWrite = function (p) {
-      if (p === null || p === undefined) return;
-      if (manual !== null) { if (Math.abs(window.scrollY - manualY) < 60) return; manual = null; }
-      if (p === bP) return;
-      // Ruht das Scrollen, fährt der Zug an der nächsten Station ein, statt auf der Strecke stehen zu bleiben.
-      // Beim Weiterscrollen fährt er dadurch nie rückwärts.
-      var x = posOf(p), fwd = p > bP; bP = p;
-      if (fwd ? x > bT : x < bT) bT = x;
-      clearTimeout(bRest); bRest = setTimeout(function () {
-        if (p > .01) bT = HALT + clamp(Math.round((bT - HALT) / LS.GAP), 0, nSt - 1) * LS.GAP;
-        if (bX !== bT && !bRaf) bRaf = requestAnimationFrame(bStep);
-      }, 420);
+    var drive = function (k) {
+      var x = xOf(k); if (x === bT && (bTw || bX === x)) return;
+      bT = x;
+      if (reduceMotion.matches) { bX = x; bV = 0; bTw = null; arrive(); bDraw(); return; }
+      var far = Math.abs(x - bX) / LS.GAP;
+      bTw = { x0: bX, v0: bV, t0: performance.now(), D: bX < 0 ? ROLLIN : RIDE * clamp(.65 + far * .35, .7, 2) };
       if (!bRaf) bRaf = requestAnimationFrame(bStep);
+    };
+    // Auf dem Handy hält der Zug an jeder Station kurz, auch wenn schneller gescrollt wird.
+    var arrive = function () {
+      clearTimeout(bNext); if (doc.classList.contains('slides') || manual !== null) return;
+      bNext = setTimeout(hop, PAUSE);
+    };
+    var hop = function () { var k = Math.round((bT - HALT) / LS.GAP); if (!bTw && k !== bWant) drive(k + (bWant > k ? 1 : -1)); };
+    var bP = -1;
+    trainWrite = function (p) {
+      if (p === null || p === undefined || p === bP) return;
+      if (manual !== null) { if (Math.abs(window.scrollY - manualY) < 60) return; manual = null; }
+      var wide = doc.classList.contains('slides');
+      if (!wide && p <= 0) return;
+      bP = p; bWant = Math.round(p * (nSt - 1));
+      if (bX < 0 && bWant === nSt - 1 && wide) bX = bT = xOf(bWant); // von unten kommend steht der Zug schon da
+      if (wide || bX < 0) drive(wide ? bWant : 0); else if (!bTw) { clearTimeout(bNext); bNext = setTimeout(hop, 60); }
+      if (!bRaf) bRaf = requestAnimationFrame(bStep);
+    };
+    // Spürbarer Widerstand: Beim Anschieben ruckt der Zug ein kleines Stück an und fällt zurück.
+    var leanT = null;
+    window.__zugLean = function (v) {
+      if (!bTw && bReady) bTrain.style.setProperty('--lean', (v * 11 * bS).toFixed(1) + 'px');
+      clearTimeout(leanT); if (v) leanT = setTimeout(function () { window.__zugLean(0); }, 260); else bTrain.style.removeProperty('--lean');
     };
     pinHandlers.diorama = function (p) { trainWrite(p); };
     trainRead = function () {
@@ -834,8 +845,8 @@
       var pin = dio.closest('.pin');
       if (pin && doc.classList.contains('slides')) { // Folien: an die passende Stelle im Scrollweg
         var hh = parseFloat(getComputedStyle(doc).scrollPaddingTop) || 0, run = pin.offsetHeight - pin.firstElementChild.offsetHeight;
-        window.scrollTo(0, Math.round(pin.getBoundingClientRect().top + window.scrollY - hh + run * (IN + (OUT - IN) * k / (nSt - 1))));
-      } else { manual = k; manualY = window.scrollY; bT = HALT + k * LS.GAP; if (!bRaf) bRaf = requestAnimationFrame(bStep); }
+        window.scrollTo(0, Math.round(pin.getBoundingClientRect().top + window.scrollY - hh + run * k / (nSt - 1)));
+      } else { manual = k; manualY = window.scrollY; clearTimeout(bNext); drive(k); }
     };
     dio.addEventListener('click', function (e) { var b = e.target.closest('[data-dio-go]'); if (b) goTo(Number(b.getAttribute('data-dio-go'))); });
     // Gezeichnet wird erst, wenn die Szene in die Nähe kommt oder der Browser Zeit hat

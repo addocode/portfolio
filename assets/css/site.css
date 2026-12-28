@@ -1317,3 +1317,6 @@ html[data-head="dark"] body:not(.on-film) .brand img { filter: none; content: ur
 .netz__core { background: #fff; box-shadow: 0 0 0 1px rgba(64,176,245,.6), 0 0 60px 6px rgba(7,142,220,.5); }
 .netz__core svg { fill: url(#ad-ocean); }
 html.slides .slide[data-tone] { overflow: visible; }
+
+/* V0.11 Zugtakt: kleiner Ruck beim Anschieben an der Station ------------------- */
+.bahn__train { translate: var(--lean, 0px) calc(var(--lean, 0px) * .13); transition: translate .22s cubic-bezier(.2, .7, .2, 1); }

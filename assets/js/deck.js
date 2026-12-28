@@ -27,7 +27,10 @@
       var s = clamp(top, 0, maxY), en = clamp(top + e.offsetHeight - slideH, s, maxY);
       if (e.classList.contains('site-footer')) { s = maxY; en = maxY; }
       var tone = e.querySelector('[data-tone]') || (e.matches('[data-tone]') ? e : null);
-      return { el: e, s: s, e: en, free: en - s > 4, tone: tone ? getComputedStyle(tone).getPropertyValue('--tone-fx').trim() : '' };
+      // Haltepunkte im Ablauf (Bahnlinie): gleichmässig über den Scrollweg verteilt
+      var sp = e.querySelector('[data-stops]'), n = sp ? Number(sp.getAttribute('data-stops')) : 0, stops = null;
+      if (n > 1 && en - s > 4) { stops = []; for (var k = 0; k < n; k++) stops.push(Math.round(s + (en - s) * k / (n - 1))); }
+      return { el: e, s: s, e: en, stops: stops, free: en - s > 4, tone: tone ? getComputedStyle(tone).getPropertyValue('--tone-fx').trim() : '' };
     });
     // Fuss mit der letzten Folie zusammenlegen, wenn er kaum Weg hat
     cur = findUnit(window.scrollY); setHead(cur);
@@ -183,10 +186,35 @@
       var land = tr.land; cur = to; y = ty = land;
       clear(); window.scrollTo(0, land);
       busy = false; gesture.used = true;
+      if (units[to].stops) { rail.until = performance.now() + (land === units[to].s ? ENTER : DWELL); rail.peak = 0; }
       window.dispatchEvent(new Event('scroll'));
     };
     tr.an.forEach(function (x) { x.playbackRate = 1; x.play(); });
     tr.an[0].onfinish = done;
+  };
+
+  /* Haltepunkte: Zwischen zwei Stationen geht es zügig, an jeder Station gibt es einen Widerstand.
+     Während Fahrt und Mindesthalt zählt kein Scrollen, danach löst ein bewusster Anstoss die Weiterfahrt aus.
+     Auslaufender Schwung (deutlich schwächer als die Geste selbst) zählt nicht als Anstoss. */
+  var RIDE = 650, DWELL = 480, ENTER = 1500, PUSH = 90;
+  var rail = { until: 0, acc: 0, dir: 0, t: 0, peak: 0 };
+  var stopOf = function (u) { var b = 0; u.stops.forEach(function (v, i) { if (Math.abs(v - ty) < Math.abs(u.stops[b] - ty)) b = i; }); return b; };
+  var lean = function (v) { if (window.__zugLean) window.__zugLean(v); };
+  var toStop = function (u, i) {
+    rail.until = performance.now() + RIDE + DWELL; rail.acc = 0; lean(0); go(u.stops[i]);
+  };
+  // true = Geste ist hier erledigt, false = am Rand, der Folienwechsel übernimmt
+  var detent = function (u, dir, ady, fresh, now) {
+    if (now < rail.until) { gesture.atEdge = false; rail.acc = 0; rail.peak = fresh ? ady : Math.max(rail.peak, ady); return true; }
+    var i = stopOf(u) + dir;
+    if (i < 0 || i >= u.stops.length) return false;
+    if (fresh) rail.peak = 0;
+    if (dir !== rail.dir || now - rail.t > 500) rail.acc = 0;
+    rail.dir = dir; rail.t = now;
+    if (ady < rail.peak * .6) return true;
+    rail.peak = Math.max(rail.peak, ady); rail.acc += ady;
+    if (rail.acc >= PUSH) toStop(u, i); else lean(dir * rail.acc / PUSH);
+    return true;
   };
 
   /* Gesten: neue Geste nach Pause, Richtungswechsel oder neuem Anstoss im auslaufenden Schwung */
@@ -207,7 +235,9 @@
     var fresh = now - gesture.t > 180 || dir !== gesture.dir || (ady > gesture.last * 1.7 && gesture.last < 22);
     if (fresh) gesture = { t: now, dir: dir, last: ady, used: false, atEdge: edge() };
     else { gesture.t = now; gesture.last = ady; }
-    if (busy || gesture.used) return;
+    if (busy) return;
+    if (u.stops && detent(u, dir, ady, fresh, now)) { clear(); setPull(0); return; }
+    if (gesture.used) return;
     if (!edge()) { clear(); setPull(0); go(clamp(ty + dy, u.s, u.e)); return; }
     // Am Rand: nur eine Geste, die schon am Rand begann, baut die Anzeige auf
     if (!gesture.atEdge) return;
@@ -224,6 +254,10 @@
     if (e.target && e.target.closest && e.target.closest('input, textarea, select, [contenteditable]')) return;
     var k = e.key, u = units[cur];
     var next = ['PageDown', ' ', 'Spacebar'].indexOf(k) >= 0 && !e.shiftKey, prev = k === 'PageUp' || (k === ' ' && e.shiftKey);
+    if (u.stops && (k === 'ArrowDown' || k === 'ArrowUp')) { // eine Pfeiltaste = eine Station
+      var si = stopOf(u) + (k === 'ArrowDown' ? 1 : -1);
+      if (si >= 0 && si < u.stops.length) { e.preventDefault(); if (performance.now() >= rail.until) toStop(u, si); return; }
+    }
     if (k === 'ArrowDown') { e.preventDefault(); if (ty < u.e - 1) go(Math.min(u.e, ty + slideH * .25)); else transition(cur + 1, 1); return; }
     if (k === 'ArrowUp') { e.preventDefault(); if (ty > u.s + 1) go(Math.max(u.s, ty - slideH * .25)); else transition(cur - 1, -1); return; }
     if (next) { e.preventDefault(); transition(cur + 1, 1); }

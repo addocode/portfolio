@@ -40,7 +40,7 @@
     </div>
    </div>
 <?php $d = $u['diorama']; ?>
-    <div class="diorama reveal snap-panel snap-panel--solo" data-slide data-bleed data-pin="470" data-pin-name="diorama" data-diorama>
+    <div class="diorama reveal snap-panel snap-panel--solo" data-slide data-bleed data-pin="300" data-stops="<?= count($u['diorama']['stations']) ?>" data-pin-name="diorama" data-diorama>
 <?php $last = end($d['stations']); $via = array_map(fn($st) => $st['short'] ?? $st['n'], array_slice($d['stations'], 0, -1)); ?>
       <div class="diorama__head">
         <div class="diorama__intro">
