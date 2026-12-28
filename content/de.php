@@ -91,6 +91,20 @@ return [
             'title' => 'Kompetenz-Relief',
             'lead'  => 'Jede Kompetenz ist ein Gipfel. Je mehr belegte Arbeit dahintersteht, desto höher der Berg. Wähle einen Gipfel.',
             'note'  => 'Höhen sind eine vorläufige Schätzung des Belegstands, keine Selbsteinschätzung.',
+            // Zeitregler: Höhe je Gipfel und Jahr (Reihenfolge wie 'peaks'). Aus der beruflichen Timeline abgeleitet,
+            // 2026 entspricht den Höhen unten. KI ist erst ab 2026 belegt.
+            'jahre' => [
+                2017 => ['h' => [0, 0, 1, 1, 1, 0], 't' => 'Start der Lehre bei der BiCT AG'],
+                2018 => ['h' => [0, 0, 2, 3, 1, 0], 't' => 'Kundenprojekte in Print, Web und Video'],
+                2019 => ['h' => [0, 0, 3, 4, 3, 0], 't' => 'Digitale Medien der Armee, Livestream am Schachfestival Biel'],
+                2020 => ['h' => [0, 0, 4, 4, 4, 0], 't' => 'Webprojekte, Erklärvideos und zweiter Livestream-Einsatz'],
+                2021 => ['h' => [1, 0, 4, 5, 4, 0], 't' => 'Abschluss EFZ mit Berufsmaturität, Einstieg bei FORS'],
+                2022 => ['h' => [2, 0, 5, 6, 4, 1], 't' => 'Fachzeitschrift, Landingpages, erste Arbeit mit GEVER'],
+                2023 => ['h' => [3, 0, 6, 7, 4, 2], 't' => 'Newsletter und Onlineshop für Eier Meier'],
+                2024 => ['h' => [3, 0, 7, 7, 4, 2], 't' => 'Inhouse-Marketing für FORS und verbundene Marken'],
+                2025 => ['h' => [4, 0, 7, 8, 4, 2], 't' => 'Abläufe dokumentiert, Agenturen und Druckereien koordiniert'],
+                2026 => ['h' => [6, 9, 8, 8, 5, 6], 't' => 'Records Management, eigene Mandate und KI-Weiterbildung'],
+            ],
             'peaks' => [
                 ['n' => 'Digital Business',     'x' => 190,  'y' => 330, 'h' => 6, 'komp' => 0, 'skills' => ['Prozessanalyse', 'Digitalisierung', 'Power Automate'], 'ev' => [['t' => 'Prozessautomatisierung', 'img' => null, 'href' => '/projekte/#automatisierung', 'note' => 'Demo folgt']]],
                 ['n' => 'KI-Orchestrierung',    'x' => 760,  'y' => 160, 'h' => 9, 'komp' => 1, 'skills' => ['Claude', 'ChatGPT', 'Higgsfield', 'Prompting', 'Qualitätsprüfung'], 'ev' => [['t' => 'CoT App', 'img' => null, 'href' => '/projekte/cot-app/', 'note' => 'Alpha'], ['t' => 'Power Site', 'img' => null, 'href' => '/projekte/#power-site', 'note' => 'diese Seite'], ['t' => 'Us But Cats', 'img' => null, 'href' => '/projekte/#us-but-cats', 'note' => 'Kennzahlen folgen']]],
@@ -104,6 +118,21 @@ return [
 
     'projekte' => [
         'title' => 'Ausgewählte Projekte',
+        // Auftakt: Punkte werden zu Projekten und formen am Schluss das A (punkte.js). 'm' = Motiv
+        'punkte' => [
+            'title' => 'Acht Projekte. Eine Handschrift.',
+            'text'  => 'Gestaltung, Technik und Organisation, jedes Mal anders gewichtet.',
+            'items' => [
+                ['m' => 'app',    'n' => 'CoT App',                 'href' => '/projekte/cot-app/'],
+                ['m' => 'seite',  'n' => 'Power Site',              'href' => '/projekte/#power-site'],
+                ['m' => 'ei',     'n' => 'eierMeier',               'href' => '/projekte/eiermeier/'],
+                ['m' => 'plakat', 'n' => 'FORS',                    'href' => '/projekte/fors/'],
+                ['m' => 'katze',  'n' => 'Us But Cats',             'href' => '/projekte/#us-but-cats'],
+                ['m' => 'ordner', 'n' => 'Records Management',      'href' => '/projekte/#records-management'],
+                ['m' => 'ablauf', 'n' => 'Prozessautomatisierung',  'href' => '/projekte/#automatisierung'],
+                ['m' => 'kamera', 'n' => 'Livestreaming',           'href' => '/projekte/#livestreaming'],
+            ],
+        ],
         'featured' => [
             [
                 'id'     => 'cot',
@@ -169,20 +198,22 @@ return [
         'diorama' => [
             'title' => 'Werdegang als Bahnlinie',
             'lead'  => 'Stationen statt CV-Tabelle. Der Zug fährt, während du scrollst, und hält an jeder Station.',
+            // Stationen und Jahre nach der beruflichen Timeline vom 27.12.2026 (geprüfte Grundlage für den Lebenslauf)
             'stations' => [
-                ['id' => 'ausbildung', 'obj' => 'schule',  'n' => 'Mediamatiker EFZ mit BM', 'short' => 'Mediamatiker EFZ',  'when' => 'Jahr folgt', 'ph' => true,  'task' => 'Ausbildung in Gestaltung, Technik, Marketing und Organisation.', 'own' => 'Details zu Schule und Abschluss folgen nach Prüfung.', 'proof' => 'Mein erstes Portfolio «AboutMe» (folgt)'],
-                ['id' => 'fors',       'obj' => 'plakat',  'n' => 'FORS / Kunz Kunath AG', 'short' => 'FORS', 'when' => 'Jahr folgt', 'ph' => true,  'task' => 'Mediamatik und Marketing inhouse.', 'own' => 'Plakate, Website und Werbemittel gestaltet.', 'proof' => 'FORS Plakat und Website', 'img' => 'fors-board'],
-                ['id' => 'kunden',     'obj' => 'stand',   'n' => 'Kundenprojekte',           'when' => 'Jahr folgt', 'ph' => true,  'task' => 'Gestaltung und Web für Kunden, allen voran Eier Meier.', 'own' => 'Webshop, Flyer und Visitenkarten aus einer Hand.', 'proof' => 'eierMeier Webshop', 'img' => 'eiermeier-webshop'],
-                ['id' => 'bsm',        'obj' => 'pult',    'n' => 'BSM Kanton Bern',          'when' => 'seit 10/2026', 'ph' => false, 'task' => 'Records Manager: Informationen strukturieren und auffindbar machen. Dazu Livestream-Regie und Aufnahmen.', 'own' => 'Beispiele nur anonymisiert, Freigabe folgt.', 'proof' => 'Anonymisierte Demo folgt'],
-                ['id' => 'ki',         'obj' => 'hut',     'n' => 'AI Business Specialist', 'when' => 'laufend', 'ph' => false, 'task' => 'Weiterbildung zu KI in Geschäftsprozessen.', 'own' => 'Gelerntes fliesst direkt in die Power Site ein.', 'proof' => 'Power Site (DEV · TEST · PROD)'],
+                ['id' => 'ausbildung', 'obj' => 'schule',  'n' => 'Mediamatiker EFZ mit BM', 'short' => 'Mediamatiker EFZ', 'when' => '2017–2021', 'ph' => false, 'task' => 'Lehre bei der BiCT AG und bei den Digitalen Medien der Armee, parallel die Berufsmaturität in Biel.', 'own' => 'Gestaltung, Web, Video und Livestreams von der Anforderung bis zur Umsetzung.', 'proof' => 'Mein erstes Portfolio «AboutMe» (folgt)'],
+                ['id' => 'fors',       'obj' => 'plakat',  'n' => 'Kunz Kunath AG (FORS)', 'short' => 'FORS', 'when' => '2021–2026', 'ph' => false, 'task' => 'Inhouse-Marketing für FORS und verbundene Marken in Burgdorf.', 'own' => 'Fachzeitschrift, Plakate, Websites, Newsletter, Foto und Video.', 'proof' => 'FORS Plakat und Website', 'img' => 'fors-board'],
+                ['id' => 'kunden',     'obj' => 'stand',   'n' => 'Selbständig, Mandat Eier Meier AG', 'short' => 'Eigene Mandate', 'when' => 'seit 2026', 'ph' => false, 'task' => 'Design und digitale Kommunikation auf Auftragsbasis, allen voran für die Eier Meier AG.', 'own' => 'Kampagnen, Newsletter, Print und technische Betreuung des Webshops.', 'proof' => 'eierMeier Webshop', 'img' => 'eiermeier-webshop'],
+                ['id' => 'bsm',        'obj' => 'pult',    'n' => 'Records Manager, Kanton Bern', 'short' => 'BSM Kanton Bern', 'when' => 'seit 10/2026', 'ph' => false, 'task' => 'Informationen in der digitalen Geschäftsverwaltung strukturieren und auffindbar machen.', 'own' => 'Ablagequalität prüfen und Mitarbeitende mit Anleitungen und Checklisten unterstützen.', 'proof' => 'Anonymisierte Demo folgt'],
+                ['id' => 'ki',         'obj' => 'hut',     'n' => 'AI Business Specialist, HSO', 'short' => 'AI Business', 'when' => 'seit 11/2026', 'ph' => false, 'task' => 'Laufende, berufsbegleitende Weiterbildung zu KI in Geschäftsprozessen.', 'own' => 'Systems Engineering und Projektmanagement fliessen direkt in die Power Site ein.', 'proof' => 'Power Site (DEV · TEST · PROD)'],
                 ['id' => 'site',       'obj' => 'site',    'n' => 'Power Site dolinsky.ch', 'short' => 'dolinsky.ch', 'when' => 'jetzt', 'ph' => false, 'task' => 'Die eigene Website als Systems-Engineering-Projekt.', 'own' => 'Product Owner, mehrere KI-Systeme mit klaren Rollen.', 'proof' => 'Du bist gerade hier'],
             ],
         ],
         'line' => [
-            ['when' => 'Jahr folgt',  'what' => 'Mediamatiker EFZ mit Berufsmaturität', 'placeholder' => true],
-            ['when' => 'Jahr folgt',  'what' => 'Mediamatik und Marketing, FORS',       'placeholder' => true],
-            ['when' => 'seit 2026',   'what' => 'Records Management'],
-            ['when' => 'laufend',     'what' => 'Weiterbildung AI Business Specialist'],
+            ['when' => '2017–2021',    'what' => 'Mediamatiker EFZ mit Berufsmaturität'],
+            ['when' => '2021–2026',    'what' => 'Mediamatik und Marketing, Kunz Kunath AG (FORS)'],
+            ['when' => 'seit 2026',    'what' => 'Eigene Mandate in Design und digitaler Kommunikation'],
+            ['when' => 'seit 10/2026', 'what' => 'Records Management, Kanton Bern'],
+            ['when' => 'seit 11/2026', 'what' => 'Weiterbildung AI Business Specialist, HSO'],
         ],
     ],
 
@@ -202,7 +233,7 @@ return [
         ],
         'eiermeier' => [
             'kicker' => 'Kundenprojekt', 'title' => 'eierMeier', 'claim' => 'Webshop, Flyer und Visitenkarten aus einer Hand.',
-            'meta' => [['k' => 'Rolle', 'v' => 'Gestaltung und Web'], ['k' => 'Art', 'v' => 'Kundenprojekt'], ['k' => 'Umfang', 'v' => 'Webshop, Flyer, Visitenkarten'], ['k' => 'Zeitraum', 'v' => 'folgt', 'ph' => true]],
+            'meta' => [['k' => 'Rolle', 'v' => 'Gestaltung und Web'], ['k' => 'Art', 'v' => 'Kundenprojekt'], ['k' => 'Umfang', 'v' => 'Webshop, Flyer, Visitenkarten'], ['k' => 'Zeitraum', 'v' => 'Inhouse bis 02/2026, im Mandat seit 01/2026']],
             'images' => [['img' => 'eiermeier-webshop', 'alt' => 'eierMeier Webshop auf Laptop und Smartphone'], ['img' => 'eiermeier-flyer', 'alt' => 'eierMeier Flyer «Schon gewusst?»']],
             'visual' => null,
             'chapters' => [
@@ -214,7 +245,7 @@ return [
         ],
         'fors' => [
             'kicker' => 'Inhouse · FORS / Kunz Kunath AG', 'title' => 'FORS', 'claim' => 'Mediamatik und Marketing im Unternehmen.',
-            'meta' => [['k' => 'Rolle', 'v' => 'Mediamatik und Marketing, inhouse'], ['k' => 'Art', 'v' => 'Anstellung'], ['k' => 'Umfang', 'v' => 'Plakate, Website, Werbemittel'], ['k' => 'Zeitraum', 'v' => 'folgt', 'ph' => true]],
+            'meta' => [['k' => 'Rolle', 'v' => 'Mediamatik und Marketing, inhouse'], ['k' => 'Art', 'v' => 'Anstellung'], ['k' => 'Umfang', 'v' => 'Plakate, Website, Werbemittel'], ['k' => 'Zeitraum', 'v' => '10/2021 bis 02/2026']],
             'images' => [['img' => 'fors-website', 'alt' => 'FORS Website auf einem Bildschirm'], ['img' => 'fors-board', 'alt' => 'FORS Plakat auf digitaler Werbefläche'], ['img' => 'fors-aktion', 'alt' => 'FORS Tischaufsteller mit Aktion']],
             'visual' => null,
             'chapters' => [
@@ -225,10 +256,51 @@ return [
             'tools' => ['Layout', 'Plakat', 'Website', 'Werbemittel'],
         ],
     ],
+    // Lebenslauf nach der beruflichen Timeline vom 27.12.2026. Nur freigegebene Angaben:
+    // keine Pensen, Stunden, Rechnungen, Quellen oder internen Details aufnehmen.
     'lebenslauf' => [
         'title' => 'Lebenslauf',
-        'lead'  => 'Gestaltung, Technik und Informationsmanagement. Hier die Stationen im Überblick. Jahreszahlen, die noch geprüft werden, sind markiert.',
+        'lead'  => 'Von der Mediamatik über Marketing und Records Management zum AI Business Specialist. Vieles lief und läuft parallel, darum zuerst der Plan, dann die Stationen.',
         'pdf'   => 'Lebenslauf als PDF folgt',
+        'weg'   => [
+            ['t' => 'Mediamatik',          'y' => '2017–2021'],
+            ['t' => 'Marketing',           'y' => '2021–2026'],
+            ['t' => 'Records Management',  'y' => 'seit 2026'],
+            ['t' => 'AI Business',         'y' => 'in Weiterbildung'],
+        ],
+        'arten' => ['ausbildung' => 'Ausbildung', 'anstellung' => 'Anstellung', 'mandat' => 'Mandat', 'dienst' => 'Dienst und Einsätze'],
+        // von/bis als Jahr mit Monatsanteil (10/2021 = 2021.75); bis null = laufend, 'plan' = voraussichtliches Ende
+        'plan'  => [
+            ['art' => 'ausbildung', 'n' => 'Mediamatiker EFZ mit BM',    'when' => '2017–2021',          'b' => [[2017.58, 2021.58]]],
+            ['art' => 'anstellung', 'n' => 'Kunz Kunath AG (FORS)',      'when' => '10/2021–02/2026',    'b' => [[2021.78, 2026.16]]],
+            ['art' => 'dienst',     'n' => 'Schachfestival, Militär',    'when' => '2019–2026',          'b' => [[2019.5, 2019.58], [2020.5, 2020.58], [2022.83, 2023.25], [2026.68, 2026.74]]],
+            ['art' => 'mandat',     'n' => 'Mandat Eier Meier AG',       'when' => 'seit 01/2026',       'b' => [[2026.0, null]]],
+            ['art' => 'mandat',     'n' => 'Selbständige Tätigkeit',     'when' => 'seit 03/2026',       'b' => [[2026.17, null]]],
+            ['art' => 'anstellung', 'n' => 'Records Manager, Kanton Bern', 'when' => 'seit 10/2026',     'b' => [[2026.75, null]]],
+            ['art' => 'ausbildung', 'n' => 'AI Business Specialist, HSO', 'when' => 'bis voraussichtlich 10/2027', 'b' => [[2026.83, null, 2027.83]]],
+        ],
+        'stationen' => [
+            ['art' => 'ausbildung', 'when' => '11/2026 bis voraussichtlich 10/2027', 'now' => true, 'n' => 'AI Business Specialist', 'org' => 'HSO, berufsbegleitend',
+                'text' => 'Systems Engineering und Projektmanagement, mit Bezug zu Business Analysis und KI-Anwendungen. Die Weiterbildung läuft, der Fachausweis ist das Ziel.'],
+            ['art' => 'anstellung', 'when' => 'seit 10/2026', 'now' => true, 'n' => 'Records Manager', 'org' => 'Kanton Bern, Amt für Bevölkerungsschutz, Sport und Militär (BSM)',
+                'text' => 'Geschäftsdossiers in der digitalen Geschäftsverwaltung (GEVER) betreuen, die Qualität der Ablage prüfen und Mitarbeitende mit Anleitungen und Checklisten unterstützen. Dazu digitale Abläufe mit SharePoint und Power Automate.'],
+            ['art' => 'mandat', 'when' => 'seit 03/2026', 'now' => true, 'n' => 'Selbständig in Design und digitaler Kommunikation', 'org' => 'Bern, auf Auftragsbasis',
+                'text' => 'Projektweise Gestaltung, Web und Kommunikation, seit Oktober neben der Anstellung beim Kanton.',
+                'sub' => [['when' => 'seit 01/2026', 'n' => 'Eier Meier AG', 'text' => 'Kampagnen, Newsletter, Printproduktion und technische Betreuung des Webshops.']], 'img' => 'eiermeier-webshop', 'href' => '/projekte/eiermeier/'],
+            ['art' => 'anstellung', 'when' => '10/2021 bis 02/2026', 'n' => 'Mediamatiker EFZ, Mitarbeiter Marketing', 'org' => 'Kunz Kunath AG (FORS), Burgdorf',
+                'text' => 'Inhouse-Marketing für FORS und verbundene Marken: Redaktion und Layout der Fachzeitschrift «Gügg grüggüü», Printwerbung, Foto und Video, Websites und Landingpages, Newsletter und Social Media. Druckereien, Agenturen und Webhoster koordiniert.',
+                'sub' => [['when' => 'innerhalb der Anstellung', 'n' => 'Marke Eier Meier', 'text' => 'Newsletter, Produktfotografie, Onlineshop und Kooperationen mit Studierenden.']], 'img' => 'fors-board', 'href' => '/projekte/fors/'],
+            ['art' => 'dienst', 'when' => '11/2022 bis 03/2023', 'n' => 'Militärdienst, Triage und Führungsdienst', 'org' => 'Personelles der Armee, Bern',
+                'text' => 'Geschäftseingänge in GEVER bearbeiten, Unterlagen prüfen und den Fachstellen zuweisen. Während der Anstellung bei FORS geleistet, Wiederholungskurs im September 2026.'],
+            ['art' => 'ausbildung', 'when' => '08/2017 bis 2021', 'n' => 'Mediamatiker EFZ mit Berufsmaturität', 'org' => 'Bern, Ostermundigen und Biel/Bienne',
+                'text' => 'Vierjährige Lehre, parallel die Berufsmaturität Wirtschaft und Dienstleistungen am BBZ-CFP Biel. Abschluss 2021.',
+                'sub' => [
+                    ['when' => '2019 bis 2021', 'n' => 'Digitale Medien der Armee, Bern', 'text' => 'Erklär- und Promotionsvideos, Storyboards, Print, interaktive Medien und Webprojekte. Dazwischen drei Monate Praktikum im IT-Umfeld.'],
+                    ['when' => '2017 bis 2019', 'n' => 'BiCT AG, Ostermundigen', 'text' => 'Grundausbildung in Gestaltung, Web und Multimedia an Kundenprojekten.'],
+                ]],
+            ['art' => 'dienst', 'when' => '07/2019 und 07/2020', 'n' => 'Livestream-Operator', 'org' => 'Internationales Schachfestival Biel/Bienne',
+                'text' => 'Zwei Einsätze von je zwei Wochen: YouTube-Übertragung, Kameras, Ton, Logistik und Social Media.'],
+        ],
     ],
 
     'kontakt' => [
@@ -257,8 +329,8 @@ return [
                 ['q' => 'Wie schnell kann ein Projekt starten?', 'a' => 'Das hängt vom Umfang ab. Schreiben Sie kurz, dann gibt es eine ehrliche Einschätzung statt eines Versprechens.', 's' => 'Kontakt'],
             ],
             'h' => [
-                ['q' => 'Was machen Sie aktuell?', 'a' => 'Seit Oktober 2026 Records Manager beim BSM des Kantons Bern. Dazu die Weiterbildung zum AI Business Specialist.', 's' => 'Werdegang'],
-                ['q' => 'Welche Ausbildung haben Sie?', 'a' => 'Mediamatiker EFZ mit Berufsmaturität. Schule und Jahr ergänze ich nach Prüfung.', 's' => 'Werdegang'],
+                ['q' => 'Was machen Sie aktuell?', 'a' => 'Seit Oktober 2026 Records Manager beim BSM des Kantons Bern. Daneben eigene Mandate in Design und digitaler Kommunikation und die Weiterbildung zum AI Business Specialist.', 's' => 'Werdegang'],
+                ['q' => 'Welche Ausbildung haben Sie?', 'a' => 'Mediamatiker EFZ mit Berufsmaturität Wirtschaft und Dienstleistungen, Abschluss 2021. Seit November 2026 läuft die Weiterbildung zum AI Business Specialist an der HSO.', 's' => 'Werdegang'],
                 ['q' => 'Was unterscheidet Sie?', 'a' => 'Die Kombination aus Gestaltung, Technik und Informationsmanagement. Records Management ist in Design-Profilen selten.', 's' => 'Kompetenz-Relief'],
             ],
         ],

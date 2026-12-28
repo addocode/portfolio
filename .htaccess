@@ -9,6 +9,9 @@ AddType font/woff2 .woff2
 AddType video/webm .webm
 AddType image/webp .webp
 
+# Unbekannte Adressen: Nachtzug
+ErrorDocument 404 /404.php
+
 RewriteEngine On
 
 # 1 HTTPS erzwingen

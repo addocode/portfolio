@@ -59,6 +59,7 @@
         </div>
       </div>
       <div class="bahn" data-bahn aria-hidden="true">
+        <div class="bahn__abend"></div>
         <div class="bahn__world" data-bahn-world>
           <canvas data-bahn-land></canvas>
 <?php foreach ($d['stations'] as $i => $st): ?>
@@ -66,7 +67,7 @@
           <span class="bahn__name" data-bahn-name="<?= $i ?>"><b><?= e($st['short'] ?? $st['n']) ?></b><small<?= $st['ph'] ? ' class="is-ph"' : '' ?>><?= e($st['when']) ?></small></span>
 <?php endforeach; ?>
         </div>
-        <canvas class="bahn__train" data-bahn-train></canvas>
+        <div class="bahn__train" data-bahn-train><canvas data-zug-tag></canvas><canvas class="bahn__nacht" data-zug-nacht></canvas></div>
         <svg class="bahn__leader"><path data-bahn-leader pathLength="1"/><circle data-bahn-knot r="4"/></svg>
       </div>
       <div class="bahn__card" data-dio-card aria-live="polite">

@@ -1,11 +1,28 @@
 <?php /** @var array $c */ $pr = $c['projekte']; [$cot, $ps] = $pr['featured']; $env = site_env(); ?>
 <section class="section projekte" id="projekte" data-section="04" aria-labelledby="proj-title">
   <div class="wrap">
-   <div class="snap-panel" data-slide data-tone="blue">
+<?php $pk = $pr['punkte']; ?>
+   <div class="snap-panel punkte" data-slide data-tone="dark" data-pin="90" data-stops="2" data-ride="1500" data-pin-name="punkte" data-punkte data-stufe="0">
     <header class="section__head">
       <span class="section__no">04</span>
       <h2 class="section__title" id="proj-title"><?= e($pr['title']) ?></h2>
     </header>
+    <div class="snap-body punkte__feld" data-punkte-feld>
+      <canvas aria-hidden="true"></canvas>
+      <ul class="punkte__liste">
+<?php foreach ($pk['items'] as $it): ?>
+        <li data-punkte-p="<?= e($it['m']) ?>"><a href="<?= e($it['href']) ?>"><?= e($it['n']) ?></a></li>
+<?php endforeach; ?>
+      </ul>
+      <div class="punkte__satz">
+        <p class="punkte__titel"><?= nl2br(e(str_replace('. ', ".
+", $pk['title']))) ?></p>
+        <p><?= e($pk['text']) ?></p>
+      </div>
+    </div>
+   </div>
+
+   <div class="snap-panel" data-slide data-tone="blue">
 
     <div class="snap-body">
     <article class="case case--cot" aria-labelledby="case-cot">
@@ -41,7 +58,7 @@
             </ul>
             <div class="cd-add" role="group" aria-label="Buchung hinzufügen">
 <?php foreach ($demoAdd as $da): ?>
-              <button type="button" data-cd-add data-n="<?= e($da[0]) ?>" data-c="<?= e($da[1]) ?>" data-a="<?= $da[2] ?>">+ <?= e($da[0]) ?></button>
+              <button type="button" data-cd-add data-n="<?= e($da[0]) ?>" data-c="<?= e($da[1]) ?>" data-a="<?= $da[2] ?>" aria-label="<?= e($da[0]) ?> hinzufügen"><span>+ <?= e($da[0]) ?></span><i aria-hidden="true"></i></button>
 <?php endforeach; ?>
             </div>
             <div class="cd-wallet"><label><span>Punkte einlösen</span><output data-cd-pts-out>0</output></label><input type="range" min="0" max="20000" step="1000" value="0" data-cd-pts aria-label="Eingelöste Punkte"></div>
