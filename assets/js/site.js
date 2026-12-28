@@ -211,6 +211,8 @@
     var measure = function () {
       if (!cinematic) return;
       reset();
+      // Ruhelage des A messen, auch wenn es gerade auf der Zeichnung im Film liegt
+      mark.style.transition = 'none'; mark.style.scale = '1'; mark.style.translate = '-50% -50%';
       var s = stage.getBoundingClientRect(), f = frame.getBoundingClientRect();
       var rel = function (el) { var r = el.getBoundingClientRect(); return { l: r.left - s.left, t: r.top - s.top, w: r.width, h: r.height }; };
       var A = rel(words[0]), D = rel(words[1]), S = rel(subs[0]), M = rel(mark), B = brand ? rel(brand) : M, N = rel(nameEl);
@@ -222,6 +224,12 @@
       heroTop = hero.getBoundingClientRect().top + window.scrollY;
       heroH = hero.offsetHeight;
       heroDist = Math.max(1, heroH - window.innerHeight);
+      // Lage des gezeichneten A im Film (854 × 480, Bild 48), damit das weisse A genau daraus entsteht
+      var vc = Math.max(box.W / 854, box.H / 480), ms0 = 446 * vc / M.w;
+      mark.style.setProperty('--zs', ms0.toFixed(3));
+      mark.style.setProperty('--zx', (box.W / 2 - 17 * vc - (M.l + M.w / 2)).toFixed(1) + 'px');
+      mark.style.setProperty('--zy', (box.H / 2 - 4 * vc - (M.t + M.h / 2)).toFixed(1) + 'px');
+      mark.style.scale = mark.style.translate = ''; mark.getBoundingClientRect(); mark.style.transition = '';
       render();
     };
 
@@ -302,7 +310,35 @@
       label.textContent = play ? 'Film pausieren' : 'Film abspielen';
     };
     if (video) {
-      if (reduceMotion.matches) { video.removeAttribute('autoplay'); setPlaying(false); }
+      // Der Film beginnt mit einem gezeichneten A. Solange es zu sehen ist, wartet das weisse A,
+      // füllt dann die Zeichnung aus und zieht sich beim ersten Schnitt in die Mitte zurück.
+      var takt = (video.getAttribute('data-a') || '').split(',').map(Number), phase = '', gestartet = !reduceMotion.matches;
+      var setPhase = function (n) {
+        if (n === phase) return;
+        phase = n;
+        hero.classList.toggle('is-draw', n === 'draw'); hero.classList.toggle('is-fill', n === 'fill');
+      };
+      var folgeFilm = function () {
+        var z = video.currentTime;
+        setPhase(!gestartet || window.scrollY > heroTop + 4 ? '' : z < takt[0] || z >= takt[2] ? 'draw' : z < takt[1] ? 'fill' : '');
+      };
+      if (reduceMotion.matches) {
+        if (video.getAttribute('data-still')) video.poster = video.getAttribute('data-still');
+        video.removeAttribute('autoplay'); setPlaying(false);
+      }
+      if (takt.length === 3) {
+        if (!reduceMotion.matches) folgeFilm();
+        video.addEventListener('playing', function () { gestartet = true; folgeFilm(); });
+        window.addEventListener('scroll', function () {
+          if (!phase || window.scrollY <= heroTop + 4) return;
+          if (video.currentTime < takt[1]) video.currentTime = takt[1] + .05; // Zeichnung überspringen, sonst stünden zwei A übereinander
+          setPhase('');
+        }, { passive: true });
+        if (video.requestVideoFrameCallback) {
+          var jeBild = function () { folgeFilm(); video.requestVideoFrameCallback(jeBild); };
+          video.requestVideoFrameCallback(jeBild);
+        } else video.addEventListener('timeupdate', folgeFilm);
+      }
       toggle.addEventListener('click', function () { setPlaying(video.paused); });
       // Film nur abspielen, wenn sichtbar (spart Akku und CPU).
       if ('IntersectionObserver' in window) {

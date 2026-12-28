@@ -33,9 +33,9 @@ $pathsBlock = function (bool $copy) use ($h): void { ?>
         <div class="hero__film" data-film>
          <div class="hero__inner" data-film-inner>
           <video class="hero__video" data-video autoplay muted loop playsinline preload="auto"
-                 poster="/assets/media/hero/hero-poster.jpg" aria-label="Film: Flug über Schweizer Berge, ein Dorf, ein roter Zug auf einem Viadukt und ein Bergsee">
-            <source src="/assets/media/hero/schweiz-flug-720.mp4" type="video/mp4">
-            <source src="/assets/media/hero/schweiz-flug-720.webm" type="video/webm">
+                 poster="/assets/media/hero/entwurf-anfang.jpg" data-still="/assets/media/hero/entwurf-still.jpg" data-a="1.9,2.4,24.25"
+                 aria-label="Film: Eine Hand zeichnet ein A, danach Druckmaschine, Livekamera, Bahnstrecke in den Alpen, Boot, Archiv, Tisch mit App, Passstrasse und ein verschneiter Grat">
+            <source src="/assets/media/hero/entwurf-480.mp4" type="video/mp4">
           </video>
           <div class="hero__shade" data-shade aria-hidden="true"></div>
           <div class="hero__inverse" aria-hidden="true">

@@ -9,8 +9,8 @@
 declare(strict_types=1);
 
 const SITE_ROOT = __DIR__ . '/..';
-const SITE_VERSION = 'PS-PROT-001 · V0.11';
-const DEPLOY_MARK = 'Abendfahrt, Projektpunkte, Zeitregler, Lebenslauf mit Alpenfoto · 28.12.2026';
+const SITE_VERSION = 'PS-PROT-001 · V0.11.1';
+const DEPLOY_MARK = 'Neuer Startfilm als Entwurf · 28.12.2026';
 
 /**
  * Umgebung anhand des Hostnamens:

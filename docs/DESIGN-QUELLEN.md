@@ -5,7 +5,8 @@
 | Stilentscheid 09.12.2026, Variante B «Swiss Editorial Light» (Entscheid-Log, Wissensbasis 1500) | Farben, Raster, Typografie |
 | Higgsfield-Projekt «dolinsky.ch Relaunch – Moodboard» (77ec2b68-888a-4d0b-a46e-caf81ada40d9), Mockup **01/10 Startseite** (Job 6c68c165) | Layoutvorlage Hero: Name links (5 Spalten), Film rechts (7 Spalten), Weiche Kunden/Recruiter |
 | Mockups 02, 05, 06, 07, 08, 10 desselben Sets | Projektliste, Leistungsliste 01–06, Prozessband, «Über mich» mit Portrait-Platzhalter, «Lass uns reden.», Footer mit Bergsee |
-| Higgsfield-Film «Schweiz-Flug» (Job 9e6bf64e, 8 s, 720p, seedance) | Hero-Film, Poster (Viadukt) und Footerbild (Bergsee). Keine Neugenerierung, keine Kosten |
+| Higgsfield-Film «Schweiz-Flug» (Job 9e6bf64e, 8 s, 720p, seedance) | Bis V0.11 Hero-Film, heute Footerbild (Bergsee). Keine Neugenerierung, keine Kosten |
+| Startfilm-Entwurf (28.12.2026, 9 Szenen, 480p, KI-generiert) | Vorläufiger Hero-Film ab V0.11.1, wird durch die Endfassung ersetzt. Eingeblendetes A am Schluss entfernt, weil die Seite selbst ein weisses A zeigt |
 | Prototyp «epische Ideen» (15.12.2026), Idee «Fenster zum Schweiz-Flug» | Rahmen öffnet sich beim Scrollen zum Vollbild, Name wird weiss |
 | CR-001 KI-Orchestrierung | Sektion «Orchestrierung statt Einzelwerkzeug» |
 | Bestehende Website (Slider-Bilder, Logo, Impressum) | Projektbilder eierMeier/FORS, Logo-Dreieck |

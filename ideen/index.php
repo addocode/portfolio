@@ -105,6 +105,13 @@ $ideen = [
         'quelle'=> 'Hauptvariante V0.10, gesichert vor Zugtakt, Abendlicht, Projektpunkten und Zeitregler',
         'text'  => 'Logofarben Ocean und Lime, Zug folgt dem Scrollweg mit Tempolimit.',
     ],
+    [
+        'nr'    => 15,
+        'name'  => 'Hauptvariante V0.11',
+        'datum' => '28.12.2026',
+        'quelle'=> 'Hauptvariante V0.11, gesichert vor dem Wechsel des Startfilms',
+        'text'  => 'Startfilm Schweiz-Flug, Abendfahrt, Projektpunkte, Zeitregler und Lebenslauf nach Zeitplan.',
+    ],
 ];
 ?>
 <!doctype html>
