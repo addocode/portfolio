@@ -8,14 +8,9 @@ partial('head', ['title' => 'Projekte · Adam Dolinsky', 'bodyClass' => 'page-su
 partial('header', ['home' => false]);
 ?>
 <main id="main" class="sub">
+<?php partial('alpen', ['titel' => 'Projekte', 'pfad' => 'Projekte', 'ton' => 'blau']); ?>
   <div class="wrap">
-    <header class="sub__hero snap-panel">
-      <p class="crumbs"><a href="/">Start</a> <span aria-hidden="true">/</span> Projekte</p>
-      <div class="snap-body">
-        <h1 class="sub__title">Projekte</h1>
-        <p class="sub__lead">Fallstudien mit ehrlichem Stand: was die Aufgabe war, was ich beigetragen habe und was daraus wurde. Angaben, die noch fehlen, sind markiert.</p>
-      </div>
-    </header>
+    <p class="sub__lead alp-lead">Fallstudien mit ehrlichem Stand: was die Aufgabe war, was ich beigetragen habe und was daraus wurde. Angaben, die noch fehlen, sind markiert.</p>
 
     <section class="cards snap-start" aria-label="Fallstudien">
 <?php foreach ($cases as $slug => $cs): ?>
@@ -60,4 +55,4 @@ partial('header', ['home' => false]);
 <?php partial('subcta'); ?>
   </div>
 </main>
-<?php partial('footer');
+<?php partial('footer', ['alpen' => true]);

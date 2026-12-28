@@ -25,6 +25,7 @@ assets/js/site.js                           Interaktionen ohne Bibliothek
 assets/fonts/                               Inter Tight (OFL), lokal gehostet
 assets/media/hero/                          Schweiz-Flug-Film (Higgsfield), Poster
 assets/img/                                 Logo, Projektbilder (WebP + JPG)
+assets/img/alpen/                           Oeschinensee in vier Ebenen (eigenes Foto von Adam, ohne Metadaten)
 ideen/<Nr>/                                 Designvarianten (Idee 1, 2, …), Übersicht unter /ideen/
 docs/                                       Architektur, Deployment, Rollback, Design, Befunde
 tests/                                      Router für lokalen Server, Smoke-Test (Playwright)

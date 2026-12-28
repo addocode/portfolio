@@ -12,6 +12,12 @@
   var px = function (x, y) { return x + y * KX; };
   var py = function (x, y, z) { return x * SL - y * KY - z; };
 
+  /* Tageszeit: Links beginnt die Fahrt am hellen Tag, rechts endet sie in der blauen Stunde.
+     Das Licht steckt fest in der gezeichneten Landschaft und kostet beim Fahren nichts. 0 = Tag, 1 = Abend. */
+  var eve = function (x) { var t = Math.min(1, Math.max(0, (x - GAP * 1.1) / (GAP * 3.7))); return t * t * (3 - 2 * t); };
+  var DUSK = '24,72,156';
+  var schatten = function (x) { return .55 + .95 * eve(x); }; // Schattenlänge je Höhe
+
   /* Materialien: [oben, vorne, rechts] */
   var M = {
     weiss: ['#FFFFFF', '#E7F0F8', '#BFD4E6'],
@@ -38,7 +44,14 @@
       P.poly([[x + w, y, z], [x + w, y + d, z], [x + w, y + d / 2, z + h]], m[2]);
       P.poly([[x, y, z], [x + w, y, z], [x + w, y + d / 2, z + h], [x, y + d / 2, z + h]], m[0]);
     };
-    P.shade = function (x, y, z, w, d, l) { P.poly([[x + w, y, z], [x + w + l, y - l * .25, z], [x + w + l, y + d - l * .25, z], [x + w, y + d, z]], 'rgba(14,56,128,.11)'); P.poly([[x, y, z], [x + w, y, z], [x + w + l, y - l * .25, z], [x + l, y - l * .25, z]], 'rgba(14,56,128,.11)'); };
+    P.sx = 0; // Standort entlang des Gleises, bestimmt die Schattenlänge
+    P.shade = function (x, y, z, w, d, l) { l *= .7 + .75 * eve(P.sx + x); P.poly([[x + w, y, z], [x + w + l, y - l * .25, z], [x + w + l, y + d - l * .25, z], [x + w, y + d, z]], 'rgba(14,56,128,.11)'); P.poly([[x, y, z], [x + w, y, z], [x + w + l, y - l * .25, z], [x + l, y - l * .25, z]], 'rgba(14,56,128,.11)'); };
+    // Schlagschatten als eine einzige Fläche (überlagerte Umrisse, ohne doppelte Abdunklung)
+    P.cast = function (rings, fill) {
+      ctx.beginPath();
+      rings.forEach(function (r) { r.forEach(function (c, i) { ctx[i ? 'lineTo' : 'moveTo'](px(c[0], c[1]), py(c[0], c[1], 0)); }); ctx.closePath(); });
+      ctx.fillStyle = fill; ctx.fill('nonzero');
+    };
     P.plane = function (x, y, z, fn) { // Zeichnen auf der Vorderfläche (Ursprung oben links)
       ctx.save(); ctx.transform(1, SL, 0, 1, px(x, y), py(x, y, z)); fn(ctx); ctx.restore();
     };
@@ -50,7 +63,17 @@
   /* Berg aus gestapelten Höhenschichten, wie das Kompetenz-Relief */
   var hill = function (P, h) {
     var N = 44, r = rnd(h.seed), a1 = r() * 6.3, a2 = r() * 6.3, a3 = r() * 6.3, fade = Math.min(.94, Math.max(0, (h.y - 210) / 440));
-    var step = 15;
+    var step = 15, L = schatten(h.x), rings = [], lay;
+    var ringAt = function (k, ox, oy) {
+      var s = Math.pow(1 - k / h.n, .82), ring = [];
+      for (var i = 0; i < N; i++) {
+        var t = i / N * Math.PI * 2, w = 1 + .13 * Math.sin(2 * t + a1 + k * .12) + .08 * Math.sin(3 * t + a2 - k * .1) + .04 * Math.sin(5 * t + a3);
+        ring.push([h.x + Math.cos(t) * h.r * s * w + k * h.dx + ox, h.y + Math.sin(t) * h.r * .72 * s * w + oy]);
+      }
+      return ring;
+    };
+    for (lay = 0; lay < h.n; lay += .5) rings.push(ringAt(lay, lay * step * L, -lay * step * L * .42));
+    P.cast(rings, 'rgba(14,56,128,' + (.13 * (1 - fade)).toFixed(3) + ')');
     for (var k = 0; k < h.n; k++) {
       var s = Math.pow(1 - k / h.n, .82), ring = [];
       for (var i = 0; i < N; i++) {
@@ -64,13 +87,15 @@
         var lit = .5 - .5 * (nx / len) * .9 + (-ny / len) * .12;
         P.poly([[p[0], p[1], z0], [q[0], q[1], z0], [q[0], q[1], z1], [p[0], p[1], z1]], rgb(mix(mix([136, 182, 214], [202, 225, 240], Math.min(1, Math.max(0, lit))), ICE, fade)));
       }
-      P.poly(ring.map(function (c) { return [c[0], c[1], z1]; }), rgb(mix(mix([217, 234, 246], [255, 255, 255], Math.pow(up, .8)), ICE, fade)));
+      P.poly(ring.map(function (c) { return [c[0], c[1], z1]; }), rgb(mix(z1 > 62 ? [255, 255, 255] : mix([190, 219, 234], [216, 234, 245], up), ICE, fade)));
+      // Schnee liegt nur auf flachen Stellen in der Höhe, die Flanken bleiben Fels
     }
   };
 
   var tree = function (P, x, y, z, s, fade) {
     var L = rgb(mix([112, 200, 208], ICE, fade)), R = rgb(mix([38, 138, 176], ICE, fade));
-    P.poly([[x - 2 * s, y, z], [x + 13 * s, y - 3 * s, z], [x + 11 * s, y + 4 * s, z]], 'rgba(14,56,128,.08)');
+    var l = 20 * s * schatten(x);
+    P.poly([[x - 4 * s, y - 1, z], [x + 4 * s, y - 1, z], [x + l, y - l * .42, z]], 'rgba(14,56,128,' + (.17 * (1 - fade)).toFixed(3) + ')');
     [[0, 6.2, 11], [6, 4.8, 10], [11.5, 3.2, 9]].forEach(function (t) {
       P.poly([[x - t[1] * s, y, z + t[0] * s], [x + t[1] * .15 * s, y, z + (t[0] - 1) * s], [x, y, z + (t[0] + t[2]) * s]], L);
       P.poly([[x + t[1] * .15 * s, y, z + (t[0] - 1) * s], [x + t[1] * s, y, z + t[0] * s], [x, y, z + (t[0] + t[2]) * s]], R);
@@ -80,6 +105,18 @@
   var rivers = [{ x: 826, w: 74 }, { x: 1486, w: 44 }];
   var riverAt = function (rv, y) { return rv.x + Math.sin(y / 95 + rv.x) * 26 - y * .22; };
   var wet = function (x, y, pad) { return rivers.some(function (v) { return Math.abs(x - riverAt(v, y)) < v.w + pad; }); };
+
+  var schein = function (ctx, X, Y, r, a, c) {
+    var g = ctx.createRadialGradient(X, Y, 0, X, Y, r); g.addColorStop(0, 'rgba(' + c + ',' + a.toFixed(3) + ')'); g.addColorStop(1, 'rgba(' + c + ',0)');
+    ctx.fillStyle = g; ctx.fillRect(X - r, Y - r, 2 * r, 2 * r);
+  };
+  var lampe = function (P, ctx, x, y, z, ev) {
+    P.box(x, y, z, 1.8, 1.8, 30, ['#7E9CC0', '#56779F', '#3A5C8A']); P.box(x - 3, y - 1, z + 30, 8, 4, 2.4, ['#7E9CC0', '#56779F', '#3A5C8A']);
+    if (ev < .25) return;
+    var X = px(x, y), Y = py(x, y, z + 28); schein(ctx, X, Y, 26, .5 * ev, '255,236,178');
+    P.front(x - 2, y - 1.1, z + 28.6, 6, 1.6, 'rgba(255,244,205,' + ev.toFixed(2) + ')');
+    ctx.save(); ctx.translate(px(x + 2, y), py(x + 2, y, z)); ctx.scale(1, .34); schein(ctx, 0, 0, 34, .42 * ev, '255,236,178'); ctx.restore();
+  };
 
   var world = function (ctx, n) {
     var P = Pen(ctx), r = rnd(4711), i, x, y;
@@ -140,6 +177,11 @@
     var fg = [];
     for (i = 0; i < 90; i++) { x = X0 + r() * (X1 - X0); y = -185 - r() * 170; if (!wet(x, y, 14)) fg.push([x, y, 1 + r() * .7]); }
     fg.sort(function (a, b) { return b[1] - a[1]; }).forEach(function (t) { tree(P, t[0], t[1], 0, t[2], Math.min(.75, .25 + (-t[1] - 185) / 300)); });
+    // Abend: ein Verlauf von links nach rechts nur auf dem Gezeichneten, danach die Perronlampen
+    var g = ctx.createLinearGradient(GAP * 1.1, 0, GAP * 4.8, 0);
+    for (i = 0; i <= 8; i++) g.addColorStop(i / 8, 'rgba(' + DUSK + ',' + (.25 * eve(GAP * 1.1 + i / 8 * GAP * 3.7)).toFixed(3) + ')');
+    ctx.globalCompositeOperation = 'source-atop'; ctx.fillStyle = g; ctx.fillRect(X0 - 400, -700, X1 - X0 + 900, 1500); ctx.globalCompositeOperation = 'source-over';
+    for (i = 0; i < n; i++) { var ev = eve(i * GAP); [-84, 84].forEach(function (o) { lampe(P, ctx, i * GAP + o, 30, ZT - 3, ev); }); }
   };
 
   /* Stationsmodelle, Ursprung = Stationsmitte auf dem Perron */
@@ -216,6 +258,22 @@
     }
   };
 
+  /* Beleuchtete Stellen je Modell: [Fläche f(ront)/s(eite), x, y, z, Breite, Höhe] */
+  var licht = {
+    schule: [], plakat: [['f', -62, 75.7, Z + 34, 124, 66, .16]],
+    stand: [['f', -52, 97.8, Z + 25, 104, 30, .5]],
+    pult: [['f', -61, 67.5, Z + 6, 24, 16, .75], ['f', -6.6, 67.5, Z + 6, 24, 16, .75], ['f', -61, 67.5, Z + 64.8, 24, 16, .75], ['f', 20.6, 67.5, Z + 45.2, 24, 16, .75]],
+    hut: [['f', -24, 77.8, Z + 42, 48, 17, .8], ['s', 54.3, 67, Z + 3, 56, 9, .6], ['s', 46.3, 69, Z + 31, 50, 8, .6]],
+    site: []
+  };
+  var modell = function (ctx, id, x) {
+    var P = Pen(ctx), ev = eve(x), M0 = models[id] || models.site; P.sx = x; M0(P);
+    if (ev < .02) return;
+    ctx.globalCompositeOperation = 'source-atop'; ctx.fillStyle = 'rgba(' + DUSK + ',' + (.24 * ev * (id === 'site' ? .45 : 1)).toFixed(3) + ')'; ctx.fillRect(-300, -300, 700, 500); ctx.globalCompositeOperation = 'source-over';
+    (licht[id] || []).forEach(function (l) { P[l[0] === 'f' ? 'front' : 'side'](l[1], l[2], l[3], l[4], l[5], 'rgba(255,232,165,' + (l[6] * ev).toFixed(2) + ')'); });
+    schein(ctx, px(0, 60), py(0, 60, Z + 8), 120, .2 * ev, '255,236,178');
+  };
+
   /* Zug: Spitze bei x = 0, Wagen dahinter */
   var LOC = 128, CAR = 116, GP = 7, LEN = LOC + 3 * (CAR + GP);
   var train = function (ctx) {
@@ -255,6 +313,18 @@
     ctx.moveTo(px(x + 28, 0), py(x + 28, 0, z + 33)); ctx.lineTo(px(x + 46, 0), py(x + 46, 0, ZT + 46)); ctx.lineTo(px(x + 30, 0), py(x + 30, 0, ZT + 53)); ctx.moveTo(px(x + 24, 0), py(x + 24, 0, ZT + 53)); ctx.lineTo(px(x + 38, 0), py(x + 38, 0, ZT + 53)); ctx.stroke();
   };
 
+  /* Zug bei Nacht: eigene Ebene, die gegen Abend über den Tageszug geblendet wird */
+  var zuglicht = function (ctx) {
+    train(ctx); var P = Pen(ctx), z = ZT + 7;
+    ctx.globalCompositeOperation = 'source-atop'; ctx.fillStyle = 'rgba(' + DUSK + ',.3)'; ctx.fillRect(-LEN - 100, -300, LEN + 400, 500); ctx.globalCompositeOperation = 'source-over';
+    for (var i = 0; i < 3; i++) for (var w = 0; w < 6; w++) P.front(-LEN + i * (CAR + GP) + 13 + w * 15.6, -11.5, z + 11.6, 11.5, 7.8, '#FFE9AE');
+    P.front(-LOC, -11.3, z + 3, LOC - 3, 2.6, '#8BE85A');
+    var X = px(0, 0), Y = py(0, 0, z + 5), g = ctx.createLinearGradient(X, 0, X + 170, 0);
+    g.addColorStop(0, 'rgba(255,244,205,.62)'); g.addColorStop(1, 'rgba(255,244,205,0)'); ctx.fillStyle = g;
+    ctx.beginPath(); ctx.moveTo(X, Y - 3); ctx.lineTo(X + 170, Y - 4); ctx.lineTo(X + 170, Y + 50); ctx.lineTo(X, Y + 3); ctx.closePath(); ctx.fill();
+    schein(ctx, X, Y, 20, .9, '255,247,215');
+  };
+
   /* Zeichenfläche in Weltmassen anlegen: box = [links, oben, rechts, unten] in projizierten Einheiten */
   var paint = function (cv, box, S, dpr, fn) {
     var w = (box[2] - box[0]) * S, h = (box[3] - box[1]) * S;
@@ -264,9 +334,10 @@
     return box;
   };
   window.Landschaft = {
-    GAP: GAP, ZT: ZT, LEN: LEN, px: px, py: py,
+    GAP: GAP, ZT: ZT, LEN: LEN, px: px, py: py, abend: eve,
     world: function (cv, S, dpr, n) { return paint(cv, [X0 + 60, -560, X1 - 20, 620], S, dpr, function (c) { world(c, n); }); },
-    station: function (cv, id, S, dpr) { return paint(cv, [-90, -200, 185, 5], S, dpr, function (c) { (models[id] || models.site)(Pen(c)); }); },
+    station: function (cv, id, S, dpr, x) { return paint(cv, [-90, -200, 185, 5], S, dpr, function (c) { modell(c, id, x || 0); }); },
+    zuglicht: function (cv, S, dpr) { return paint(cv, [-LEN - 24, -LEN * SL - 100, 176, 60], S, dpr, zuglicht); },
     train: function (cv, S, dpr) { return paint(cv, [-LEN - 24, -LEN * SL - 100, 22, 20], S, dpr, train); }
   };
 })();

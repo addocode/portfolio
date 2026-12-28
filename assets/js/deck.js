@@ -30,7 +30,7 @@
       // Haltepunkte im Ablauf (Bahnlinie): gleichmässig über den Scrollweg verteilt
       var sp = e.querySelector('[data-stops]'), n = sp ? Number(sp.getAttribute('data-stops')) : 0, stops = null;
       if (n > 1 && en - s > 4) { stops = []; for (var k = 0; k < n; k++) stops.push(Math.round(s + (en - s) * k / (n - 1))); }
-      return { el: e, s: s, e: en, stops: stops, free: en - s > 4, tone: tone ? getComputedStyle(tone).getPropertyValue('--tone-fx').trim() : '' };
+      return { el: e, s: s, e: en, stops: stops, ride: sp ? Number(sp.getAttribute('data-ride')) || 0 : 0, free: en - s > 4, tone: tone ? getComputedStyle(tone).getPropertyValue('--tone-fx').trim() : '' };
     });
     // Fuss mit der letzten Folie zusammenlegen, wenn er kaum Weg hat
     cur = findUnit(window.scrollY); setHead(cur);
@@ -186,7 +186,7 @@
       var land = tr.land; cur = to; y = ty = land;
       clear(); window.scrollTo(0, land);
       busy = false; gesture.used = true;
-      if (units[to].stops) { rail.until = performance.now() + (land === units[to].s ? ENTER : DWELL); rail.peak = 0; }
+      if (units[to].stops) { rail.until = performance.now() + (land === units[to].s ? units[to].ride || ENTER : DWELL); rail.peak = 0; }
       window.dispatchEvent(new Event('scroll'));
     };
     tr.an.forEach(function (x) { x.playbackRate = 1; x.play(); });
@@ -199,9 +199,9 @@
   var RIDE = 650, DWELL = 480, ENTER = 1500, PUSH = 90;
   var rail = { until: 0, acc: 0, dir: 0, t: 0, peak: 0 };
   var stopOf = function (u) { var b = 0; u.stops.forEach(function (v, i) { if (Math.abs(v - ty) < Math.abs(u.stops[b] - ty)) b = i; }); return b; };
-  var lean = function (v) { if (window.__zugLean) window.__zugLean(v); };
+  var lean = function (v) { if (window.__zugLean && units[cur].el.querySelector('.diorama')) window.__zugLean(v); };
   var toStop = function (u, i) {
-    rail.until = performance.now() + RIDE + DWELL; rail.acc = 0; lean(0); go(u.stops[i]);
+    rail.until = performance.now() + (u.ride || RIDE) + DWELL; rail.acc = 0; lean(0); go(u.stops[i]);
   };
   // true = Geste ist hier erledigt, false = am Rand, der Folienwechsel übernimmt
   var detent = function (u, dir, ady, fresh, now) {

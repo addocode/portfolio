@@ -3,11 +3,7 @@ require __DIR__ . '/app/bootstrap.php';
 $c = content(); $cases = $c['cases'];
 $slug = isset($_GET['slug']) ? (string) $_GET['slug'] : '';
 if (!isset($cases[$slug])) {
-    http_response_code(404);
-    partial('head', ['title' => 'Nicht gefunden · Adam Dolinsky', 'bodyClass' => 'page-sub']);
-    partial('header', ['home' => false]);
-    echo '<main id="main" class="sub"><div class="wrap"><header class="sub__hero"><h1 class="sub__title">Nicht gefunden</h1><p class="sub__lead">Dieses Projekt gibt es (noch) nicht. <a href="/projekte/">Zu allen Projekten</a></p></header></div></main>';
-    partial('footer');
+    require __DIR__ . '/404.php';
     return;
 }
 $cs = $cases[$slug];

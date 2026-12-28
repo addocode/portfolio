@@ -105,7 +105,7 @@
     var hh = parseFloat(getComputedStyle(doc).scrollPaddingTop) || 0, vals = [];
     document.querySelectorAll('.pin').forEach(function (pin) {
       var r = pin.getBoundingClientRect(), run = pin.offsetHeight - pin.firstElementChild.offsetHeight;
-      vals.push([pin.getAttribute('data-pin-name'), clamp((hh - r.top) / Math.max(1, run), 0, 1), r.bottom > 0 && r.top < window.innerHeight]);
+      vals.push([pin.getAttribute('data-pin-name'), clamp((hh - r.top) / Math.max(1, run), 0, 1), r.bottom > 0 && r.top < window.innerHeight - 8]);
     });
     vals.forEach(function (v) { if (v[2] && pinHandlers[v[0]]) pinHandlers[v[0]](v[1]); });
   };
@@ -408,19 +408,23 @@
     var rCur = Number((relief.querySelector('.peak.is-on') || rG[0]).getAttribute('data-peak'));
     var rZoom = false, rTouched = false, rAuto = false;
     var rWide = function () { return window.matchMedia('(min-width: 820px)').matches; };
-    var peaks = rG.map(function (g, pi) {
-      var x = +g.getAttribute('data-x'), y = +g.getAttribute('data-y'), h = g.querySelectorAll('path:not(.peak__mark)').length;
-      var rings = [];
+    // Höhenlinien für eine (auch gebrochene) Höhe h: Die oberste Schicht wächst stufenlos
+    var grow = function (p, h) {
+      p.h = h; p.rings = [];
       for (var k = 0; k < h; k++) {
-        var R = (h - k) * 15 + 10, seed = pi * 1.7, pts = [];
+        var part = Math.min(1, h - k), R = (h - k) * 15 + 10 * part, seed = p.i * 1.7, pts = [];
         for (var i = 0; i < 48; i++) {
           var a = i / 48 * Math.PI * 2;
           var j = 1 + .13 * Math.sin(a * 3 + seed) + .08 * Math.sin(a * 5 + seed * 2) + .05 * Math.cos(a * 2 + k);
-          pts.push([x + R * 1.35 * j * Math.cos(a), y + R * .95 * j * Math.sin(a)]);
+          pts.push([p.x + R * 1.35 * j * Math.cos(a), p.y + R * .95 * j * Math.sin(a)]);
         }
-        rings.push({ k: k, t: k / Math.max(1, h - 1), pts: pts });
+        p.rings.push({ k: k, t: Math.min(1, k / Math.max(1, h - 1)), z: k + part, part: part, pts: pts });
       }
-      return { i: pi, x: x, y: y, h: h, name: g.querySelector('text').textContent, rings: rings };
+    };
+    var peaks = rG.map(function (g, pi) {
+      var x = +g.getAttribute('data-x'), y = +g.getAttribute('data-y'), h = g.querySelectorAll('path:not(.peak__mark)').length;
+      var p = { i: pi, x: x, y: y, h: h, full: h, name: g.querySelector('text').textContent, rings: [] };
+      grow(p, h); return p;
     });
     var cv = document.createElement('canvas');
     cv.className = 'relief__canvas'; cv.setAttribute('aria-hidden', 'true');
@@ -435,14 +439,14 @@
     var W = 0, H = 0, DPR = 1, fit = 1, raf = 0;
     var size = function () {
       W = cv.clientWidth || rStage.clientWidth; H = cv.clientHeight || rStage.clientHeight; DPR = lite ? 1 : Math.min(2, window.devicePixelRatio || 1);
-      cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); fit = rWide() ? Math.min(W / 1200, H / 520) * .84 : W / 1000;
+      cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); fit = rWide() ? Math.min(W / 1200, H / 520) * (relief.classList.contains('has-zeit') ? .78 : .84) : W / 1000;
     };
     /* Welt (x, y, z) -> Bildschirm */
     var proj = function (x, y, z, c) {
       var dx = x - c.fx, dy = y - c.fy, co = Math.cos(c.th), si = Math.sin(c.th);
       var rx = dx * co - dy * si, ry = dx * si + dy * co;
       var k = fit * c.s;
-      return [W / 2 + rx * k, H * .56 + (ry * c.pi - z * Math.cos(c.pi * 1.2) * 1.1) * k, ry];
+      return [W / 2 + rx * k, H * (rWide() && relief.classList.contains('has-zeit') ? .5 : .56) + (ry * c.pi - z * Math.cos(c.pi * 1.2) * 1.1) * k, ry];
     };
     var mix = function (t, a, b) { return Math.round(a + (b - a) * t); };
     var shade = function (t, on, dark) { // Eisweiss -> Gletscherblau
@@ -475,25 +479,27 @@
       peaks.forEach(function (p) { p.rings.forEach(function (r) { all.push({ p: p, r: r, d: proj(p.x, p.y, 0, c)[2] }); }); });
       all.sort(function (A, B) { return A.r.k - B.r.k || A.d - B.d; });
       all.forEach(function (it) {
-        var on = it.p.i === rCur, z = (it.r.k + 1) * ZS, top = [], side = [];
+        var on = it.p.i === rCur, z = it.r.z * ZS, dz = it.r.part * ZS, top = [], side = [];
         for (var i = 0; i < it.r.pts.length; i++) {
-          var q = it.r.pts[i]; top.push(proj(q[0], q[1], z, c)); side.push(proj(q[0], q[1], z - ZS, c));
+          var q = it.r.pts[i]; top.push(proj(q[0], q[1], z, c)); side.push(proj(q[0], q[1], z - dz, c));
         }
         poly(side); ctx.fillStyle = shade(it.r.t * .9 + .1, on, true); ctx.fill();
         poly(top); ctx.fillStyle = shade(it.r.t * .9 + .1, on, false); ctx.fill();
         ctx.lineWidth = on ? 1.2 : .8; ctx.strokeStyle = on ? 'rgba(9,96,214,.75)' : 'rgba(20,45,84,.22)'; ctx.stroke();
       });
       /* Gipfel: Markierung und Name */
-      summits = peaks.map(function (p) { var s = proj(p.x, p.y, (p.h + 1) * ZS, c); return { i: p.i, x: s[0], y: s[1], p: p }; });
+      summits = peaks.map(function (p) { var s = proj(p.x, p.y, (p.h + Math.min(1, p.h)) * ZS, c); return { i: p.i, x: s[0], y: s[1], p: p }; });
       ctx.textAlign = 'center';
       summits.forEach(function (s) {
         var on = s.i === rCur;
+        ctx.globalAlpha = clamp(.32 + s.p.h * .68, .32, 1); // noch nicht belegt: Name bleibt blass
         ctx.beginPath(); ctx.moveTo(s.x - 7, s.y + 4); ctx.lineTo(s.x, s.y - 9); ctx.lineTo(s.x + 7, s.y + 4); ctx.closePath();
         ctx.fillStyle = on ? C_GLS : C_INK; ctx.fill();
         ctx.font = (on ? '700 ' : '600 ') + Math.round(clamp(13 * c.s * fit / .9 + 3, 12, 19)) + 'px ' + FONT;
         ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(250,252,255,.92)'; ctx.lineJoin = 'round';
         ctx.strokeText(s.p.name, s.x, s.y - 16); ctx.fillStyle = on ? C_GLS : C_INK; ctx.fillText(s.p.name, s.x, s.y - 16);
       });
+      ctx.globalAlpha = 1;
       /* Stecknadel + Belegfenster am gewählten Gipfel */
       var sc = summits[rCur];
       rPin.style.transform = 'translate3d(' + sc.x.toFixed(1) + 'px,' + (sc.y + 2).toFixed(1) + 'px,0)';
@@ -522,9 +528,11 @@
       else { tgt.s = 1; tgt.fx = 600; tgt.fy = 260; }
       kick();
     };
+    var zHeute = null;
     var place = function () { size(); aim(); draw(); };
     var pick = function (i, zoom) {
       rCur = Number(i); rZoom = !!zoom;
+      if (rZoom && zHeute) zHeute(); // Belege gehören zum heutigen Stand
       rG.forEach(function (g) { g.classList.toggle('is-on', g.getAttribute('data-peak') === String(i)); });
       relief.querySelectorAll('[data-peak-btn]').forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-peak-btn') === String(i) ? 'true' : 'false'); });
       relief.querySelectorAll('[role="tabpanel"]').forEach(function (p) { p.hidden = p.id !== 'peak-panel-' + i; });
@@ -585,6 +593,51 @@
     window.addEventListener('resize', function () { clearTimeout(rRes); rRes = setTimeout(place, 120); });
     if (ctx) place();
     pick(rCur, false);
+
+    /* Zeitregler: Lineal über die Jahre ziehen, die Berge wachsen mit */
+    var zeit = relief.querySelector('[data-relief-zeit]'), zIn = zeit && zeit.querySelector('[data-zeit]');
+    if (ctx && zIn) {
+      var zh = JSON.parse(zeit.getAttribute('data-jahre')), z0 = Number(zIn.min), zMax = Number(zIn.max), zOut = zeit.querySelector('[data-zeit-jahr]');
+      var zNow = zMax, zTo = zMax, zRaf = 0, zPlay = null, zYear = zMax, zSeen = false;
+      var zBars = [].map.call(relief.querySelectorAll('[data-peak-btn] .relief__h i'), function (b) { return b; }), zAlt = relief.querySelectorAll('.relief__alt b');
+      var zApply = function (v) {
+        zNow = v; var a = Math.min(zh.length - 2, Math.floor(v - z0)), f = v - z0 - a, yr = Math.round(v);
+        peaks.forEach(function (p, i) { var h = zh[a][i] + (zh[a + 1][i] - zh[a][i]) * f; if (Math.abs(h - p.h) > .004) grow(p, h); });
+        zeit.style.setProperty('--z', ((v - z0) / (zMax - z0)).toFixed(4));
+        if (yr !== zYear) {
+          zYear = yr; zOut.textContent = yr;
+          zeit.querySelectorAll('[data-zeit-t]').forEach(function (t) { t.classList.toggle('is-on', t.getAttribute('data-zeit-t') === String(yr)); });
+          zBars.forEach(function (b, i) { b.style.setProperty('--w', Math.round(zh[yr - z0][i] / 9 * 100) + '%'); });
+          zAlt.forEach(function (b, i) { b.textContent = zh[yr - z0][i]; });
+        }
+        if (!raf) draw();
+      };
+      var zTick = function (now) {
+        zRaf = 0;
+        if (zPlay) { var t = clamp((now - zPlay) / 2600, 0, 1); zTo = z0 + (zMax - z0) * t * t * (3 - 2 * t); zIn.value = zTo; zApply(zTo); if (t >= 1) zPlay = null; }
+        else { var d = zTo - zNow; zApply(Math.abs(d) < .01 || reduceMotion.matches ? zTo : zNow + d * .3); }
+        if (zPlay || zNow !== zTo) zRaf = requestAnimationFrame(zTick);
+      };
+      var zGo = function (v) { zPlay = null; zTo = v; if (!zRaf) zRaf = requestAnimationFrame(zTick); };
+      zHeute = function () { if (zTo !== zMax || zPlay) { zIn.value = zMax; zGo(zMax); } };
+      zIn.addEventListener('input', function () { rTouched = true; if (rZoom) pick(rCur, false); zGo(Number(zIn.value)); });
+      zIn.addEventListener('change', function () { var y = Math.round(Number(zIn.value)); zIn.value = y; zGo(y); });
+      zIn.addEventListener('keydown', function (e) { // eine Pfeiltaste = ein Jahr
+        var s = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[e.key]; if (!s) return;
+        e.preventDefault(); e.stopPropagation(); rTouched = true; if (rZoom) pick(rCur, false);
+        var y = clamp(Math.round(zTo) + s, z0, zMax); zIn.value = y; zGo(y);
+      });
+      zeit.hidden = false; relief.classList.add('has-zeit'); place();
+      // Beim ersten Anblick laufen die Jahre einmal durch
+      if (!reduceMotion.matches && 'IntersectionObserver' in window) {
+        var zio = new IntersectionObserver(function (en) {
+          if (zSeen || !en[0].isIntersecting) return; zSeen = true; zio.disconnect();
+          if (rTouched) return;
+          zPlay = performance.now() + 250; if (!zRaf) zRaf = requestAnimationFrame(zTick);
+        }, { threshold: .55 });
+        zio.observe(rStage);
+      }
+    }
     /* Scroll dreht den Block leicht und fliegt in der zweiten Hälfte zum Gipfel */
     pinHandlers.relief = function (p) {
       if (rTouched) return;
@@ -604,6 +657,7 @@
   })();
 
   /* 7b Orchestrierung: neuronales Netz in netz.js, der Scrollweg steuert den Schritt */
+  pinHandlers.punkte = function (p) { if (window.__punkte) window.__punkte(p); }; // Punkte werden Projekte (punkte.js)
   pinHandlers.orchestra = function (p) { if (window.__netz) window.__netz(p); };
 
   /* 7d Über mich: Satz und Kreise folgen dem Scrollweg; ohne Folien einmalig beim Sichtbarwerden */
@@ -633,6 +687,21 @@
     var cd = document.querySelector('[data-cotdemo]'); if (!cd) return;
     var list = cd.querySelector('[data-cd-list]'), budget = cd.querySelector('[data-cd-budget]'), pts = cd.querySelector('[data-cd-pts]');
     var chf = function (v) { var p = v.toFixed(2).split('.'); return 'CHF ' + p[0].replace(/\B(?=(\d{3})+(?!\d))/g, "'") + '.' + p[1]; };
+    // Zählwerk: Jede Ziffer ist eine kleine Rolle 0 bis 9. Stellen werden von rechts her abgeglichen.
+    var rolle = function (el, txt) {
+      if (el.getAttribute('data-z') === txt) return; el.setAttribute('data-z', txt);
+      if (!el.zw) { el.textContent = ''; el.zt = document.createElement('span'); el.zt.className = 'visually-hidden'; el.zw = document.createElement('span'); el.zw.className = 'zw'; el.zw.setAttribute('aria-hidden', 'true'); el.appendChild(el.zt); el.appendChild(el.zw); }
+      el.zt.textContent = txt; var w = el.zw, n = txt.length;
+      while (w.children.length > n) w.removeChild(w.firstChild);
+      while (w.children.length < n) { var neu = document.createElement('span'); neu.className = 'zw__s'; w.insertBefore(neu, w.firstChild); }
+      for (var i = 0; i < n; i++) {
+        var c = txt.charAt(i), z = w.children[i], ziffer = c >= '0' && c <= '9';
+        if (ziffer) {
+          if (!z.rad) { z.textContent = ''; z.rad = document.createElement('i'); z.rad.textContent = '0\n1\n2\n3\n4\n5\n6\n7\n8\n9'; z.appendChild(z.rad); z.classList.add('is-rad'); void z.offsetWidth; }
+          z.rad.style.transitionDelay = ((n - 1 - i) * 22) + 'ms'; z.rad.style.transform = 'translateY(' + (-10 * Number(c)) + '%)';
+        } else { z.rad = null; z.classList.remove('is-rad'); z.textContent = c === ' ' ? '\u00A0' : c; }
+      }
+    };
     var catCol = { Flug: '#078EDC', Hotel: '#0960D6', Bahn: '#8CC8F5', Andere: '#C9D6E8' };
     var calc = function () {
       var tot = 0, open = 0, cats = {};
@@ -641,25 +710,34 @@
         tot += a; if (!li.querySelector('input').checked) open += a; cats[c] = (cats[c] || 0) + a;
       });
       var b = Number(budget.value), share = tot / b, cash = Math.max(0, tot - Number(pts.value) / 100);
-      cd.querySelector('[data-cd-budget-out]').textContent = chf(b);
+      rolle(cd.querySelector('[data-cd-budget-out]'), chf(b));
       cd.querySelector('[data-cd-pts-out]').textContent = Number(pts.value).toLocaleString('de-CH') + ' Punkte';
       var m = cd.querySelector('[data-cd-meter]'); m.style.width = Math.min(100, share * 100).toFixed(1) + '%'; m.classList.toggle('is-over', share > 1);
       cd.querySelector('[data-cd-meter-txt]').textContent = share > 1 ? 'Budget um ' + chf(tot - b) + ' überschritten' : Math.round(share * 100) + ' % verplant';
-      cd.querySelector('[data-cd-total]').textContent = chf(tot);
-      cd.querySelector('[data-cd-open]').textContent = chf(open);
-      cd.querySelector('[data-cd-cash]').textContent = chf(cash);
+      rolle(cd.querySelector('[data-cd-total]'), chf(tot));
+      rolle(cd.querySelector('[data-cd-open]'), chf(open));
+      rolle(cd.querySelector('[data-cd-cash]'), chf(cash));
       var bar = cd.querySelector('[data-cd-cats]'); bar.textContent = '';
       Object.keys(cats).forEach(function (c) { var i = document.createElement('i'); i.style.flexGrow = cats[c]; i.style.background = catCol[c] || '#C9D6E8'; i.title = c; bar.appendChild(i); });
     };
     cd.addEventListener('input', calc); cd.addEventListener('change', calc);
-    cd.addEventListener('click', function (e) {
-      var b = e.target.closest('[data-cd-add]'); if (!b) return;
+    /* Knopf verwandelt sich: Beschriftung, Speichern (Kreis), Haken. Nochmals klicken entfernt die Buchung. */
+    var zeile = function (b) {
       var li = document.createElement('li'), a = Number(b.getAttribute('data-a'));
-      li.setAttribute('data-amt', a); li.setAttribute('data-cat', b.getAttribute('data-c'));
+      li.setAttribute('data-amt', a); li.setAttribute('data-cat', b.getAttribute('data-c')); li.className = 'is-neu';
       li.innerHTML = '<label><input type="checkbox" data-cd-paid><span class="cd-n"></span><em></em></label><b></b>';
       li.querySelector('.cd-n').textContent = b.getAttribute('data-n'); li.querySelector('em').textContent = b.getAttribute('data-c');
       li.querySelector('b').textContent = a.toFixed(2);
-      list.appendChild(li); list.scrollTop = list.scrollHeight; b.disabled = true; calc();
+      list.appendChild(li); list.scrollTop = list.scrollHeight; b.zeile = li; calc();
+    };
+    cd.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-cd-add]'); if (!b || b.getAttribute('data-z') === 'speichert') return;
+      var name = b.getAttribute('data-n'), t = b.querySelector('span');
+      if (b.zeile) { b.zeile.parentNode.removeChild(b.zeile); b.zeile = null; b.removeAttribute('data-z'); t.textContent = '+ ' + name; b.setAttribute('aria-label', name + ' hinzufügen'); calc(); return; }
+      var fertig = function () { b.setAttribute('data-z', 'fertig'); t.textContent = name; b.setAttribute('aria-label', name + ' gespeichert, nochmals klicken zum Entfernen'); zeile(b); };
+      if (reduceMotion.matches) { fertig(); return; }
+      b.style.width = b.offsetWidth + 'px'; void b.offsetWidth; b.setAttribute('data-z', 'speichert'); b.style.width = b.offsetHeight + 'px';
+      setTimeout(function () { fertig(); b.style.width = (t.scrollWidth + 40) + 'px'; setTimeout(function () { b.style.width = ''; }, 380); }, 720);
     });
     calc();
   })();
@@ -706,7 +784,7 @@
   var trainWrite = function () {};
   if (dio && window.Landschaft) {
     var LS = window.Landschaft;
-    var bahn = dio.querySelector('[data-bahn]'), bWorld = bahn.querySelector('[data-bahn-world]'), bTrain = bahn.querySelector('[data-bahn-train]');
+    var bahn = dio.querySelector('[data-bahn]'), bWorld = bahn.querySelector('[data-bahn-world]'), bTrain = bahn.querySelector('[data-bahn-train]'), bTag = bTrain.querySelector('[data-zug-tag]'), bNacht = bTrain.querySelector('[data-zug-nacht]');
     var bModels = bahn.querySelectorAll('[data-bahn-model]'), bNames = bahn.querySelectorAll('[data-bahn-name]');
     var bPath = bahn.querySelector('[data-bahn-leader]'), bKnot = bahn.querySelector('[data-bahn-knot]');
     var card = dio.querySelector('[data-dio-card]'), infos = card.querySelectorAll('[data-dio-info]'), goBtns = dio.querySelectorAll('[data-dio-go]');
@@ -755,9 +833,9 @@
         var dpr = lite ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
         var put = function (el, b, x, y) { el.style.left = ((x + b[0]) * S).toFixed(1) + 'px'; el.style.top = ((y + b[1]) * S).toFixed(1) + 'px'; };
         put(bahn.querySelector('[data-bahn-land]'), LS.world(bahn.querySelector('[data-bahn-land]'), S, dpr, nSt), 0, 0);
-        bModels.forEach(function (m, i) { put(m, LS.station(m, m.getAttribute('data-bahn-model'), S, dpr), LS.px(i * LS.GAP, 0), LS.py(i * LS.GAP, 0, 0)); });
+        bModels.forEach(function (m, i) { put(m, LS.station(m, m.getAttribute('data-bahn-model'), S, dpr, i * LS.GAP), LS.px(i * LS.GAP, 0), LS.py(i * LS.GAP, 0, 0)); });
         bNames.forEach(function (n, i) { n.style.left = (LS.px(i * LS.GAP, -58) * S).toFixed(1) + 'px'; n.style.top = (LS.py(i * LS.GAP, -58, 0) * S).toFixed(1) + 'px'; });
-        put(bTrain, LS.train(bTrain, S, dpr), 0, 0);
+        put(bTag, LS.train(bTag, S, dpr), 0, 0); put(bNacht, LS.zuglicht(bNacht, S, dpr), 0, 0);
         bReady = true;
       }
       bW = w; bH = h;
@@ -803,11 +881,13 @@
       }
       bDraw(); if (bTw) bRaf = requestAnimationFrame(bStep);
     };
+    // Es wird Abend: Himmel und Zuglicht blenden während der Fahrt weich über (nur opacity, per CSS)
+    var abend = function (x) { dio.style.setProperty('--abend', LS.abend(x).toFixed(3)); };
     var drive = function (k) {
       var x = xOf(k); if (x === bT && (bTw || bX === x)) return;
       bT = x;
-      if (reduceMotion.matches) { bX = x; bV = 0; bTw = null; arrive(); bDraw(); return; }
-      var far = Math.abs(x - bX) / LS.GAP;
+      if (reduceMotion.matches) { abend(x); bX = x; bV = 0; bTw = null; arrive(); bDraw(); return; }
+      var far = Math.abs(x - bX) / LS.GAP; abend(x);
       bTw = { x0: bX, v0: bV, t0: performance.now(), D: bX < 0 ? ROLLIN : RIDE * clamp(.65 + far * .35, .7, 2) };
       if (!bRaf) bRaf = requestAnimationFrame(bStep);
     };
@@ -824,7 +904,7 @@
       var wide = doc.classList.contains('slides');
       if (!wide && p <= 0) return;
       bP = p; bWant = Math.round(p * (nSt - 1));
-      if (bX < 0 && bWant === nSt - 1 && wide) bX = bT = xOf(bWant); // von unten kommend steht der Zug schon da
+      if (bX < 0 && bWant === nSt - 1 && wide) { bX = bT = xOf(bWant); abend(bX); } // von unten kommend steht der Zug schon da
       if (wide || bX < 0) drive(wide ? bWant : 0); else if (!bTw) { clearTimeout(bNext); bNext = setTimeout(hop, 60); }
       if (!bRaf) bRaf = requestAnimationFrame(bStep);
     };

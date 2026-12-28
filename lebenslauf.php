@@ -1,6 +1,9 @@
 <?php
 require __DIR__ . '/app/bootstrap.php';
-$c = content(); $lv = $c['lebenslauf']; $st = $c['ueber']['diorama']['stations'];
+$c = content(); $lv = $c['lebenslauf']; 
+// Zeitplan: Jahre auf 0 bis 1 abbilden
+$J0 = 2017; $J1 = 2028; $heute = (float) date('Y') + ((int) date('n') - 1 + (int) date('j') / 31) / 12;
+$x = static fn(float $j): float => round(($j - $J0) / ($J1 - $J0), 5);
 $komp = $c['kompetenzen']; $peaks = $komp['relief']['peaks'];
 $tools = [];
 foreach ($peaks as $p) { foreach ($p['skills'] as $s) { $tools[$s] = true; } }
@@ -8,41 +11,64 @@ partial('head', ['title' => 'Lebenslauf · Adam Dolinsky', 'bodyClass' => 'page-
 partial('header', ['home' => false]);
 ?>
 <main id="main" class="sub cv">
+<?php partial('alpen', ['titel' => $lv['title'], 'pfad' => $lv['title'], 'ton' => 'tag']); ?>
   <div class="wrap">
-    <header class="sub__hero snap-panel">
-      <p class="crumbs"><a href="/">Start</a> <span aria-hidden="true">/</span> Lebenslauf</p>
-      <div class="snap-body">
-        <h1 class="sub__title"><?= e($lv['title']) ?></h1>
-        <p class="sub__lead"><?= e($lv['lead']) ?></p>
-        <dl class="facts">
-<?php foreach ($c['profil']['facts'] as $f): ?>
-          <div class="facts__item"><dt><?= e($f['k']) ?></dt><dd><?= e($f['v']) ?><?php if (!empty($f['status'])): ?> <span class="tag"><?= e($f['status']) ?></span><?php endif; ?></dd></div>
+    <div class="cv__auftakt">
+      <p class="sub__lead"><?= e($lv['lead']) ?></p>
+      <ol class="cv__weg" aria-label="Entwicklung">
+<?php foreach ($lv['weg'] as $w): ?>
+        <li><b><?= e($w['t']) ?></b><span><?= e($w['y']) ?></span></li>
 <?php endforeach; ?>
-        </dl>
-      </div>
-    </header>
+      </ol>
+    </div>
 
-    <section class="cv__line snap-start" aria-labelledby="cv-stationen">
+    <section class="plan" aria-labelledby="cv-plan">
+      <div class="plan__kopf">
+        <h2 class="index__title" id="cv-plan">Was parallel lief</h2>
+        <ul class="plan__legende"><?php foreach ($lv['arten'] as $k => $t): ?><li class="art art--<?= e($k) ?>"><?= e($t) ?></li><?php endforeach; ?></ul>
+      </div>
+      <div class="plan__feld reveal">
+        <div class="plan__achse" aria-hidden="true"><?php for ($j = $J0; $j < $J1; $j++): ?><span style="--x:<?= $x($j) ?>"><?= $j ?></span><?php endfor; ?><i class="plan__heute" style="--x:<?= $x($heute) ?>"><em>heute</em></i></div>
+        <ol class="plan__zeilen">
+<?php foreach ($lv['plan'] as $zi => $z): ?>
+          <li class="plan__zeile art--<?= e($z['art']) ?>" style="--i:<?= $zi ?>">
+            <span class="plan__name"><b><?= e($z['n']) ?></b><small><span class="visually-hidden"><?= e($lv['arten'][$z['art']]) ?>, </span><?= e($z['when']) ?></small></span>
+            <span class="plan__spur" aria-hidden="true">
+<?php foreach ($z['b'] as $b): $bis = $b[1] ?? $heute; ?>
+              <i class="plan__b<?= $b[1] === null ? ' is-offen' : '' ?>" style="--x:<?= $x($b[0]) ?>;--w:<?= round($x($bis) - $x($b[0]), 5) ?>"></i>
+<?php if (isset($b[2])): ?>
+              <i class="plan__b plan__b--soll" style="--x:<?= $x($heute) ?>;--w:<?= round($x($b[2]) - $x($heute), 5) ?>"></i>
+<?php endif; endforeach; ?>
+            </span>
+          </li>
+<?php endforeach; ?>
+        </ol>
+      </div>
+    </section>
+
+    <section class="cv__line" aria-labelledby="cv-stationen">
       <h2 class="index__title" id="cv-stationen">Stationen</h2>
       <ol class="cv__list">
-<?php foreach (array_reverse($st) as $s): ?>
-        <li class="cv__item reveal">
-          <p class="cv__when"><?= e($s['when']) ?><?php if ($s['ph']): ?> <span class="tag tag--muted">Platzhalter</span><?php endif; ?></p>
+<?php foreach ($lv['stationen'] as $s): ?>
+        <li class="cv__item art--<?= e($s['art']) ?><?= empty($s['now']) ? '' : ' is-now' ?> reveal">
+          <div class="cv__when"><p><?= e($s['when']) ?></p><span class="art art--<?= e($s['art']) ?>"><?= e($lv['arten'][$s['art']]) ?></span></div>
           <div class="cv__body">
             <h3><?= e($s['n']) ?></h3>
-            <p><?= e($s['task']) ?></p>
-            <p class="cv__own"><b>Eigener Beitrag:</b> <?= e($s['own']) ?></p>
-            <p class="cv__proof">Beleg: <?= e($s['proof']) ?></p>
+            <p class="cv__org"><?= e($s['org']) ?></p>
+            <p><?= e($s['text']) ?></p>
+<?php foreach ($s['sub'] ?? [] as $u): ?>
+            <div class="cv__sub"><p><b><?= e($u['n']) ?></b> <span><?= e($u['when']) ?></span></p><p><?= e($u['text']) ?></p></div>
+<?php endforeach; ?>
           </div>
 <?php if (!empty($s['img'])): ?>
-          <figure class="cv__img"><?= picture($s['img'], $s['proof'], '240px') ?></figure>
+          <a class="cv__img" href="<?= e($s['href']) ?>"><?= picture($s['img'], 'Arbeitsprobe ' . $s['org'], '240px') ?><span>Fallstudie ansehen <span aria-hidden="true">→</span></span></a>
 <?php endif; ?>
         </li>
 <?php endforeach; ?>
       </ol>
     </section>
 
-    <section class="cv__skills snap-panel snap-panel--solo" aria-labelledby="cv-komp">
+    <section class="cv__skills" aria-labelledby="cv-komp">
       <h2 class="index__title" id="cv-komp">Kompetenzen nach Belegstand</h2>
       <ul class="cv__bars">
 <?php foreach ($peaks as $p): $it = $komp['items'][$p['komp']]; ?>
@@ -57,4 +83,4 @@ partial('header', ['home' => false]);
 <?php partial('subcta'); ?>
   </div>
 </main>
-<?php partial('footer');
+<?php partial('footer', ['alpen' => true]);

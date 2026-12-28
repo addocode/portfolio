@@ -12,4 +12,5 @@ if (preg_match('#^/([a-z0-9-]+)/?$#', $path, $m) && is_file("$root/{$m[1]}.php")
     require "$root/{$m[1]}.php"; return true;
 }
 if ($path === '/' ) { require "$root/index.php"; return true; }
+if (!file_exists($root . $path)) { require "$root/404.php"; return true; }
 return false;

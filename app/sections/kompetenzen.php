@@ -61,6 +61,15 @@ $start = 1; // KI-Orchestrierung zuerst
           <div class="relief__meter" aria-hidden="true"><i style="--w:<?= round($p['h'] / 9, 3) ?>"></i></div>
         </div>
 <?php endforeach; ?>
+        <div class="relief__zeit" data-relief-zeit data-jahre='<?= e(json_encode(array_map(fn($j) => $j['h'], array_values($rel['jahre'])))) ?>' hidden>
+          <p class="relief__jahr"><output data-zeit-jahr><?= array_key_last($rel['jahre']) ?></output><span class="relief__was" aria-live="polite">
+<?php foreach ($rel['jahre'] as $j => $jd): ?>            <span data-zeit-t="<?= $j ?>"<?= $j === array_key_last($rel['jahre']) ? ' class="is-on"' : '' ?>><?= e($jd['t']) ?></span>
+<?php endforeach; ?>          </span></p>
+          <div class="relief__lineal">
+            <input type="range" min="<?= array_key_first($rel['jahre']) ?>" max="<?= array_key_last($rel['jahre']) ?>" step="0.02" value="<?= array_key_last($rel['jahre']) ?>" data-zeit aria-label="Jahr wählen">
+            <div class="relief__marken" aria-hidden="true"><?php foreach (array_keys($rel['jahre']) as $j): ?><span><?= $j ?></span><?php endforeach; ?></div>
+          </div>
+        </div>
         <span class="relief__hint" aria-hidden="true">Ziehen zum Drehen · Gipfel antippen</span>
         <button type="button" class="relief__back" data-relief-back hidden>Übersicht <span aria-hidden="true">↺</span></button>
       </div>
