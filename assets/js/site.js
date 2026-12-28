@@ -224,11 +224,11 @@
       heroTop = hero.getBoundingClientRect().top + window.scrollY;
       heroH = hero.offsetHeight;
       heroDist = Math.max(1, heroH - window.innerHeight);
-      // Lage des gezeichneten A im Film (854 × 480, Bild 48), damit das weisse A genau daraus entsteht
-      var vc = Math.max(box.W / 854, box.H / 480), ms0 = 446 * vc / M.w;
-      mark.style.setProperty('--zs', ms0.toFixed(3));
-      mark.style.setProperty('--zx', (box.W / 2 - 17 * vc - (M.l + M.w / 2)).toFixed(1) + 'px');
-      mark.style.setProperty('--zy', (box.H / 2 - 4 * vc - (M.t + M.h / 2)).toFixed(1) + 'px');
+      // Lage des A, das die Linie am Schluss an den Himmel zeichnet (Film 1920 × 1080, oben bündig: Mitte 960/247, Breite 389)
+      var vc = Math.max(box.W / 1920, box.H / 1080);
+      mark.style.setProperty('--zs', (389 * vc / M.w).toFixed(3));
+      mark.style.setProperty('--zx', (box.W / 2 - (M.l + M.w / 2)).toFixed(1) + 'px');
+      mark.style.setProperty('--zy', (247 * vc - (M.t + M.h / 2)).toFixed(1) + 'px');
       mark.style.scale = mark.style.translate = ''; mark.getBoundingClientRect(); mark.style.transition = '';
       render();
     };
@@ -310,28 +310,31 @@
       label.textContent = play ? 'Film pausieren' : 'Film abspielen';
     };
     if (video) {
-      // Der Film beginnt mit einem gezeichneten A. Solange es zu sehen ist, wartet das weisse A,
-      // füllt dann die Zeichnung aus und zieht sich beim ersten Schnitt in die Mitte zurück.
+      // Auf dem hellen Papier am Anfang wartet das weisse A. Danach begleitet es die Fahrt in der Mitte.
+      // Am Schluss macht es der Linie Platz: Sie zeichnet das A an den Himmel, und das weisse A füllt es aus.
       var takt = (video.getAttribute('data-a') || '').split(',').map(Number), phase = '', gestartet = !reduceMotion.matches;
       var setPhase = function (n) {
         if (n === phase) return;
         phase = n;
-        hero.classList.toggle('is-draw', n === 'draw'); hero.classList.toggle('is-fill', n === 'fill');
+        hero.classList.toggle('is-ohne-a', n === 'papier' || n === 'linie');
+        hero.classList.toggle('is-himmel', n === 'linie' || n === 'himmel');
       };
       var folgeFilm = function () {
         var z = video.currentTime;
-        setPhase(!gestartet || window.scrollY > heroTop + 4 ? '' : z < takt[0] || z >= takt[2] ? 'draw' : z < takt[1] ? 'fill' : '');
+        setPhase(!gestartet || window.scrollY > heroTop + 4 ? '' : z < takt[0] ? 'papier' : z < takt[1] ? '' : z < takt[2] || z >= takt[3] ? 'linie' : 'himmel');
       };
       if (reduceMotion.matches) {
         if (video.getAttribute('data-still')) video.poster = video.getAttribute('data-still');
         video.removeAttribute('autoplay'); setPlaying(false);
       }
-      if (takt.length === 3) {
+      // Mit Grafikkarte die scharfe Fassung, sonst 720p (der Prozessor rechnet dort jedes Bild)
+      if (!lite && desktop.matches && video.getAttribute('data-gross')) { video.src = video.getAttribute('data-gross'); }
+      if (takt.length === 4) {
         if (!reduceMotion.matches) folgeFilm();
         video.addEventListener('playing', function () { gestartet = true; folgeFilm(); });
         window.addEventListener('scroll', function () {
           if (!phase || window.scrollY <= heroTop + 4) return;
-          if (video.currentTime < takt[1]) video.currentTime = takt[1] + .05; // Zeichnung überspringen, sonst stünden zwei A übereinander
+          if (video.currentTime < takt[0]) video.currentTime = takt[0] + .05; // helles Papier überspringen, darauf wäre das weisse A unlesbar
           setPhase('');
         }, { passive: true });
         if (video.requestVideoFrameCallback) {
