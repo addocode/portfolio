@@ -112,6 +112,13 @@ $ideen = [
         'quelle'=> 'Hauptvariante V0.11, gesichert vor dem Wechsel des Startfilms',
         'text'  => 'Startfilm Schweiz-Flug, Abendfahrt, Projektpunkte, Zeitregler und Lebenslauf nach Zeitplan.',
     ],
+    [
+        'nr'    => 16,
+        'name'  => 'Hauptvariante V0.12.1',
+        'datum' => '28.12.2026',
+        'quelle'=> 'Hauptvariante V0.12.1, gesichert vor dem Startfilm «Eine Linie»',
+        'text'  => 'Erster Filmentwurf mit neun Szenen, das gezeichnete A wird zum weissen A. Aura aus «+» um den Mauszeiger.',
+    ],
 ];
 ?>
 <!doctype html>
