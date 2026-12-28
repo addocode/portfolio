@@ -1,0 +1,69 @@
+/*
+ * Design-Tokens · Swiss Editorial Light
+ * Quelle: Stilentscheid 09.12.2026 (Variante B), Farben aus dem Logo «Ocean & Lime» (27.12.2026) und Mockup-Set 01–10 (Higgsfield-Projekt
+ * «dolinsky.ch Relaunch – Moodboard»). Alle Farben, Abstände und Schriftgrössen nur hier ändern.
+ */
+
+@font-face {
+  font-family: "Inter Tight";
+  src: url("/assets/fonts/InterTight-var.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* Farben */
+  /* Palette «Ocean & Lime» aus dem Logo (27.12.2026):
+     Verlauf #0B40DB, #078EDC, #06DAC5 · Dunkelblau #142D54 · Lime #7DD64D.
+     Blau trägt Text und Flächen, Türkis nur Grafik und dunkle Folien, Lime nur als Signal. */
+  --c-ice: #F4F8FC;          /* Eisweiss, Grundfläche */
+  --c-paper: #FFFFFF;
+  --c-ink: #142D54;          /* Dunkelblau aus dem Logo, Titel */
+  --c-ink-2: #3A4C6B;        /* Fliesstext */
+  --c-muted: #566886;        /* Metadaten (AA auf Eisweiss) */
+  --c-line: rgba(20, 45, 84, .16);
+  --c-line-soft: rgba(20, 45, 84, .07);
+  --c-ocean: #078EDC;        /* Mitte des Verlaufs, nur grosse Flächen und Grafik */
+  --c-ocean-strong: #0960D6; /* Blau für Text und Buttons (AA mit Weiss) */
+  --c-ocean-soft: #DCEBFB;
+  --c-teal: #06DAC5;
+  --c-lime: #7DD64D;
+  --c-navy: #142D54;
+  --g-ocean: linear-gradient(90deg, #0B40DB, #078EDC 55%, #06DAC5);
+  --g-button: linear-gradient(100deg, #0B40DB, #0A6FD8);
+
+  /* Schrift */
+  --font: "Inter Tight", "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+  --fs-xs: .8125rem;
+  --fs-s: .9375rem;
+  --fs-m: 1.0625rem;
+  --fs-l: clamp(1.25rem, 1.05rem + .7vw, 1.6rem);
+  --fs-xl: clamp(1.6rem, 1.2rem + 1.6vw, 2.6rem);
+  --fs-statement: clamp(1.9rem, 1.2rem + 2.6vw, 4rem);
+  --fs-title: clamp(3rem, 1.4rem + 6.5vw, 9rem);
+  --fs-giant: clamp(4rem, 1rem + 10.5vw, 13.5rem);
+  --lh-tight: .88;
+  --lh-head: 1.05;
+  --lh-text: 1.55;
+  --track-giant: -.055em;
+  --track-head: -.035em;
+
+  /* Raster und Abstände */
+  --wrap: 1760px;
+  --gutter: clamp(1.25rem, .6rem + 2.4vw, 3.5rem);
+  --col-gap: clamp(1rem, .5rem + 1.4vw, 2rem);
+  --space-1: .5rem;
+  --space-2: 1rem;
+  --space-3: 1.5rem;
+  --space-4: clamp(2rem, 1.5rem + 1.5vw, 3rem);
+  --space-5: clamp(3rem, 2rem + 3vw, 5.5rem);
+  --space-section: clamp(5rem, 3rem + 7vw, 11rem);
+  --header-h: 72px;
+
+  /* Form und Bewegung */
+  --radius: 2px;
+  --hair: 1px solid var(--c-line);
+  --ease: cubic-bezier(.2, .7, .1, 1);
+  --dur: .5s;
+}

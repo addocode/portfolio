@@ -30,7 +30,7 @@ return [
         'role_note'=> 'Arbeitstitel',
         'lead'     => 'Gestaltung, Technologie und Business, orchestriert mit KI. Aus Bern.',
         'film'     => [
-            'label'   => 'Schweiz-Flug',
+            'label'   => 'Startfilm',
             'caption' => 'KI-generierter Film (Higgsfield), Entwurf',
         ],
         'paths' => [
