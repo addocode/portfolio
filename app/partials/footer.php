@@ -31,5 +31,6 @@
 <?php endif; ?>
 <script src="<?= e(asset('assets/js/site.js')) ?>" defer></script>
 <?php if (!empty($home)): ?><script src="<?= e(asset('assets/js/deck.js')) ?>" defer></script>
-<?php endif; ?></body>
+<?php endif; ?><script src="<?= e(asset('assets/js/aura.js')) ?>" defer></script>
+</body>
 </html>

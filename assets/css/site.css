@@ -1485,3 +1485,8 @@ html.slides .punkte__feld { height: calc(var(--slide-avail) - 5.5rem); }
 .hero.is-cinematic .hero__shade { background: linear-gradient(0deg, rgba(8,20,44,.66), rgba(8,20,44,.2) 36%, transparent 60%), radial-gradient(46% 46% at 50% 46%, rgba(8,20,44,.38), transparent), linear-gradient(180deg, rgba(8,20,44,.62), transparent 22%); }
 .hero.is-cinematic .hero__sub { transition: opacity .4s ease; }
 .hero.is-cinematic.is-draw .hero__sub, .hero.is-cinematic.is-fill .hero__sub { opacity: 0; }
+
+/* ===== V0.12 ===== */
+/* Aura aus «+» um den Mauszeiger (aura.js) */
+.aura { position: fixed; left: 0; top: 0; z-index: 70; width: 256px; height: 256px; opacity: 0; transition: opacity .3s ease; pointer-events: none; }
+@media print { .aura { display: none; } }
