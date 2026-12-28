@@ -1488,5 +1488,5 @@ html.slides .punkte__feld { height: calc(var(--slide-avail) - 5.5rem); }
 
 /* ===== V0.12 ===== */
 /* Aura aus «+» um den Mauszeiger (aura.js) */
-.aura { position: fixed; left: 0; top: 0; z-index: 70; width: 256px; height: 256px; opacity: 0; transition: opacity .3s ease; pointer-events: none; }
+.aura { position: fixed; left: 0; top: 0; z-index: 70; width: 224px; height: 224px; opacity: 0; transition: opacity .3s ease; pointer-events: none; }
 @media print { .aura { display: none; } }

@@ -9,8 +9,8 @@
 declare(strict_types=1);
 
 const SITE_ROOT = __DIR__ . '/..';
-const SITE_VERSION = 'PS-PROT-001 · V0.12';
-const DEPLOY_MARK = 'Aura um den Mauszeiger · 28.12.2026';
+const SITE_VERSION = 'PS-PROT-001 · V0.12.1';
+const DEPLOY_MARK = 'Aura räumlich und dezenter · 28.12.2026';
 
 /**
  * Umgebung anhand des Hostnamens:
